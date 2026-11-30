@@ -17,7 +17,9 @@ export function loadCareerRecords(): Promise<CareerRecord[]> {
     try {
       const res = await fetch("/data/records.json")
       if (!res.ok) {
-        throw new Error(`Failed to load dataset: ${res.status} ${res.statusText}`)
+        throw new Error(
+          `Failed to load dataset: ${res.status} ${res.statusText}`
+        )
       }
       const raw = await res.json()
 

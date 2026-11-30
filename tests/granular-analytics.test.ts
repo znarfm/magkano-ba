@@ -162,7 +162,9 @@ describe("Granular Analytics & Table Seam", () => {
 
   it("exportRecordsToCsv outputs RFC-4180 conformant CSV with escaped quotes and commas", () => {
     const csv = exportRecordsToCsv(mockRecords)
-    expect(csv).toContain("id,sourceSheet,cohortYear,macroIndustry,roleFamily,rawTitle")
+    expect(csv).toContain(
+      "id,sourceSheet,cohortYear,macroIndustry,roleFamily,rawTitle"
+    )
     expect(csv).toContain('"HMO, 14th month"')
     expect(csv).toContain("Always negotiate your first offer.")
   })

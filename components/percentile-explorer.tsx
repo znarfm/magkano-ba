@@ -99,7 +99,8 @@ export function PercentileExplorer({
               No compensation records in this filter slice
             </div>
             <p className="max-w-sm text-xs text-muted-foreground">
-              Try adjusting your search query, industry, or university filters to see the career progression curve.
+              Try adjusting your search query, industry, or university filters
+              to see the career progression curve.
             </p>
           </div>
         ) : (
@@ -125,129 +126,129 @@ export function PercentileExplorer({
                 data={chartData}
                 margin={{ top: 10, right: 12, left: 4, bottom: 0 }}
               >
-            <defs>
-              <linearGradient id="iqrGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-p50)"
-                  stopOpacity={0.18}
+                <defs>
+                  <linearGradient id="iqrGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="5%"
+                      stopColor="var(--color-p50)"
+                      stopOpacity={0.18}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--color-p50)"
+                      stopOpacity={0.02}
+                    />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--border)"
+                  strokeOpacity={0.6}
                 />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-p50)"
-                  stopOpacity={0.02}
+                <XAxis
+                  dataKey="label"
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
                 />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="var(--border)"
-              strokeOpacity={0.6}
-            />
-            <XAxis
-              dataKey="label"
-              stroke="var(--muted-foreground)"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
-            />
-            <YAxis
-              stroke="var(--muted-foreground)"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={formatPhpK}
-            />
-            <ChartTooltip
-              content={({ active, payload }) => {
-                if (!active || !payload || !payload.length) return null
-                const pt = payload[0].payload as SeniorityCurvePoint
-                return (
-                  <div className="space-y-2 rounded-xl border border-border bg-popover p-3 text-xs shadow-lg">
-                    <div className="flex items-center justify-between gap-3 font-semibold text-foreground">
-                      <span>{pt.label}</span>
-                      <Badge
-                        variant="secondary"
-                        className="font-mono text-[10px]"
-                      >
-                        n = {pt.count}
-                      </Badge>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3 pt-1 font-mono text-[11px] tabular-nums">
-                      <div>
-                        <span className="text-[10px] text-muted-foreground">
-                          P25 Floor
-                        </span>
-                        <div className="font-medium text-foreground">
-                          {formatPhp(pt.p25)}
+                <YAxis
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={formatPhpK}
+                />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload || !payload.length) return null
+                    const pt = payload[0].payload as SeniorityCurvePoint
+                    return (
+                      <div className="space-y-2 rounded-xl border border-border bg-popover p-3 text-xs shadow-lg">
+                        <div className="flex items-center justify-between gap-3 font-semibold text-foreground">
+                          <span>{pt.label}</span>
+                          <Badge
+                            variant="secondary"
+                            className="font-mono text-[10px]"
+                          >
+                            n = {pt.count}
+                          </Badge>
+                        </div>
+                        <div className="grid grid-cols-3 gap-3 pt-1 font-mono text-[11px] tabular-nums">
+                          <div>
+                            <span className="text-[10px] text-muted-foreground">
+                              P25 Floor
+                            </span>
+                            <div className="font-medium text-foreground">
+                              {formatPhp(pt.p25)}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="text-[10px] font-semibold text-primary">
+                              Median P50
+                            </span>
+                            <div className="font-bold text-foreground">
+                              {formatPhp(pt.p50)}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-muted-foreground">
+                              P75 Top
+                            </span>
+                            <div className="font-medium text-foreground">
+                              {formatPhp(pt.p75)}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-border pt-1.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                          <span>Interquartile Spread</span>
+                          <span className="font-semibold text-foreground">
+                            {formatPhp(pt.iqrSpread)}
+                          </span>
                         </div>
                       </div>
-                      <div>
-                        <span className="text-[10px] font-semibold text-primary">
-                          Median P50
-                        </span>
-                        <div className="font-bold text-foreground">
-                          {formatPhp(pt.p50)}
-                        </div>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-muted-foreground">
-                          P75 Top
-                        </span>
-                        <div className="font-medium text-foreground">
-                          {formatPhp(pt.p75)}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between border-t border-border pt-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-                      <span>Interquartile Spread</span>
-                      <span className="font-semibold text-foreground">
-                        {formatPhp(pt.iqrSpread)}
-                      </span>
-                    </div>
-                  </div>
-                )
-              }}
-            />
-            <Area
-              type="monotone"
-              dataKey="p75"
-              stroke="transparent"
-              fill="url(#iqrGradient)"
-            />
-            <Area
-              type="monotone"
-              dataKey="p25"
-              stroke="transparent"
-              fill="var(--card)"
-            />
-            <Line
-              type="monotone"
-              dataKey="p25"
-              stroke="var(--color-p25)"
-              strokeWidth={1.5}
-              strokeDasharray="4 4"
-              dot={{ r: 2.5, fill: "var(--color-p25)" }}
-            />
-            <Line
-              type="monotone"
-              dataKey="p50"
-              stroke="var(--color-p50)"
-              strokeWidth={2.5}
-              dot={{ r: 3.5, fill: "var(--color-p50)" }}
-              activeDot={{ r: 5 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="p75"
-              stroke="var(--color-p75)"
-              strokeWidth={1.5}
-              strokeDasharray="4 4"
-              dot={{ r: 2.5, fill: "var(--color-p75)" }}
-            />
-          </ComposedChart>
-        </ChartContainer>
+                    )
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="p75"
+                  stroke="transparent"
+                  fill="url(#iqrGradient)"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="p25"
+                  stroke="transparent"
+                  fill="var(--card)"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="p25"
+                  stroke="var(--color-p25)"
+                  strokeWidth={1.5}
+                  strokeDasharray="4 4"
+                  dot={{ r: 2.5, fill: "var(--color-p25)" }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="p50"
+                  stroke="var(--color-p50)"
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, fill: "var(--color-p50)" }}
+                  activeDot={{ r: 5 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="p75"
+                  stroke="var(--color-p75)"
+                  strokeWidth={1.5}
+                  strokeDasharray="4 4"
+                  dot={{ r: 2.5, fill: "var(--color-p75)" }}
+                />
+              </ComposedChart>
+            </ChartContainer>
           </>
         )}
       </CardContent>

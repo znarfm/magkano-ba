@@ -5,6 +5,7 @@
 Regular Filipino job seekers and early-career professionals find the current Magkano Ba dashboard overwhelming and unintuitive. The interface is crowded with technical economic jargon ("Macro Industry", "Seniority Band", "Take-Home Parity", "Net Arbitrage Simulator", "BYOK Offer Auditor") and dense tabbed views lacking plain-language labels, clear icons, and contextual guidance.
 
 Furthermore, users lack visibility into the underlying 4,000+ salary data points:
+
 1. Raw records cannot be directly inspected, searched, filtered, or exported to verify accuracy.
 2. The dataset originates from two distinct community surveys—Liyab First Pay (entry-level only, 2,942 records) and r/phcareers (cross-seniority, 1,068 records)—yet users have no way to compare these sources or understand why experience bands differ between them.
 3. Salary negotiation statistics are hidden behind a single summary metric rather than an intuitive distribution comparison (negotiated vs. non-negotiated offers).
@@ -68,18 +69,18 @@ Revamp the user experience and analytical transparency across three core pillars
 
 Update all user-facing labels and terminology across filters, cards, and tabs:
 
-| Previous Jargon | New Human-Friendly Label | Icon (Tabler / Lucide) |
-|---|---|---|
-| Macro Industry | Industry | `IconBuilding` |
-| Seniority Band | Experience Level | `IconBriefcase` |
-| Work Scope | Employment Location | `IconMapPin` |
-| School Tier Group | University / College | `IconSchool` |
-| Take-Home Parity | Take-Home After Taxes | `IconReceipt2` |
-| 2026 PSA CPI Rebased | Adjusted for 2026 Inflation (PSA CPI) | `IconTrendingUp` |
-| Net Arbitrage Simulator | Remote vs Local Calculator | `IconScale` |
-| BYOK Offer Auditor | AI Offer Evaluator | `IconSparkles` |
-| Compensation Curves | Salary Ranges & Negotiation | `IconChartBar` |
-| Schools & Benefits | University & Perks Breakdown | `IconSchool` |
+| Previous Jargon         | New Human-Friendly Label              | Icon (Tabler / Lucide) |
+| ----------------------- | ------------------------------------- | ---------------------- |
+| Macro Industry          | Industry                              | `IconBuilding`         |
+| Seniority Band          | Experience Level                      | `IconBriefcase`        |
+| Work Scope              | Employment Location                   | `IconMapPin`           |
+| School Tier Group       | University / College                  | `IconSchool`           |
+| Take-Home Parity        | Take-Home After Taxes                 | `IconReceipt2`         |
+| 2026 PSA CPI Rebased    | Adjusted for 2026 Inflation (PSA CPI) | `IconTrendingUp`       |
+| Net Arbitrage Simulator | Remote vs Local Calculator            | `IconScale`            |
+| BYOK Offer Auditor      | AI Offer Evaluator                    | `IconSparkles`         |
+| Compensation Curves     | Salary Ranges & Negotiation           | `IconChartBar`         |
+| Schools & Benefits      | University & Perks Breakdown          | `IconSchool`           |
 
 ### 3. Granular University Analytics
 
@@ -145,6 +146,7 @@ Update all user-facing labels and terminology across filters, cards, and tabs:
 ### What Makes a Good Test
 
 Tests must verify external observable behavior and domain invariants rather than transient React DOM structure or internal component state:
+
 1. Mathematical invariants must hold (P25 $\le$ Median $\le$ P75).
 2. Slicing and aggregation logic must accurately partition records by source sheet, negotiation status, and canonical school name.
 3. Pagination, search matching, and sorting must yield deterministic results.
@@ -177,6 +179,7 @@ All tests exercise the **Analytical Query & Transformation Seam** in `lib/analyt
 ### Prior Art
 
 Existing test files in `tests/`:
+
 - `tests/seams.test.ts`: Tests ETL parsing, statutory economics, CPI multipliers, and dashboard slicing.
 - `tests/chart-adapters.test.ts`: Tests chart data shape adapters for Recharts.
 - `tests/zod-schemas.test.ts`: Tests Zod validation boundaries for CareerRecord and FilterState.

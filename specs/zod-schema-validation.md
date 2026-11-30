@@ -11,9 +11,10 @@ The Magkano Ba platform currently defines its core domain contracts (`CareerReco
 
 ## Solution
 
-Refactor the platform's domain contract layer to use **Zod** as the single source of truth for all domain entities. All TypeScript types will be inferred directly from Zod schemas via `z.infer<typeof ...>`. 
+Refactor the platform's domain contract layer to use **Zod** as the single source of truth for all domain entities. All TypeScript types will be inferred directly from Zod schemas via `z.infer<typeof ...>`.
 
 Zod schemas will be enforced at three runtime boundaries:
+
 1. **ETL Ingestion Seam (`scripts/etl/index.ts`):** Validate every normalized candidate record with `CareerRecordSchema.safeParse()`. If a record fails validation, it is rejected and logged rather than corrupting `records.json`.
 2. **Client Hydration Seam (`app/page.tsx`):** Safely validate the fetched static JSON with `z.array(CareerRecordSchema).safeParse()`, displaying a graceful recovery message if corruption is detected.
 3. **Auditor & Simulator Input Seams (`lib/auditor.ts`, `components/auditor/offer-auditor.tsx`):** Validate user profile inputs with `AuditProfileSchema.safeParse()` prior to executing prompt compilation and API calls.
@@ -43,59 +44,59 @@ Zod schemas will be enforced at three runtime boundaries:
 Replace manual TypeScript types with Zod schemas and inferred types:
 
 ```typescript
-import { z } from 'zod';
+import { z } from "zod"
 
 // Primitive Enums
 export const WorkScopeSchema = z.enum([
-  'PH_LOCAL',
-  'FOREIGN_REMOTE',
-  'LIKELY_REMOTE_INTL',
-  'OVERSEAS_OFW',
-]);
-export type WorkScope = z.infer<typeof WorkScopeSchema>;
+  "PH_LOCAL",
+  "FOREIGN_REMOTE",
+  "LIKELY_REMOTE_INTL",
+  "OVERSEAS_OFW",
+])
+export type WorkScope = z.infer<typeof WorkScopeSchema>
 
 export const SeniorityBandSchema = z.enum([
-  'ENTRY_0',
-  'JUNIOR_1_2',
-  'MID_3_5',
-  'SENIOR_6_9',
-  'STAFF_LEAD_10_PLUS',
-]);
-export type SeniorityBand = z.infer<typeof SeniorityBandSchema>;
+  "ENTRY_0",
+  "JUNIOR_1_2",
+  "MID_3_5",
+  "SENIOR_6_9",
+  "STAFF_LEAD_10_PLUS",
+])
+export type SeniorityBand = z.infer<typeof SeniorityBandSchema>
 
 export const MacroIndustrySchema = z.enum([
-  'TECH_IT',
-  'FINANCE_BANKING',
-  'FMCG_RETAIL',
-  'BPO_SHARED_SERVICES',
-  'ENGINEERING_CONSTRUCTION',
-  'MEDIA_ADVERTISING',
-  'GOVERNMENT_PUBLIC_SECTOR',
-  'EDUCATION_ACADEME',
-  'HEALTHCARE_PHARMA',
-  'CONSULTING_MARKET_RESEARCH',
-  'MANUFACTURING_LOGISTICS',
-  'OTHER',
-]);
-export type MacroIndustry = z.infer<typeof MacroIndustrySchema>;
+  "TECH_IT",
+  "FINANCE_BANKING",
+  "FMCG_RETAIL",
+  "BPO_SHARED_SERVICES",
+  "ENGINEERING_CONSTRUCTION",
+  "MEDIA_ADVERTISING",
+  "GOVERNMENT_PUBLIC_SECTOR",
+  "EDUCATION_ACADEME",
+  "HEALTHCARE_PHARMA",
+  "CONSULTING_MARKET_RESEARCH",
+  "MANUFACTURING_LOGISTICS",
+  "OTHER",
+])
+export type MacroIndustry = z.infer<typeof MacroIndustrySchema>
 
 export const SchoolTierGroupSchema = z.enum([
-  'UP_SYSTEM',
-  'ADMU_DLSU_UST',
-  'STATE_UNIV_POLYTECHNIC',
-  'PRIVATE_METRO',
-  'PROVINCIAL_UNIV',
-  'UNKNOWN',
-]);
-export type SchoolTierGroup = z.infer<typeof SchoolTierGroupSchema>;
+  "UP_SYSTEM",
+  "ADMU_DLSU_UST",
+  "STATE_UNIV_POLYTECHNIC",
+  "PRIVATE_METRO",
+  "PROVINCIAL_UNIV",
+  "UNKNOWN",
+])
+export type SchoolTierGroup = z.infer<typeof SchoolTierGroupSchema>
 
 export const GenderSchema = z.enum([
-  'FEMALE',
-  'MALE',
-  'NON_BINARY_OTHER',
-  'UNDISCLOSED',
-]);
-export type Gender = z.infer<typeof GenderSchema>;
+  "FEMALE",
+  "MALE",
+  "NON_BINARY_OTHER",
+  "UNDISCLOSED",
+])
+export type Gender = z.infer<typeof GenderSchema>
 
 // Benefits Breakdown Schema
 export const BenefitBreakdownSchema = z.object({
@@ -104,8 +105,8 @@ export const BenefitBreakdownSchema = z.object({
   hmoCoveragePhp: z.number().min(0).nullable(),
   vacationLeaveDays: z.number().min(0).max(90).nullable(),
   rawBenefitsSummary: z.string().nullable(),
-});
-export type BenefitBreakdown = z.infer<typeof BenefitBreakdownSchema>;
+})
+export type BenefitBreakdown = z.infer<typeof BenefitBreakdownSchema>
 
 // Nominal Monthly Gross Schema (with mathematical invariant min <= median <= max)
 export const SalaryRangeSchema = z
@@ -115,13 +116,13 @@ export const SalaryRangeSchema = z
     max: z.number().min(0),
   })
   .refine((data) => data.min <= data.median && data.median <= data.max, {
-    message: 'min must be <= median and median must be <= max',
-  });
+    message: "min must be <= median and median must be <= max",
+  })
 
 // Core Career Record Schema
 export const CareerRecordSchema = z.object({
   id: z.string().min(1),
-  sourceSheet: z.enum(['LIYAB_FIRST_PAY', 'CAREER_PATH_INFO']),
+  sourceSheet: z.enum(["LIYAB_FIRST_PAY", "CAREER_PATH_INFO"]),
   cohortYear: z.number().int().min(1990).max(2030),
   macroIndustry: MacroIndustrySchema,
   roleFamily: z.string().min(1),
@@ -136,77 +137,101 @@ export const CareerRecordSchema = z.object({
   gender: GenderSchema,
   benefits: BenefitBreakdownSchema,
   mentorAdviceQuote: z.string().nullable(),
-});
-export type CareerRecord = z.infer<typeof CareerRecordSchema>;
+})
+export type CareerRecord = z.infer<typeof CareerRecordSchema>
 
 // Filter State Schema
 export const FilterStateSchema = z.object({
-  macroIndustry: z.union([MacroIndustrySchema, z.literal('ALL')]).default('ALL'),
-  roleFamily: z.string().default('ALL'),
-  seniorityBand: z.union([SeniorityBandSchema, z.literal('ALL')]).default('ALL'),
+  macroIndustry: z
+    .union([MacroIndustrySchema, z.literal("ALL")])
+    .default("ALL"),
+  roleFamily: z.string().default("ALL"),
+  seniorityBand: z
+    .union([SeniorityBandSchema, z.literal("ALL")])
+    .default("ALL"),
   workScopes: z.array(WorkScopeSchema).min(1),
   cpiAdjusted: z.boolean().default(true),
   takeHomeParity: z.boolean().default(false),
-  schoolTier: z.union([SchoolTierGroupSchema, z.literal('ALL')]).default('ALL'),
-  searchQuery: z.string().default(''),
-});
-export type FilterState = z.infer<typeof FilterStateSchema>;
+  schoolTier: z.union([SchoolTierGroupSchema, z.literal("ALL")]).default("ALL"),
+  searchQuery: z.string().default(""),
+})
+export type FilterState = z.infer<typeof FilterStateSchema>
 
 // Auditor Input Schema
 export const AuditProfileSchema = z.object({
-  role: z.string().min(1, 'Target role is required'),
-  yoe: z.number().min(0, 'YOE cannot be negative').max(60, 'YOE exceeds maximum realistic limit'),
-  monthlyOfferPhp: z.number().min(3000, 'Monthly offer below statutory minimum').max(5000000, 'Monthly offer exceeds maximum ceiling'),
+  role: z.string().min(1, "Target role is required"),
+  yoe: z
+    .number()
+    .min(0, "YOE cannot be negative")
+    .max(60, "YOE exceeds maximum realistic limit"),
+  monthlyOfferPhp: z
+    .number()
+    .min(3000, "Monthly offer below statutory minimum")
+    .max(5000000, "Monthly offer exceeds maximum ceiling"),
   workScope: WorkScopeSchema,
-  school: z.string().default(''),
+  school: z.string().default(""),
   macroIndustry: MacroIndustrySchema,
-});
-export type AuditProfile = z.infer<typeof AuditProfileSchema>;
+})
+export type AuditProfile = z.infer<typeof AuditProfileSchema>
 ```
 
 ### 2. ETL Ingestion Enforcement (`scripts/etl/index.ts`)
+
 In `runETL()`, wrap every candidate record before pushing to `records`:
+
 ```typescript
-const parsed = CareerRecordSchema.safeParse(candidate);
+const parsed = CareerRecordSchema.safeParse(candidate)
 if (!parsed.success) {
-  console.warn(`[ETL Warning] Dropping invalid record ${candidate.id}:`, parsed.error.format());
-  continue;
+  console.warn(
+    `[ETL Warning] Dropping invalid record ${candidate.id}:`,
+    parsed.error.format()
+  )
+  continue
 }
-records.push(parsed.data);
+records.push(parsed.data)
 ```
 
 ### 3. Client Hydration Enforcement (`app/page.tsx`)
+
 In `useEffect`:
+
 ```typescript
-fetch('/data/records.json')
+fetch("/data/records.json")
   .then((res) => res.json())
   .then((raw) => {
-    const parsed = z.array(CareerRecordSchema).safeParse(raw);
+    const parsed = z.array(CareerRecordSchema).safeParse(raw)
     if (!parsed.success) {
-      throw new Error(`Invalid records schema: ${parsed.error.issues.length} validation errors.`);
+      throw new Error(
+        `Invalid records schema: ${parsed.error.issues.length} validation errors.`
+      )
     }
-    setRecords(parsed.data);
-    setLoading(false);
+    setRecords(parsed.data)
+    setLoading(false)
   })
   .catch((err) => {
-    setError(err.message);
-    setLoading(false);
-  });
+    setError(err.message)
+    setLoading(false)
+  })
 ```
 
 ### 4. Auditor Profile Enforcement (`lib/auditor.ts`)
+
 In `buildGroundedAuditPrompt()`:
+
 ```typescript
-const validProfile = AuditProfileSchema.parse(profile);
+const validProfile = AuditProfileSchema.parse(profile)
 ```
+
 Throws a clean, typed `ZodError` if parameters are invalid.
 
 ## Testing Decisions
 
 ### Definition of a Good Test
+
 Tests must verify observable behavior at schema boundaries—asserting that conformant inputs parse without error and produce exact typed objects, while malformed inputs fail with precise Zod issue codes and paths. Never test internal Zod library mechanics.
 
 ### Seams Under Test
+
 1. **Seam 1: `CareerRecordSchema` Boundary (`tests/zod-schemas.test.ts`)**
    - Assert valid full records parse cleanly.
    - Assert salary mathematical invariant (`min <= median <= max`) fails when `median < min` or `max < median`.

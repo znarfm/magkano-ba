@@ -7,11 +7,7 @@ import type {
   SeniorityBand,
   SchoolTierGroup,
 } from "./types"
-import {
-  MACRO_INDUSTRIES,
-  SENIORITY_BANDS,
-  SCHOOL_TIER_GROUPS,
-} from "./types"
+import { MACRO_INDUSTRIES, SENIORITY_BANDS, SCHOOL_TIER_GROUPS } from "./types"
 
 export interface DashboardAnalytics {
   totalRecords: number
@@ -76,7 +72,10 @@ export function computePercentiles(values: number[]): PercentileStats {
 /**
  * Computes exact percentile rank (0–100) of a given value against a distribution.
  */
-export function computePercentileRank(values: number[], target: number): number {
+export function computePercentileRank(
+  values: number[],
+  target: number
+): number {
   if (values.length === 0) return 0
   let below = 0
   let equal = 0
@@ -193,7 +192,10 @@ export function queryDashboardSlice(
   records: CareerRecord[],
   filter: FilterState,
   precomputedBenefitsMatrix?: DashboardAnalytics["benefitsMatrix"]
-): DashboardAnalytics & { filteredRecords: CareerRecord[]; salaryValues: number[] } {
+): DashboardAnalytics & {
+  filteredRecords: CareerRecord[]
+  salaryValues: number[]
+} {
   const filtered = records.filter(
     (r) =>
       r.nominalMonthlyGrossPhp.median > 0 && matchesDashboardFilter(r, filter)
@@ -237,9 +239,7 @@ export function queryDashboardSlice(
     statsNo.p50 > 0 ? Math.round((liftPhp / statsNo.p50) * 100) : 0
 
   // Breakdown by School Tier
-  const schoolTiers = SCHOOL_TIER_GROUPS.filter(
-    (t) => t !== "UNKNOWN"
-  )
+  const schoolTiers = SCHOOL_TIER_GROUPS.filter((t) => t !== "UNKNOWN")
   const bySchoolTier = {} as Record<SchoolTierGroup, PercentileStats>
   for (const tier of schoolTiers) {
     const tierValues = filtered
@@ -324,7 +324,11 @@ export function queryGranularSchoolStats(
   >()
 
   for (const r of records) {
-    if (!r.schoolCanonical || r.schoolCanonical.trim() === "" || r.schoolCanonical === "Unknown") {
+    if (
+      !r.schoolCanonical ||
+      r.schoolCanonical.trim() === "" ||
+      r.schoolCanonical === "Unknown"
+    ) {
       continue
     }
     const val = computeCompensationView(r, { cpiAdjusted, takeHomeParity })
@@ -446,7 +450,9 @@ export function queryTableRecords(
       r,
       val: computeCompensationView(r, { cpiAdjusted, takeHomeParity }),
     }))
-    decorated.sort((a, b) => (sortOrder === "asc" ? a.val - b.val : b.val - a.val))
+    decorated.sort((a, b) =>
+      sortOrder === "asc" ? a.val - b.val : b.val - a.val
+    )
     for (let i = 0; i < decorated.length; i++) {
       filtered[i] = decorated[i].r
     }
@@ -483,10 +489,17 @@ export function queryTableRecords(
   }
 }
 
-function escapeCsvField(val: string | number | boolean | null | undefined): string {
+function escapeCsvField(
+  val: string | number | boolean | null | undefined
+): string {
   if (val === null || val === undefined) return ""
   const str = String(val)
-  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+  if (
+    str.includes(",") ||
+    str.includes('"') ||
+    str.includes("\n") ||
+    str.includes("\r")
+  ) {
     return `"${str.replace(/"/g, '""')}"`
   }
   return str
@@ -548,4 +561,3 @@ export function exportRecordsToCsv(records: CareerRecord[]): string {
 
   return [headers.join(","), ...rows.map((row) => row.join(","))].join("\n")
 }
-

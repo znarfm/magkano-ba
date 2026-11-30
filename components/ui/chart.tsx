@@ -113,9 +113,4 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
-export {
-  ChartContainer,
-  ChartTooltip,
-  ChartStyle,
-  useChart,
-}
+export { ChartContainer, ChartTooltip, ChartStyle, useChart }

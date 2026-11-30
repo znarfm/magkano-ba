@@ -26,14 +26,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Legend,
-} from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts"
 
 const GUARANTEED_MONTHS_OPTIONS = [
   { value: "12", label: "12 Mos (No 13th Month)" },
@@ -109,7 +102,7 @@ export function NetArbitrageSimulator() {
                 >
                   PH Local Monthly Base (Gross)
                 </label>
-                <span className="font-mono text-sm font-bold tabular-nums text-primary">
+                <span className="font-mono text-sm font-bold text-primary tabular-nums">
                   {formatPhp(localGross)}/mo
                 </span>
               </div>
@@ -125,7 +118,7 @@ export function NetArbitrageSimulator() {
                 step={5000}
                 className="py-1"
               />
-              <div className="flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+              <div className="flex justify-between font-mono text-[10px] text-muted-foreground tabular-nums">
                 <span>₱15k</span>
                 <span>₱100k</span>
                 <span>₱200k</span>
@@ -220,7 +213,7 @@ export function NetArbitrageSimulator() {
                 <span className="text-xs font-medium text-muted-foreground">
                   Break-Even Remote Gross
                 </span>
-                <div className="mt-1 font-mono text-2xl font-bold tracking-tight tabular-nums text-primary">
+                <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-primary tabular-nums">
                   {formatPhp(result.remoteBreakEvenMonthlyGross)}
                 </div>
                 <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
@@ -232,10 +225,10 @@ export function NetArbitrageSimulator() {
                 <span className="text-xs font-medium text-muted-foreground">
                   Local Monthly Net Eq.
                 </span>
-                <div className="mt-1 font-mono text-lg font-bold tabular-nums text-foreground">
+                <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
                   {formatPhp(result.localMonthlyNetEquivalent)}/mo
                 </div>
-                <span className="mt-1 block font-mono text-[11px] tabular-nums text-muted-foreground">
+                <span className="mt-1 block font-mono text-[11px] text-muted-foreground tabular-nums">
                   Tax: {formatPhp(result.localMonthlyTax)}/mo
                 </span>
               </div>
@@ -244,10 +237,10 @@ export function NetArbitrageSimulator() {
                 <span className="text-xs font-medium text-muted-foreground">
                   Annual Perks & Bonuses
                 </span>
-                <div className="mt-1 font-mono text-lg font-bold tabular-nums text-foreground">
+                <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
                   {formatPhp(result.benefitsAnnualLocal)}/yr
                 </div>
-                <span className="mt-1 block font-mono text-[11px] tabular-nums text-muted-foreground">
+                <span className="mt-1 block font-mono text-[11px] text-muted-foreground tabular-nums">
                   +{formatPhp(Math.round(result.benefitsAnnualLocal / 12))}/mo
                   amortized
                 </span>
