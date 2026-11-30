@@ -174,7 +174,7 @@ export function useDashboardFilterParams(): [
       : DEFAULT_TABLE_PARAMS.pageSize
     const pageSize =
       Number.isFinite(sizeNum) && sizeNum > 0
-        ? sizeNum
+        ? Math.min(100, sizeNum)
         : DEFAULT_TABLE_PARAMS.pageSize
 
     return {

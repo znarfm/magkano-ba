@@ -71,7 +71,7 @@ function ChartContainer({
 }
 
 const SAFE_TOKEN_RE = /^[a-zA-Z0-9_-]+$/
-const SAFE_COLOR_RE = /^[a-zA-Z0-9#(),.%-\s]+$/
+const SAFE_COLOR_RE = /^[a-zA-Z0-9#(),.%\s-]+$/
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "")
