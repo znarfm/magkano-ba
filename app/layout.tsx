@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Instrument_Sans } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { siteUrl } from "@/lib/site"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 const instrumentSansHeading = Instrument_Sans({
@@ -22,9 +23,6 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
   display: "swap",
 })
-
-export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://magkano-ba.meinard.dev"
 
 export const viewport: Viewport = {
   width: "device-width",

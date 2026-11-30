@@ -283,12 +283,27 @@ function DashboardContent() {
   )
 }
 
+function DashboardShellFallback() {
+  return (
+    <div className="flex min-h-[100dvh] flex-col bg-background font-sans text-foreground">
+      <div className="h-14 border-b border-border bg-card/40" />
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Skeleton className="h-[340px] w-full rounded-xl lg:col-span-2" />
+          <Skeleton className="h-[340px] w-full rounded-xl lg:col-span-1" />
+        </div>
+      </main>
+    </div>
+  )
+}
+
 /**
  * Root page component for the dashboard, wrapped in Suspense for client-side search parameter hydration.
  */
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-[100dvh] bg-background" />}>
+    <Suspense fallback={<DashboardShellFallback />}>
       <DashboardContent />
     </Suspense>
   )

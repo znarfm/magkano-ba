@@ -8,7 +8,9 @@
     "build/**",
     "next-env.d.ts",
     ".agents/**",
-    "data/skills/**"
+    ".claude/**",
+    "data/skills/**",
+    "skills-lock.json"
   ],
   "rules": {
     "shadcn/no-restyle": ["warn", { "allow": ["layout"] }],
