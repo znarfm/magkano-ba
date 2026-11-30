@@ -161,10 +161,12 @@ export function SchoolConvergence({
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="w-full"
-            style={{
-              height: Math.max(220, activeData.length * 30 + 32),
-            }}
+            className="h-[var(--chart-height)] w-full"
+            style={
+              {
+                "--chart-height": `${Math.max(220, activeData.length * 30 + 32)}px`,
+              } as React.CSSProperties
+            }
           >
             <BarChart
               data={activeData}
@@ -208,10 +210,10 @@ export function SchoolConvergence({
                           {pt.tierLabel}
                         </div>
                       )}
-                      <div className="font-mono font-bold tabular-nums text-primary">
+                      <div className="font-mono font-bold text-primary tabular-nums">
                         Median: {formatPhp(pt.median)}/mo
                       </div>
-                      <div className="grid grid-cols-2 gap-2 font-mono text-[10px] tabular-nums text-muted-foreground">
+                      <div className="grid grid-cols-2 gap-2 font-mono text-[10px] text-muted-foreground tabular-nums">
                         <span>P25: {formatPhp(pt.p25)}</span>
                         <span>P75: {formatPhp(pt.p75)}</span>
                       </div>

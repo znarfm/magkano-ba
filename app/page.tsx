@@ -144,7 +144,11 @@ function DashboardContent() {
       minCount: 5,
     })
     return prepareGranularSchoolData(stats)
-  }, [analytics.filteredRecords, deferredFilter.cpiAdjusted, deferredFilter.takeHomeParity])
+  }, [
+    analytics.filteredRecords,
+    deferredFilter.cpiAdjusted,
+    deferredFilter.takeHomeParity,
+  ])
 
   const showFilterBar = activeTab !== "arbitrage"
   const showKpiSummary = activeTab === "curves" || activeTab === "schools"
@@ -167,7 +171,8 @@ function DashboardContent() {
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
         <h1 className="sr-only">
-          Magkano Ba? Philippine Compensation &amp; Career Intelligence Dashboard
+          Magkano Ba? Philippine Compensation &amp; Career Intelligence
+          Dashboard
         </h1>
         {loading ? (
           <div className="space-y-6">

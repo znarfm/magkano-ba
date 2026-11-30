@@ -15,14 +15,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Cell,
-} from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from "recharts"
 
 interface NegotiationLiftProps {
   lift: {
@@ -131,10 +124,10 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
                         <div className="font-semibold text-foreground">
                           {pt.category}
                         </div>
-                        <div className="font-mono text-sm font-bold tabular-nums text-primary">
+                        <div className="font-mono text-sm font-bold text-primary tabular-nums">
                           Median: {formatPhp(pt.median)}/mo
                         </div>
-                        <div className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                        <div className="font-mono text-[11px] text-muted-foreground tabular-nums">
                           P25-P75: {formatPhp(pt.p25)} - {formatPhp(pt.p75)}
                         </div>
                         <div className="border-t border-border pt-1 font-mono text-[10px] text-muted-foreground">
@@ -156,12 +149,12 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
                 <div className="font-medium text-foreground">
                   Expected Monthly Advantage
                 </div>
-                <div className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                <div className="font-mono text-[11px] text-muted-foreground tabular-nums">
                   +{formatPhp(Math.max(0, lift.liftPhp) * 13)}/yr (13 mos)
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-mono text-base font-bold tabular-nums text-primary">
+                <div className="font-mono text-base font-bold text-primary tabular-nums">
                   +{formatPhp(Math.max(0, lift.liftPhp))}/mo
                 </div>
                 <div className="font-mono text-[10px] text-muted-foreground">

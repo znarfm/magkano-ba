@@ -403,8 +403,10 @@ export function FilterBar({
                     onChange({
                       ...filter,
                       sourceSheet:
-                        (val as "ALL" | "LIYAB_FIRST_PAY" | "CAREER_PATH_INFO") ||
-                        "ALL",
+                        (val as
+                          | "ALL"
+                          | "LIYAB_FIRST_PAY"
+                          | "CAREER_PATH_INFO") || "ALL",
                     })
                   }
                 >
@@ -510,7 +512,7 @@ export function FilterBar({
             </button>
           </div>
 
-          <div className="rounded-lg border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+          <div className="rounded-lg border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground tabular-nums">
             <span className="font-semibold text-foreground">
               {filteredCount.toLocaleString()}
             </span>

@@ -2,7 +2,9 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { WORK_SCOPES } from "@/lib/types"
 
-type SearchParamsPromise = Promise<Record<string, string | string[] | undefined>>
+type SearchParamsPromise = Promise<
+  Record<string, string | string[] | undefined>
+>
 
 async function TableRedirect({
   searchParamsPromise,
@@ -43,4 +45,3 @@ export default function TableRedirectPage(props: {
     </Suspense>
   )
 }
-

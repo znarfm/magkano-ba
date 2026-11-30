@@ -80,7 +80,9 @@ export function RecordsTable({
   const { cpiAdjusted, takeHomeParity } = filter
   const { sortBy, sortOrder, page, pageSize } = tableParams
 
-  const [selectedRecord, setSelectedRecord] = useState<CareerRecord | null>(null)
+  const [selectedRecord, setSelectedRecord] = useState<CareerRecord | null>(
+    null
+  )
 
   // Compute displayed salary column label dynamically based on cpiAdjusted & takeHomeParity
   const salaryHeaderLabel = useMemo(() => {
@@ -97,7 +99,9 @@ export function RecordsTable({
         r,
         val: computeCompensationView(r, { cpiAdjusted, takeHomeParity }),
       }))
-      decorated.sort((a, b) => (sortOrder === "asc" ? a.val - b.val : b.val - a.val))
+      decorated.sort((a, b) =>
+        sortOrder === "asc" ? a.val - b.val : b.val - a.val
+      )
       return decorated.map((d) => d.r)
     }
 
@@ -170,7 +174,10 @@ export function RecordsTable({
           <span className="text-xs font-semibold text-foreground">
             Raw Compensation Records
           </span>
-          <Badge variant="outline" className="font-mono text-[11px] text-muted-foreground">
+          <Badge
+            variant="outline"
+            className="font-mono text-[11px] text-muted-foreground"
+          >
             {totalFiltered.toLocaleString()} of {totalCount.toLocaleString()}
           </Badge>
         </div>
@@ -193,7 +200,8 @@ export function RecordsTable({
             tabIndex: 0,
             role: "region",
             "aria-labelledby": "records-table-caption",
-            className: "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+            className:
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
           }}
         >
           <TableCaption id="records-table-caption" className="sr-only">
@@ -215,14 +223,20 @@ export function RecordsTable({
                 <button
                   type="button"
                   onClick={() => toggleSort("rawTitle")}
-                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                 >
                   <span>Role Title</span>
                   {sortBy === "rawTitle" &&
                     (sortOrder === "asc" ? (
-                      <IconArrowUp className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowUp
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <IconArrowDown className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowDown
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ))}
                 </button>
               </TableHead>
@@ -248,14 +262,20 @@ export function RecordsTable({
                 <button
                   type="button"
                   onClick={() => toggleSort("yoeYears")}
-                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                 >
                   <span>Experience</span>
                   {sortBy === "yoeYears" &&
                     (sortOrder === "asc" ? (
-                      <IconArrowUp className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowUp
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <IconArrowDown className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowDown
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ))}
                 </button>
               </TableHead>
@@ -274,14 +294,20 @@ export function RecordsTable({
                 <button
                   type="button"
                   onClick={() => toggleSort("salary")}
-                  className="ml-auto flex min-h-6 items-center justify-end gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="ml-auto flex min-h-6 items-center justify-end gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                 >
                   <span>{salaryHeaderLabel}</span>
                   {sortBy === "salary" &&
                     (sortOrder === "asc" ? (
-                      <IconArrowUp className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowUp
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <IconArrowDown className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowDown
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ))}
                 </button>
               </TableHead>
@@ -300,14 +326,20 @@ export function RecordsTable({
                 <button
                   type="button"
                   onClick={() => toggleSort("schoolCanonical")}
-                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                 >
                   <span>University</span>
                   {sortBy === "schoolCanonical" &&
                     (sortOrder === "asc" ? (
-                      <IconArrowUp className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowUp
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <IconArrowDown className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowDown
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ))}
                 </button>
               </TableHead>
@@ -326,14 +358,20 @@ export function RecordsTable({
                 <button
                   type="button"
                   onClick={() => toggleSort("cohortYear")}
-                  className="mx-auto flex min-h-6 items-center justify-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="mx-auto flex min-h-6 items-center justify-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                 >
                   <span>Year</span>
                   {sortBy === "cohortYear" &&
                     (sortOrder === "asc" ? (
-                      <IconArrowUp className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowUp
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <IconArrowDown className="size-3 text-primary" aria-hidden="true" />
+                      <IconArrowDown
+                        className="size-3 text-primary"
+                        aria-hidden="true"
+                      />
                     ))}
                 </button>
               </TableHead>
@@ -368,8 +406,7 @@ export function RecordsTable({
                   cpiAdjusted,
                   takeHomeParity,
                 })
-                const isDifferentFromNominal =
-                  cpiAdjusted || takeHomeParity
+                const isDifferentFromNominal = cpiAdjusted || takeHomeParity
 
                 return (
                   <TableRow
@@ -385,13 +422,13 @@ export function RecordsTable({
                     <TableCell className="text-xs text-muted-foreground">
                       {r.macroIndustry.replace(/_/g, " ")}
                     </TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums text-muted-foreground">
+                    <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
                       {r.yoeYears} YOE
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold tabular-nums text-foreground">
+                    <TableCell className="text-right font-mono text-xs font-bold text-foreground tabular-nums">
                       {formatPhp(effectiveSalary)}
                       {isDifferentFromNominal && (
-                        <div className="font-mono text-[10px] font-normal tabular-nums text-muted-foreground">
+                        <div className="font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
                           nom: {formatPhp(r.nominalMonthlyGrossPhp.median)}
                         </div>
                       )}
@@ -399,7 +436,7 @@ export function RecordsTable({
                     <TableCell className="text-xs text-muted-foreground">
                       {r.schoolCanonical || "Unspecified"}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-xs tabular-nums text-muted-foreground">
+                    <TableCell className="text-center font-mono text-xs text-muted-foreground tabular-nums">
                       {r.cohortYear}
                     </TableCell>
                     <TableCell className="text-center">
@@ -420,9 +457,12 @@ export function RecordsTable({
                           e.stopPropagation()
                           setSelectedRecord(r)
                         }}
-                        className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                        className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                       >
-                        <IconChevronRight className="size-3.5" aria-hidden="true" />
+                        <IconChevronRight
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
                       </button>
                     </TableCell>
                   </TableRow>
@@ -436,15 +476,15 @@ export function RecordsTable({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/20 px-4 py-3 text-xs">
           <div className="text-muted-foreground">
             Showing{" "}
-            <span className="font-mono font-semibold tabular-nums text-foreground">
+            <span className="font-mono font-semibold text-foreground tabular-nums">
               {totalFiltered > 0 ? (safePage - 1) * pageSize + 1 : 0}
             </span>{" "}
             to{" "}
-            <span className="font-mono font-semibold tabular-nums text-foreground">
+            <span className="font-mono font-semibold text-foreground tabular-nums">
               {Math.min(safePage * pageSize, totalFiltered)}
             </span>{" "}
             of{" "}
-            <span className="font-mono font-semibold tabular-nums text-foreground">
+            <span className="font-mono font-semibold text-foreground tabular-nums">
               {totalFiltered.toLocaleString()}
             </span>{" "}
             records
@@ -496,7 +536,7 @@ export function RecordsTable({
               >
                 <IconChevronLeft className="size-3.5" />
               </Button>
-              <span className="px-2 font-mono text-xs tabular-nums text-muted-foreground">
+              <span className="px-2 font-mono text-xs text-muted-foreground tabular-nums">
                 {safePage} / {totalPages}
               </span>
               <Button
@@ -552,7 +592,7 @@ export function RecordsTable({
                   <span className="text-[11px] font-medium text-muted-foreground">
                     {salaryHeaderLabel}
                   </span>
-                  <div className="mt-1 font-mono text-lg font-bold tabular-nums text-primary">
+                  <div className="mt-1 font-mono text-lg font-bold text-primary tabular-nums">
                     {formatPhp(
                       computeCompensationView(selectedRecord, {
                         cpiAdjusted,
@@ -566,7 +606,7 @@ export function RecordsTable({
                   <span className="text-[11px] font-medium text-muted-foreground">
                     Nominal Reported Gross
                   </span>
-                  <div className="mt-1 font-mono text-lg font-bold tabular-nums text-foreground">
+                  <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
                     {formatPhp(selectedRecord.nominalMonthlyGrossPhp.median)}/mo
                   </div>
                 </div>

@@ -12,7 +12,7 @@ The initial v1 Filipino Career Dashboard implementation established a rock-solid
 
 ## Solution
 
-An enhanced visual presentation layer built entirely with the newly installed shadcn/ui component library (`card`, `badge`, `tabs`, `select`, `dialog`, `slider`, `separator`, `tooltip`, `chart`) and Recharts. 
+An enhanced visual presentation layer built entirely with the newly installed shadcn/ui component library (`card`, `badge`, `tabs`, `select`, `dialog`, `slider`, `separator`, `tooltip`, `chart`) and Recharts.
 
 All existing domain types (`CareerRecord`, `FilterState`), PSA CPI math (`lib/config/psa-cpi.ts`), economic calculations (`lib/economics.ts`), and static precompiled data (`public/data/records.json`) remain unchanged. The upgrade focuses on presentation-grade charts, smooth animations, fluid responsive layouts, and interactive slider controls.
 
@@ -40,21 +40,24 @@ All existing domain types (`CareerRecord`, `FilterState`), PSA CPI math (`lib/co
 ## Implementation Decisions
 
 ### 1. Architectural Strategy
-* **Zero Engine Regression:** The underlying calculation engine (`lib/economics.ts`, `lib/analytics.ts`, `lib/config/psa-cpi.ts`) remains strictly intact. All existing unit tests in `tests/seams.test.ts` must continue to pass without modification.
-* **Component Layering:** UI modules will import shadcn components from `@/components/ui/` and standard `@tabler/icons-react` icons.
+
+- **Zero Engine Regression:** The underlying calculation engine (`lib/economics.ts`, `lib/analytics.ts`, `lib/config/psa-cpi.ts`) remains strictly intact. All existing unit tests in `tests/seams.test.ts` must continue to pass without modification.
+- **Component Layering:** UI modules will import shadcn components from `@/components/ui/` and standard `@tabler/icons-react` icons.
 
 ### 2. Module Specifications
 
 #### A. Global Filter Bar (`components/filter-bar.tsx`)
-* Replace native `<select>` elements with shadcn `Select`, `SelectTrigger`, `SelectContent`, `SelectItem`.
-* Replace raw buttons with shadcn `Badge` variants for WorkScope toggles.
-* Style the search input with a leading Tabler search icon (`IconSearch`).
+
+- Replace native `<select>` elements with shadcn `Select`, `SelectTrigger`, `SelectContent`, `SelectItem`.
+- Replace raw buttons with shadcn `Badge` variants for WorkScope toggles.
+- Style the search input with a leading Tabler search icon (`IconSearch`).
 
 #### B. Module 1: Recharts Percentile Curve (`components/percentile-explorer.tsx`)
-* Utilize shadcn `ChartContainer` and `ChartTooltip` with a Recharts `ComposedChart`.
-* Render a shaded `Area` between P25 and P75 representing the Interquartile Range (IQR).
-* Render a prominent `Line` for Median (P50) progression across `ENTRY_0`, `JUNIOR_1_2`, `MID_3_5`, `SENIOR_6_9`, and `STAFF_LEAD_10_PLUS`.
-* Show $n$ counts on X-axis ticks or in the hover tooltip.
+
+- Utilize shadcn `ChartContainer` and `ChartTooltip` with a Recharts `ComposedChart`.
+- Render a shaded `Area` between P25 and P75 representing the Interquartile Range (IQR).
+- Render a prominent `Line` for Median (P50) progression across `ENTRY_0`, `JUNIOR_1_2`, `MID_3_5`, `SENIOR_6_9`, and `STAFF_LEAD_10_PLUS`.
+- Show $n$ counts on X-axis ticks or in the hover tooltip.
 
 ```typescript
 // Chart config binding to CSS chart variables
@@ -67,63 +70,73 @@ const chartConfig = {
     label: "P25 - P75 Spread",
     color: "var(--color-chart-2)",
   },
-};
+}
 ```
 
 #### C. Module 2: Negotiation Lift Visualizer (`components/negotiation-lift.tsx`)
-* Recharts `BarChart` comparing two vertical bars: "Negotiated Offer" vs "Accepted Initial Offer".
-* Header badges displaying computed percentage lift and annual monetary difference.
-* Shaded benchmark reference line marking the median entry floor.
+
+- Recharts `BarChart` comparing two vertical bars: "Negotiated Offer" vs "Accepted Initial Offer".
+- Header badges displaying computed percentage lift and annual monetary difference.
+- Shaded benchmark reference line marking the median entry floor.
 
 #### D. Module 3: Net Arbitrage Simulator (`components/net-arbitrage.tsx`)
-* Replace raw numeric inputs with shadcn `Slider` controls (range ₱15,000 to ₱300,000 in steps of ₱5,000) alongside formatted editable text.
-* Recharts horizontal stacked `BarChart` breaking down:
+
+- Replace raw numeric inputs with shadcn `Slider` controls (range ₱15,000 to ₱300,000 in steps of ₱5,000) alongside formatted editable text.
+- Recharts horizontal stacked `BarChart` breaking down:
   - Local PH: Net Take-Home + Tax Deducted + Statutory Deductions + Annualized Benefits.
   - Foreign Remote: Net Take-Home + 8% Flat Tax + Self-Employed Statutory.
-* Clear visual indicator of the Break-Even monthly gross rate.
+- Clear visual indicator of the Break-Even monthly gross rate.
 
 #### E. Module 4: Total Comp & Benefits Matrix (`components/benefits-matrix.tsx`)
-* Recharts horizontal Bar Chart ranking Macro Industries by guaranteed bonus months (13th through 16th month) and median allowances.
-* Detailed table view inside a collapsible or tabbed container for users wanting granular numbers.
+
+- Recharts horizontal Bar Chart ranking Macro Industries by guaranteed bonus months (13th through 16th month) and median allowances.
+- Detailed table view inside a collapsible or tabbed container for users wanting granular numbers.
 
 #### F. Module 5: University Cohort Convergence (`components/school-convergence.tsx`)
-* Recharts horizontal Bar Chart rendering median salaries across university tier groups (`UP_SYSTEM`, `ADMU_DLSU_UST`, `STATE_UNIV_POLYTECHNIC`, `PRIVATE_METRO`, `PROVINCIAL_UNIV`).
-* Interactive toggle: "Entry Level (0 YOE)" vs "Experienced (3+ YOE)" to visualize convergence.
+
+- Recharts horizontal Bar Chart rendering median salaries across university tier groups (`UP_SYSTEM`, `ADMU_DLSU_UST`, `STATE_UNIV_POLYTECHNIC`, `PRIVATE_METRO`, `PROVINCIAL_UNIV`).
+- Interactive toggle: "Entry Level (0 YOE)" vs "Experienced (3+ YOE)" to visualize convergence.
 
 #### G. Module 6: Searchable Mentor Quotes Feed (`components/mentor-quotes.tsx`)
-* Render quote cards using shadcn `Card`, `CardHeader`, `CardContent`, and `CardFooter`.
-* Include Tabler icons (`IconQuote`, `IconSchool`, `IconBriefcase`, `IconCash`).
-* Truncate long quotes with an accessible "Read more" toggle.
+
+- Render quote cards using shadcn `Card`, `CardHeader`, `CardContent`, and `CardFooter`.
+- Include Tabler icons (`IconQuote`, `IconSchool`, `IconBriefcase`, `IconCash`).
+- Truncate long quotes with an accessible "Read more" toggle.
 
 #### H. Module 7: BYOK Gemini Auditor (`components/auditor/offer-auditor.tsx`)
-* Visual comparison bar placing the user's current offer against peer P25, P50, and P75 markers.
-* Response rendered inside an editorial shadcn `Card` with formatted sections and badge status (e.g., "Top Quartile", "Competitive Market", "Below Floor Warning").
+
+- Visual comparison bar placing the user's current offer against peer P25, P50, and P75 markers.
+- Response rendered inside an editorial shadcn `Card` with formatted sections and badge status (e.g., "Top Quartile", "Competitive Market", "Below Floor Warning").
 
 #### I. Methodology Modal (`components/methodology-modal.tsx`)
-* Migrate from manual backdrop modal to shadcn `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, and `DialogTrigger`.
-* Include structured tabs (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`) for Data Sources, CPI Math, and Tax Engine.
+
+- Migrate from manual backdrop modal to shadcn `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, and `DialogTrigger`.
+- Include structured tabs (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`) for Data Sources, CPI Math, and Tax Engine.
 
 ## Testing Decisions
 
 ### Definition of a Good Test
+
 Tests must verify observable external behavior at public boundaries. For the visual overhaul, tests will verify that:
+
 1. Data adapters properly transform filtered `DashboardAnalytics` slices into valid Recharts data series.
 2. Slider and Select interactions compute expected outputs without NaN or runaway values.
 3. Dark and light theme CSS variable bindings remain consistent.
 4. All 12 existing behavioral tests in `tests/seams.test.ts` continue to pass with 0 regressions.
 
 ### Modules Tested
-* `tests/seams.test.ts`: Continue running the 12 core mathematical, ETL, and grounding seam tests.
-* `tests/chart-adapters.test.ts`: New test file verifying data formatting for Recharts (e.g., handling zero counts, calculating IQR spans for AreaCharts, and computing stacked bar parity payloads).
+
+- `tests/seams.test.ts`: Continue running the 12 core mathematical, ETL, and grounding seam tests.
+- `tests/chart-adapters.test.ts`: New test file verifying data formatting for Recharts (e.g., handling zero counts, calculating IQR spans for AreaCharts, and computing stacked bar parity payloads).
 
 ## Out of Scope
 
-* Replacement of Next.js or React 19 framework.
-* Live server-side databases or third-party tracking scripts.
-* Heavy 3D or WebGL canvas renderers (D3 / Three.js).
-* Storing Gemini API keys anywhere outside browser `window.localStorage`.
+- Replacement of Next.js or React 19 framework.
+- Live server-side databases or third-party tracking scripts.
+- Heavy 3D or WebGL canvas renderers (D3 / Three.js).
+- Storing Gemini API keys anywhere outside browser `window.localStorage`.
 
 ## Further Notes
 
-* **Responsiveness:** All Recharts visualizations will use `ResponsiveContainer` with responsive heights (min-h-[280px] to max-h-[380px]) so mobile and tablet screens render crisp, legible charts.
-* **Palette:** Rely strictly on the configured Olive / Neutral palette variables defined in `app/globals.css`.
+- **Responsiveness:** All Recharts visualizations will use `ResponsiveContainer` with responsive heights (min-h-[280px] to max-h-[380px]) so mobile and tablet screens render crisp, legible charts.
+- **Palette:** Rely strictly on the configured Olive / Neutral palette variables defined in `app/globals.css`.

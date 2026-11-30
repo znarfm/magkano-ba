@@ -7,10 +7,7 @@ import type {
   WorkScope,
   MacroIndustry,
 } from "@/lib/types"
-import {
-  calculateNetArbitrage,
-  computeCompensationView,
-} from "@/lib/economics"
+import { calculateNetArbitrage, computeCompensationView } from "@/lib/economics"
 import { computePercentileRank } from "@/lib/analytics"
 import { buildGroundedAuditPrompt, callGeminiAudit } from "@/lib/auditor"
 import { useLocalStorage } from "@/hooks/use-local-storage"
@@ -375,7 +372,7 @@ export function OfferAuditor({
                   <span className="text-[11px] font-medium text-muted-foreground">
                     Cohort Standing
                   </span>
-                  <div className="mt-1 font-mono text-xl font-bold tabular-nums text-primary">
+                  <div className="mt-1 font-mono text-xl font-bold text-primary tabular-nums">
                     P{percentileRank}
                   </div>
                   {tierLabel && (
@@ -389,10 +386,10 @@ export function OfferAuditor({
                   <span className="text-[11px] font-medium text-muted-foreground">
                     Cohort Median (P50)
                   </span>
-                  <div className="mt-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                  <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(currentStats.p50)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-[10px] tabular-nums text-muted-foreground">
+                  <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground tabular-nums">
                     P25: {formatPhp(currentStats.p25)}
                   </span>
                 </div>
@@ -401,10 +398,10 @@ export function OfferAuditor({
                   <span className="text-[11px] font-medium text-muted-foreground">
                     Local Net Take-Home
                   </span>
-                  <div className="mt-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                  <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(instantArbitrage.localMonthlyNetEquivalent)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-[10px] tabular-nums text-muted-foreground">
+                  <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground tabular-nums">
                     After TRAIN & SSS
                   </span>
                 </div>
@@ -413,10 +410,10 @@ export function OfferAuditor({
                   <span className="text-[11px] font-medium text-muted-foreground">
                     Remote Break-Even
                   </span>
-                  <div className="mt-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                  <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(instantArbitrage.remoteBreakEvenMonthlyGross)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-[10px] tabular-nums text-muted-foreground">
+                  <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground tabular-nums">
                     8% flat tax parity
                   </span>
                 </div>
@@ -431,7 +428,10 @@ export function OfferAuditor({
                       <IconCheck className="size-3.5" />
                       Grounded Against 2026 CPI Benchmarks
                     </span>
-                    <Badge variant="secondary" className="font-mono text-[10px]">
+                    <Badge
+                      variant="secondary"
+                      className="font-mono text-[10px]"
+                    >
                       n={currentStats.count} cohort records
                     </Badge>
                   </div>

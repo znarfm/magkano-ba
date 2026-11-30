@@ -104,12 +104,13 @@ export function MentorQuotesFeed({
                           {q.rawTitle}
                         </span>
                         <span className="font-mono">
-                          ({q.yoeYears} YOE{q.schoolCanonical ? ` / ${q.schoolCanonical}` : ""})
+                          ({q.yoeYears} YOE
+                          {q.schoolCanonical ? ` / ${q.schoolCanonical}` : ""})
                         </span>
                       </div>
 
                       {displaySalary > 0 && (
-                        <span className="font-mono font-semibold tabular-nums text-primary">
+                        <span className="font-mono font-semibold text-primary tabular-nums">
                           {formatPhp(displaySalary)}/mo
                         </span>
                       )}
@@ -136,7 +137,9 @@ export function MentorQuotesFeed({
                   ) : (
                     <>
                       <span>
-                        Show more notes ({Math.min(quotes.length, 16) - INITIAL_QUOTE_COUNT} more)
+                        Show more notes (
+                        {Math.min(quotes.length, 16) - INITIAL_QUOTE_COUNT}{" "}
+                        more)
                       </span>
                       <IconChevronDown className="size-3.5" />
                     </>

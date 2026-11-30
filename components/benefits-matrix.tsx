@@ -28,13 +28,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
 
 interface BenefitsMatrixProps {
   matrix: Record<
@@ -153,10 +147,10 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                       <div className="font-semibold text-foreground">
                         {pt.industry}
                       </div>
-                      <div className="font-mono font-bold tabular-nums text-primary">
+                      <div className="font-mono font-bold text-primary tabular-nums">
                         Guaranteed: {pt.guaranteedMonths} Months Pay
                       </div>
-                      <div className="font-mono font-medium tabular-nums text-foreground">
+                      <div className="font-mono font-medium text-foreground tabular-nums">
                         Allowance:{" "}
                         {pt.allowancePhp > 0
                           ? `${formatPhp(pt.allowancePhp)}/mo`
@@ -229,7 +223,9 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right font-medium">
-                    {row.allowancePhp > 0 ? formatPhp(row.allowancePhp) : "None"}
+                    {row.allowancePhp > 0
+                      ? formatPhp(row.allowancePhp)
+                      : "None"}
                   </TableCell>
                   <TableCell className="text-center">
                     {row.leaveDays} days

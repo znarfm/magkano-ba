@@ -43,7 +43,12 @@ const DEFAULT_TABLE_PARAMS: TablePaginationParams = {
   pageSize: 25,
 }
 
-export type DashboardTab = "curves" | "arbitrage" | "schools" | "auditor" | "table"
+export type DashboardTab =
+  | "curves"
+  | "arbitrage"
+  | "schools"
+  | "auditor"
+  | "table"
 const VALID_TABS: DashboardTab[] = [
   "curves",
   "arbitrage",
@@ -155,7 +160,9 @@ export function useDashboardFilterParams(): [
       orderParam === "asc" ? "asc" : DEFAULT_TABLE_PARAMS.sortOrder
 
     const pageParam = searchParams.get("page")
-    const pageNum = pageParam ? parseInt(pageParam, 10) : DEFAULT_TABLE_PARAMS.page
+    const pageNum = pageParam
+      ? parseInt(pageParam, 10)
+      : DEFAULT_TABLE_PARAMS.page
     const page =
       Number.isFinite(pageNum) && pageNum > 0
         ? pageNum
@@ -281,5 +288,12 @@ export function useDashboardFilterParams(): [
     [pathname, router, searchParams, tableParams]
   )
 
-  return [filter, setFilter, activeTab, setActiveTab, tableParams, setTableParams]
+  return [
+    filter,
+    setFilter,
+    activeTab,
+    setActiveTab,
+    tableParams,
+    setTableParams,
+  ]
 }

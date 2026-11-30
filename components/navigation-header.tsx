@@ -160,7 +160,7 @@ export function NavigationHeader({
         {/* Unified Workspace Navigation */}
         <nav
           aria-label="Primary workspace navigation"
-          className="flex w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-border/80 bg-muted/50 p-0.5 [scrollbar-width:none] md:w-auto [&::-webkit-scrollbar]:hidden"
+          className="flex w-full [scrollbar-width:none] items-center gap-0.5 overflow-x-auto rounded-lg border border-border/80 bg-muted/50 p-0.5 md:w-auto [&::-webkit-scrollbar]:hidden"
         >
           {DASHBOARD_VIEWS.map((view) => {
             const Icon = view.icon

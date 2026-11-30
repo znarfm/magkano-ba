@@ -31,12 +31,7 @@ export function KpiSummary({
   cpiAdjusted,
   takeHomeParity,
 }: KpiSummaryProps) {
-  const arbitrage = calculateNetArbitrage(
-    salaryStats.p50 || 0,
-    13,
-    2000,
-    24000
-  )
+  const arbitrage = calculateNetArbitrage(salaryStats.p50 || 0, 13, 2000, 24000)
 
   const metrics = [
     {
@@ -45,8 +40,7 @@ export function KpiSummary({
       tag: "P50",
       sublabel: takeHomeParity ? "Monthly net take-home" : "Gross monthly base",
       detail: cpiAdjusted ? "2026 CPI indexed" : "Nominal reported",
-      tooltip:
-        "50th percentile (P50) baseline across active filter selection.",
+      tooltip: "50th percentile (P50) baseline across active filter selection.",
     },
     {
       title: "Middle 50% Range",
@@ -115,13 +109,13 @@ export function KpiSummary({
             </span>
           </div>
 
-          <div className="mt-2 font-mono text-xl font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">
+          <div className="mt-2 font-mono text-xl font-bold tracking-tight text-foreground tabular-nums sm:text-2xl">
             {item.value}
           </div>
 
           <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span className="truncate">{item.sublabel}</span>
-            <span className="shrink-0 font-mono tabular-nums text-foreground/80">
+            <span className="shrink-0 font-mono text-foreground/80 tabular-nums">
               {item.detail}
             </span>
           </div>
