@@ -117,21 +117,23 @@ export function MethodologyModal() {
             className="space-y-2 pt-2 leading-relaxed text-muted-foreground"
           >
             <p>
-              When toggled to <em>Net Take-Home</em>, packages evaluate to a
-              12-month net equivalent:
+              When toggled to <em>Net Pay</em>, salaries evaluate to monthly
+              payslip take-home pay after taxes and statutory deductions:
             </p>
             <ul className="list-disc space-y-1 pl-4">
               <li>
                 <strong className="text-foreground">PH Local:</strong> 2026
-                graduated TRAIN tax schedule, ₱90,000 tax-exempt bonus
-                threshold, employee statutory contributions (SSS up to ₱35k MSC,
-                2.5% PhilHealth, ₱200 Pag-IBIG cap), plus guaranteed bonuses &
-                allowances.
+                graduated TRAIN tax schedule and employee statutory
+                contributions (5% SSS up to ₱35k MSC, 2.5% PhilHealth, ₱200
+                Pag-IBIG cap). Guaranteed 13th-month bonuses (₱90k tax-exempt),
+                allowances, and HMO are separately modeled in the Local vs.
+                Remote Arbitrage comparison.
               </li>
               <li>
                 <strong className="text-foreground">Foreign Remote:</strong> BIR
                 8% flat gross receipts tax (deducting ₱250k exemption for annual
-                &le; ₱3M) and voluntary self-employed statutory allocations.
+                &le; ₱3M) and voluntary self-employed statutory allocations (15%
+                SSS up to ₱35k MSC, 5% PhilHealth, ₱200 Pag-IBIG).
               </li>
             </ul>
           </TabsContent>

@@ -8,8 +8,10 @@ import {
 import { getCpiMultiplier } from "../lib/config/psa-cpi"
 import {
   computeEmployeeStatutory,
+  computeContractorStatutory,
   computeTrainAnnualTax,
   computeContractorAnnualTax,
+  computeCompensationView,
   calculateNetArbitrage,
 } from "../lib/economics"
 import {
@@ -122,13 +124,24 @@ describe("Seam 2: Economic & Tax Math Engine", () => {
 
   it("computes 2026 PH Local employee statutory contributions", () => {
     const stat = computeEmployeeStatutory(30000)
-    // SSS: 30000 * 0.045 = 1350
-    expect(stat.sss).toBe(1350)
+    // SSS: 30000 * 0.05 = 1500
+    expect(stat.sss).toBe(1500)
     // PhilHealth: 30000 * 0.025 = 750
     expect(stat.philHealth).toBe(750)
     // Pag-IBIG: min(200, 30000 * 0.02 = 600) = 200
     expect(stat.pagIbig).toBe(200)
-    expect(stat.total).toBe(2300)
+    expect(stat.total).toBe(2450)
+  })
+
+  it("computes 2026 self-employed/contractor statutory contributions", () => {
+    const stat = computeContractorStatutory(30000)
+    // SSS: 30000 * 0.15 = 4500
+    expect(stat.sss).toBe(4500)
+    // PhilHealth: 30000 * 0.05 = 1500
+    expect(stat.philHealth).toBe(1500)
+    // Pag-IBIG: 200
+    expect(stat.pagIbig).toBe(200)
+    expect(stat.total).toBe(6200)
   })
 
   it("computes graduated TRAIN tax brackets", () => {
@@ -148,6 +161,55 @@ describe("Seam 2: Economic & Tax Math Engine", () => {
 
     // 1,000,000 gross: (1,000,000 - 250,000) * 0.08 = 60,000
     expect(computeContractorAnnualTax(1000000)).toBe(60000)
+  })
+
+  it("computes monthly payslip net pay strictly <= gross for local and remote records", () => {
+    const localRecord = {
+      cohortYear: 2026,
+      workScope: "PH_LOCAL" as const,
+      nominalMonthlyGrossPhp: { min: 30000, median: 30000, max: 30000 },
+      benefits: {
+        guaranteedMonths: 13,
+        monthlyAllowancePhp: 2000,
+        hmoCoveragePhp: 200000,
+        vacationLeaveDays: 15,
+        rawBenefitsSummary: null,
+      },
+    }
+
+    const gross = computeCompensationView(localRecord, {
+      cpiAdjusted: false,
+      takeHomeParity: false,
+    })
+    const net = computeCompensationView(localRecord, {
+      cpiAdjusted: false,
+      takeHomeParity: true,
+    })
+
+    expect(gross).toBe(30000)
+    expect(net).toBeLessThan(gross)
+    // 30000 - 2450 (stat) - ((30000 - 2450) * 12 - 250000) * 0.15 / 12
+    // = 27550 - (330600 - 250000) * 0.15 / 12 = 27550 - 1007.5 = 26542.5
+    expect(net).toBeCloseTo(26542.5, 2)
+
+    const remoteRecord = {
+      cohortYear: 2026,
+      workScope: "FOREIGN_REMOTE" as const,
+      nominalMonthlyGrossPhp: { min: 100000, median: 100000, max: 100000 },
+      benefits: {
+        guaranteedMonths: 12,
+        monthlyAllowancePhp: 0,
+        hmoCoveragePhp: null,
+        vacationLeaveDays: null,
+        rawBenefitsSummary: null,
+      },
+    }
+
+    const remoteNet = computeCompensationView(remoteRecord, {
+      cpiAdjusted: false,
+      takeHomeParity: true,
+    })
+    expect(remoteNet).toBeLessThan(100000)
   })
 
   it("computes net arbitrage break-even accurately", () => {

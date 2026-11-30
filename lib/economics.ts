@@ -28,9 +28,9 @@ export interface ArbitrageComparison {
 export function computeEmployeeStatutory(
   monthlyGross: number
 ): StatutoryContributions {
-  // SSS: 4.5% employee share up to ₱35,000 MSC ceiling
+  // SSS: 5% employee share (2025-2026 RA 11199 schedule) up to ₱35,000 MSC ceiling
   const sssMsc = Math.max(5000, Math.min(35000, monthlyGross))
-  const sss = Math.round(sssMsc * 0.045)
+  const sss = Math.round(sssMsc * 0.05)
 
   // PhilHealth: 5% premium split equally (2.5% employee share), capped at ₱100k, floor ₱10k
   const phBase = Math.max(10000, Math.min(100000, monthlyGross))
@@ -54,8 +54,8 @@ export function computeContractorStatutory(
   monthlyGross: number
 ): StatutoryContributions {
   const sssMsc = Math.max(5000, Math.min(35000, monthlyGross))
-  // Full 14% self-employed contribution
-  const sss = Math.round(sssMsc * 0.14)
+  // Full 15% self-employed contribution (2025-2026 RA 11199 schedule)
+  const sss = Math.round(sssMsc * 0.15)
   // Full 5% PhilHealth premium
   const phBase = Math.max(10000, Math.min(100000, monthlyGross))
   const philHealth = Math.round(phBase * 0.05)
@@ -102,7 +102,7 @@ export function computeContractorAnnualTax(annualGross: number): number {
 }
 
 /**
- * Evaluates record or custom compensation input into nominal and 2026 CPI-adjusted net equivalent.
+ * Evaluates record compensation into nominal or 2026 CPI-adjusted gross or monthly payslip net pay.
  */
 export function computeCompensationView(
   record: Pick<
@@ -120,7 +120,7 @@ export function computeCompensationView(
     return effectiveSalary
   }
 
-  // Monthly net equivalent calculation
+  // Monthly payslip net take-home calculation
   const isRemote =
     record.workScope === "FOREIGN_REMOTE" ||
     record.workScope === "LIKELY_REMOTE_INTL"
@@ -133,43 +133,13 @@ export function computeCompensationView(
     return Math.max(0, annualNet / 12)
   }
 
-  // Local PH
-  const benefits = record.benefits ?? {
-    guaranteedMonths: 13,
-    monthlyAllowancePhp: 0,
-    hmoCoveragePhp: null,
-    vacationLeaveDays: null,
-    rawBenefitsSummary: null,
-  }
-
-  const guaranteedMonths = Math.max(12, benefits.guaranteedMonths || 13)
-  const bonusMonths = guaranteedMonths - 12
-  const bonusPay = bonusMonths * effectiveSalary
-
+  // Local PH payslip net: base salary minus employee statutory deductions and TRAIN income tax
   const statutory = computeEmployeeStatutory(effectiveSalary)
   const annualStatutory = statutory.total * 12
-
-  // ₱90k tax exempt threshold for 13th month / bonuses
-  const taxableBonus = Math.max(0, bonusPay - 90000)
-  const annualTaxable = Math.max(
-    0,
-    12 * (effectiveSalary - statutory.total) + taxableBonus
-  )
+  const annualTaxable = Math.max(0, 12 * (effectiveSalary - statutory.total))
   const annualTax = computeTrainAnnualTax(annualTaxable)
 
-  const annualAllowance = (benefits.monthlyAllowancePhp || 0) * 12
-  // HMO default valuation: ₱2,000/month if unspecified/unrecorded
-  const annualHmo = benefits.hmoCoveragePhp
-    ? Math.min(30000, benefits.hmoCoveragePhp * 0.1)
-    : 24000
-
-  const annualNet =
-    12 * effectiveSalary +
-    bonusPay -
-    annualStatutory -
-    annualTax +
-    annualAllowance +
-    annualHmo
+  const annualNet = 12 * effectiveSalary - annualStatutory - annualTax
   return Math.max(0, annualNet / 12)
 }
 
