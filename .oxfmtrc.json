@@ -20,6 +20,8 @@
     "pnpm-lock.yaml",
     ".pnpm-store/",
     ".agents/",
-    "data/skills/"
+    ".claude/",
+    "data/skills/",
+    "skills-lock.json"
   ]
 }
