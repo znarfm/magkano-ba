@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+    color-scheme: light;
     --background: oklch(0.992 0.003 106.5);
     --foreground: oklch(0.153 0.006 107.1);
     --card: oklch(0.997 0.002 106.5);
@@ -40,6 +41,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: oklch(0.153 0.006 107.1);
     --foreground: oklch(0.965 0.004 106.5);
     --card: oklch(0.195 0.009 107.4);

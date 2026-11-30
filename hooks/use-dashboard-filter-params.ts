@@ -212,9 +212,9 @@ export function useDashboardFilterParams(): [
         params.set("parity", String(next.takeHomeParity))
       }
 
-      const scopesSorted = [...next.workScopes].sort().join(",")
-      const defaultScopesSorted = [...DEFAULT_FILTERS.workScopes]
-        .sort()
+      const scopesSorted = next.workScopes.toSorted().join(",")
+      const defaultScopesSorted = DEFAULT_FILTERS.workScopes
+        .toSorted()
         .join(",")
       if (scopesSorted !== defaultScopesSorted) {
         params.set("scopes", next.workScopes.join(","))
