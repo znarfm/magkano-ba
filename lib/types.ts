@@ -121,7 +121,10 @@ export type FilterState = z.infer<typeof FilterStateSchema>
 
 // Auditor Input Profile Schema
 export const AuditProfileSchema = z.object({
-  role: z.string().min(1, "Target role is required"),
+  role: z
+    .string()
+    .min(1, "Target role is required")
+    .max(120, "Target role exceeds maximum length"),
   yoe: z
     .number()
     .min(0, "Years of experience cannot be negative")
@@ -131,7 +134,7 @@ export const AuditProfileSchema = z.object({
     .min(3000, "Monthly offer is below statutory minimum")
     .max(5000000, "Monthly offer exceeds maximum realistic ceiling"),
   workScope: WorkScopeSchema,
-  school: z.string().default(""),
+  school: z.string().max(120, "School name exceeds maximum length").default(""),
   macroIndustry: MacroIndustrySchema,
 })
 export type AuditProfile = z.infer<typeof AuditProfileSchema>

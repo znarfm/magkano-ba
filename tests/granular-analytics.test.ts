@@ -168,4 +168,34 @@ describe("Granular Analytics & Table Seam", () => {
     expect(csv).toContain('"HMO, 14th month"')
     expect(csv).toContain("Always negotiate your first offer.")
   })
+
+  it("exportRecordsToCsv neutralizes leading spreadsheet formula prefixes on strings", () => {
+    const formulaRecords = [
+      {
+        ...mockRecords[0],
+        rawTitle: "=CMD|'/C calc'!A0",
+        schoolCanonical: "@SUM(1,1)",
+        benefits: {
+          ...mockRecords[0].benefits,
+          rawBenefitsSummary: "+2k allowance",
+        },
+        mentorAdviceQuote: "-1+1, check",
+      },
+    ]
+    const csv = exportRecordsToCsv(formulaRecords)
+    expect(csv).toContain("'=CMD|'/C calc'!A0")
+    expect(csv).toContain("'@SUM(1,1)")
+    expect(csv).toContain("'+2k allowance")
+    expect(csv).toContain("\"' -1+1, check\"".replace("' ", "'"))
+  })
+
+  it("queryTableRecords clamps non-positive or oversized pageSize", () => {
+    const resZero = queryTableRecords(mockRecords, { pageSize: 0 })
+    expect(resZero.pageSize).toBe(1)
+    expect(resZero.totalPages).toBe(4)
+
+    const resLarge = queryTableRecords(mockRecords, { pageSize: 999 })
+    expect(resLarge.pageSize).toBe(100)
+    expect(resLarge.totalPages).toBe(1)
+  })
 })

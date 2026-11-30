@@ -408,8 +408,13 @@ export function queryTableRecords(
     sortBy = "salary",
     sortOrder = "desc",
     page = 1,
-    pageSize = 25,
+    pageSize: rawPageSize = 25,
   } = options ?? {}
+
+  const pageSize = Math.max(
+    1,
+    Math.min(100, Math.floor(Number.isFinite(rawPageSize) ? rawPageSize : 25))
+  )
 
   const filtered = records.filter((r) => {
     if (macroIndustry !== "ALL" && r.macroIndustry !== macroIndustry) {
@@ -493,7 +498,9 @@ function escapeCsvField(
   val: string | number | boolean | null | undefined
 ): string {
   if (val === null || val === undefined) return ""
-  const str = String(val)
+  const raw = String(val)
+  const str =
+    typeof val === "string" && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   if (
     str.includes(",") ||
     str.includes('"') ||
