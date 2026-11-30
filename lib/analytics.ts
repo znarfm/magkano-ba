@@ -49,7 +49,7 @@ export function computePercentiles(values: number[]): PercentileStats {
     return { p25: 0, p50: 0, p75: 0, mean: 0, count: 0, min: 0, max: 0 }
   }
 
-  const sorted = [...values].sort((a, b) => a - b)
+  const sorted = values.toSorted((a, b) => a - b)
   const n = sorted.length
 
   const getPercentile = (p: number) => {

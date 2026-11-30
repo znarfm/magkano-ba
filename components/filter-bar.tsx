@@ -178,7 +178,7 @@ export function FilterBar({
   }
 
   const scopesModified =
-    [...filter.workScopes].sort().join(",") !== DEFAULT_SCOPES_KEY
+    filter.workScopes.toSorted().join(",") !== DEFAULT_SCOPES_KEY
 
   const extraFilterCount =
     (filter.roleFamily && filter.roleFamily !== "ALL" ? 1 : 0) +

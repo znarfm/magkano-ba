@@ -15,6 +15,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
+  TableCaption,
 } from "@/components/ui/table"
 import {
   Select,
@@ -60,6 +61,11 @@ const PAGE_SIZES = [
   { label: "100", value: "100" },
 ]
 
+const textCollator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base",
+})
+
 /**
  * Interactive raw records data grid featuring multi-column sorting, pagination,
  * dynamic compensation labeling, CSV export, and record detail drawer inspection.
@@ -86,9 +92,8 @@ export function RecordsTable({
 
   // Sort records
   const sortedRecords = useMemo(() => {
-    const list = [...records]
     if (sortBy === "salary") {
-      const decorated = list.map((r) => ({
+      const decorated = records.map((r) => ({
         r,
         val: computeCompensationView(r, { cpiAdjusted, takeHomeParity }),
       }))
@@ -96,20 +101,22 @@ export function RecordsTable({
       return decorated.map((d) => d.r)
     }
 
-    list.sort((a, b) => {
+    return records.toSorted((a, b) => {
       let diff = 0
       if (sortBy === "cohortYear") {
         diff = a.cohortYear - b.cohortYear
       } else if (sortBy === "yoeYears") {
         diff = a.yoeYears - b.yoeYears
       } else if (sortBy === "rawTitle") {
-        diff = a.rawTitle.localeCompare(b.rawTitle)
+        diff = textCollator.compare(a.rawTitle, b.rawTitle)
       } else if (sortBy === "schoolCanonical") {
-        diff = (a.schoolCanonical ?? "").localeCompare(b.schoolCanonical ?? "")
+        diff = textCollator.compare(
+          a.schoolCanonical ?? "",
+          b.schoolCanonical ?? ""
+        )
       }
       return sortOrder === "asc" ? diff : -diff
     })
-    return list
   }, [records, sortBy, sortOrder, cpiAdjusted, takeHomeParity])
 
   // Paginate records
@@ -181,23 +188,34 @@ export function RecordsTable({
 
       {/* Main Table Card */}
       <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <Table>
+        <Table
+          containerProps={{
+            tabIndex: 0,
+            role: "region",
+            "aria-labelledby": "records-table-caption",
+            className: "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+          }}
+        >
+          <TableCaption id="records-table-caption" className="sr-only">
+            Raw compensation records
+          </TableCaption>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
               <TableHead
+                scope="col"
                 aria-sort={
                   sortBy === "rawTitle"
                     ? sortOrder === "asc"
                       ? "ascending"
                       : "descending"
-                    : "none"
+                    : undefined
                 }
                 className="text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
                   onClick={() => toggleSort("rawTitle")}
-                  className="flex items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <span>Role Title</span>
                   {sortBy === "rawTitle" &&
@@ -209,24 +227,28 @@ export function RecordsTable({
                 </button>
               </TableHead>
 
-              <TableHead className="text-xs font-medium text-muted-foreground">
+              <TableHead
+                scope="col"
+                className="text-xs font-medium text-muted-foreground"
+              >
                 Industry
               </TableHead>
 
               <TableHead
+                scope="col"
                 aria-sort={
                   sortBy === "yoeYears"
                     ? sortOrder === "asc"
                       ? "ascending"
                       : "descending"
-                    : "none"
+                    : undefined
                 }
                 className="text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
                   onClick={() => toggleSort("yoeYears")}
-                  className="flex items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <span>Experience</span>
                   {sortBy === "yoeYears" &&
@@ -239,19 +261,20 @@ export function RecordsTable({
               </TableHead>
 
               <TableHead
+                scope="col"
                 aria-sort={
                   sortBy === "salary"
                     ? sortOrder === "asc"
                       ? "ascending"
                       : "descending"
-                    : "none"
+                    : undefined
                 }
                 className="text-right text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
                   onClick={() => toggleSort("salary")}
-                  className="ml-auto flex items-center justify-end gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="ml-auto flex min-h-6 items-center justify-end gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <span>{salaryHeaderLabel}</span>
                   {sortBy === "salary" &&
@@ -264,19 +287,20 @@ export function RecordsTable({
               </TableHead>
 
               <TableHead
+                scope="col"
                 aria-sort={
                   sortBy === "schoolCanonical"
                     ? sortOrder === "asc"
                       ? "ascending"
                       : "descending"
-                    : "none"
+                    : undefined
                 }
                 className="text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
                   onClick={() => toggleSort("schoolCanonical")}
-                  className="flex items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <span>University</span>
                   {sortBy === "schoolCanonical" &&
@@ -289,19 +313,20 @@ export function RecordsTable({
               </TableHead>
 
               <TableHead
+                scope="col"
                 aria-sort={
                   sortBy === "cohortYear"
                     ? sortOrder === "asc"
                       ? "ascending"
                       : "descending"
-                    : "none"
+                    : undefined
                 }
                 className="text-center text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
                   onClick={() => toggleSort("cohortYear")}
-                  className="mx-auto flex items-center justify-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                  className="mx-auto flex min-h-6 items-center justify-center gap-1 rounded transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <span>Year</span>
                   {sortBy === "cohortYear" &&
@@ -313,11 +338,16 @@ export function RecordsTable({
                 </button>
               </TableHead>
 
-              <TableHead className="text-center text-xs font-medium text-muted-foreground">
+              <TableHead
+                scope="col"
+                className="text-center text-xs font-medium text-muted-foreground"
+              >
                 Source
               </TableHead>
 
-              <TableHead className="w-8"></TableHead>
+              <TableHead scope="col" className="w-8">
+                <span className="sr-only">Inspect</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
 
@@ -344,15 +374,8 @@ export function RecordsTable({
                 return (
                   <TableRow
                     key={r.id}
-                    tabIndex={0}
                     onClick={() => setSelectedRecord(r)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault()
-                        setSelectedRecord(r)
-                      }
-                    }}
-                    className={`cursor-pointer border-border/50 transition-colors focus-visible:bg-accent/40 focus-visible:outline-hidden ${
+                    className={`cursor-pointer border-border/50 transition-colors ${
                       isSelected ? "bg-accent/50" : "hover:bg-muted/40"
                     }`}
                   >
@@ -390,7 +413,17 @@ export function RecordsTable({
                       </Badge>
                     </TableCell>
                     <TableCell className="w-8 px-2 text-right">
-                      <IconChevronRight className="size-3.5 text-muted-foreground" />
+                      <button
+                        type="button"
+                        aria-label={`Inspect ${r.rawTitle} record`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setSelectedRecord(r)
+                        }}
+                        className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                      >
+                        <IconChevronRight className="size-3.5" aria-hidden="true" />
+                      </button>
                     </TableCell>
                   </TableRow>
                 )
