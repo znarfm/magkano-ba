@@ -13,7 +13,11 @@ import {
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react"
+import {
+  IconArrowUpRight,
+  IconChevronDown,
+  IconChevronUp,
+} from "@tabler/icons-react"
 
 export type MentorQuoteItem = Pick<
   CareerRecord,
@@ -31,6 +35,7 @@ export type MentorQuoteItem = Pick<
 interface MentorQuotesFeedProps {
   quotes: MentorQuoteItem[]
   cpiAdjusted: boolean
+  onSelectQuote?: (quoteId: string) => void
 }
 
 const INITIAL_QUOTE_COUNT = 4
@@ -38,6 +43,7 @@ const INITIAL_QUOTE_COUNT = 4
 export function MentorQuotesFeed({
   quotes,
   cpiAdjusted,
+  onSelectQuote,
 }: MentorQuotesFeedProps) {
   const [expanded, setExpanded] = useState(false)
   const visibleQuotes = expanded
@@ -85,28 +91,31 @@ export function MentorQuotesFeed({
                   visibleQuotes.length % 2 === 1 &&
                   idx === visibleQuotes.length - 1
 
-                return (
-                  <article
-                    key={q.id}
-                    className={`flex flex-col justify-between p-4 text-xs ${
-                      idx >= 2 ? "md:border-t md:border-border" : ""
-                    } ${idx % 2 === 1 ? "md:border-l md:border-border" : ""} ${
-                      isLastOdd ? "md:col-span-2" : ""
-                    }`}
-                  >
+                const content = (
+                  <>
                     <blockquote className="line-clamp-3 leading-relaxed text-foreground/90">
                       &ldquo;{cleanQuote}&rdquo;
                     </blockquote>
 
                     <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-muted-foreground">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-medium text-foreground">
+                        <span
+                          className={`font-medium text-foreground ${
+                            onSelectQuote
+                              ? "transition-colors group-hover:text-primary"
+                              : ""
+                          }`}
+                        >
                           {q.rawTitle}
                         </span>
                         <span className="font-mono">
                           ({q.yoeYears} YOE
-                          {q.schoolCanonical ? ` / ${q.schoolCanonical}` : ""})
+                          {q.schoolCanonical ? ` / ${q.schoolCanonical}` : ""} /{" "}
+                          {q.cohortYear})
                         </span>
+                        {onSelectQuote && (
+                          <IconArrowUpRight className="size-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                        )}
                       </div>
 
                       {displaySalary > 0 && (
@@ -115,6 +124,32 @@ export function MentorQuotesFeed({
                         </span>
                       )}
                     </footer>
+                  </>
+                )
+
+                return (
+                  <article
+                    key={q.id}
+                    className={`text-xs ${
+                      idx >= 2 ? "md:border-t md:border-border" : ""
+                    } ${idx % 2 === 1 ? "md:border-l md:border-border" : ""} ${
+                      isLastOdd ? "md:col-span-2" : ""
+                    }`}
+                  >
+                    {onSelectQuote ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelectQuote(q.id)}
+                        aria-label={`View raw data entry for ${q.rawTitle} (${q.cohortYear})`}
+                        className="group flex h-full w-full cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      >
+                        {content}
+                      </button>
+                    ) : (
+                      <div className="flex h-full flex-col justify-between p-4">
+                        {content}
+                      </div>
+                    )}
                   </article>
                 )
               })}

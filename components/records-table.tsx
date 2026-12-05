@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import type { CareerRecord, FilterState } from "@/lib/types"
 import { exportRecordsToCsv } from "@/lib/analytics"
 import { computeCompensationView } from "@/lib/economics"
@@ -53,6 +53,8 @@ interface RecordsTableProps {
       | Partial<TablePaginationParams>
       | ((prev: TablePaginationParams) => Partial<TablePaginationParams>)
   ) => void
+  selectedRecordId?: string | null
+  onSelectedRecordIdChange?: (id: string | null) => void
 }
 
 const PAGE_SIZES = [
@@ -76,13 +78,25 @@ export function RecordsTable({
   filter,
   tableParams,
   onTableParamsChange,
+  selectedRecordId,
+  onSelectedRecordIdChange,
 }: RecordsTableProps) {
   const { cpiAdjusted, takeHomeParity } = filter
   const { sortBy, sortOrder, page, pageSize } = tableParams
 
-  const [selectedRecord, setSelectedRecord] = useState<CareerRecord | null>(
-    null
-  )
+  const [internalSelectedRecordId, setInternalSelectedRecordId] = useState<
+    string | null
+  >(null)
+
+  const activeSelectedRecordId =
+    selectedRecordId !== undefined ? selectedRecordId : internalSelectedRecordId
+  const setActiveSelectedRecordId =
+    onSelectedRecordIdChange ?? setInternalSelectedRecordId
+
+  const selectedRecord = useMemo(() => {
+    if (!activeSelectedRecordId) return null
+    return records.find((r) => r.id === activeSelectedRecordId) ?? null
+  }, [activeSelectedRecordId, records])
 
   // Compute displayed salary column label dynamically based on cpiAdjusted & takeHomeParity
   const salaryHeaderLabel = useMemo(() => {
@@ -132,6 +146,42 @@ export function RecordsTable({
     () => sortedRecords.slice(offset, offset + pageSize),
     [sortedRecords, offset, pageSize]
   )
+
+  const selectedRowRef = useRef<HTMLTableRowElement | null>(null)
+  const lastScrolledRecordIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!activeSelectedRecordId) {
+      lastScrolledRecordIdRef.current = null
+      return
+    }
+
+    const idx = sortedRecords.findIndex((r) => r.id === activeSelectedRecordId)
+    if (idx === -1) return
+
+    const targetPage = Math.floor(idx / pageSize) + 1
+    if (targetPage !== safePage) {
+      onTableParamsChange({ page: targetPage })
+      return
+    }
+
+    if (
+      lastScrolledRecordIdRef.current !== activeSelectedRecordId &&
+      selectedRowRef.current
+    ) {
+      lastScrolledRecordIdRef.current = activeSelectedRecordId
+      selectedRowRef.current.scrollIntoView({
+        block: "center",
+        behavior: "smooth",
+      })
+    }
+  }, [
+    activeSelectedRecordId,
+    sortedRecords,
+    pageSize,
+    safePage,
+    onTableParamsChange,
+  ])
 
   /**
    * Toggles column sort order between ascending and descending, or sets new active sort column.
@@ -411,9 +461,13 @@ export function RecordsTable({
                 return (
                   <TableRow
                     key={r.id}
-                    onClick={() => setSelectedRecord(r)}
+                    ref={isSelected ? selectedRowRef : undefined}
+                    data-selected={isSelected || undefined}
+                    onClick={() => setActiveSelectedRecordId(r.id)}
                     className={`cursor-pointer border-border/50 transition-colors ${
-                      isSelected ? "bg-accent/50" : "hover:bg-muted/40"
+                      isSelected
+                        ? "bg-primary/12 shadow-[inset_3px_0_0_0_var(--primary)] hover:bg-primary/15"
+                        : "hover:bg-muted/40"
                     }`}
                   >
                     <TableCell className="text-xs font-medium text-foreground">
@@ -455,7 +509,7 @@ export function RecordsTable({
                         aria-label={`Inspect ${r.rawTitle} record`}
                         onClick={(e) => {
                           e.stopPropagation()
-                          setSelectedRecord(r)
+                          setActiveSelectedRecordId(r.id)
                         }}
                         className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                       >
@@ -558,7 +612,7 @@ export function RecordsTable({
       <Sheet
         open={Boolean(selectedRecord)}
         onOpenChange={(open) => {
-          if (!open) setSelectedRecord(null)
+          if (!open) setActiveSelectedRecordId(null)
         }}
       >
         <SheetContent side="right" className="overflow-y-auto">

@@ -3,7 +3,10 @@
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 import type { CareerRecord } from "@/lib/types"
-import { useDashboardFilterParams } from "@/hooks/use-dashboard-filter-params"
+import {
+  useDashboardFilterParams,
+  type DashboardTab,
+} from "@/hooks/use-dashboard-filter-params"
 import {
   computeBenefitsMatrix,
   matchesDashboardFilter,
@@ -89,6 +92,7 @@ const RecordsTable = dynamic(
 function DashboardContent() {
   const [records, setRecords] = useState<CareerRecord[]>([])
   const [loading, setLoading] = useState<boolean>(true)
+  const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null)
 
   const [
     filter,
@@ -155,9 +159,21 @@ function DashboardContent() {
   const filteredCount =
     activeTab === "table" ? tableRecords.length : analytics.filteredCount
 
+  const handleTabChange = (tab: DashboardTab) => {
+    if (tab !== "table") {
+      setSelectedRecordId(null)
+    }
+    setActiveTab(tab)
+  }
+
+  const handleSelectQuote = (quoteId: string) => {
+    setSelectedRecordId(quoteId)
+    setActiveTab("table")
+  }
+
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background font-sans text-foreground">
-      <NavigationHeader activeTab={activeTab} onTabChange={setActiveTab} />
+      <NavigationHeader activeTab={activeTab} onTabChange={handleTabChange} />
 
       {showFilterBar && (
         <FilterBar
@@ -211,6 +227,7 @@ function DashboardContent() {
                 <MentorQuotesFeed
                   quotes={analytics.mentorQuotes}
                   cpiAdjusted={filter.cpiAdjusted}
+                  onSelectQuote={handleSelectQuote}
                 />
               </div>
             )}
@@ -245,6 +262,8 @@ function DashboardContent() {
                 filter={filter}
                 tableParams={tableParams}
                 onTableParamsChange={setTableParams}
+                selectedRecordId={selectedRecordId}
+                onSelectedRecordIdChange={setSelectedRecordId}
               />
             )}
           </>
