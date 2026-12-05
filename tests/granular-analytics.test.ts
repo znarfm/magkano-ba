@@ -186,7 +186,7 @@ describe("Granular Analytics & Table Seam", () => {
     expect(csv).toContain("'=CMD|'/C calc'!A0")
     expect(csv).toContain("'@SUM(1,1)")
     expect(csv).toContain("'+2k allowance")
-    expect(csv).toContain("\"' -1+1, check\"".replace("' ", "'"))
+    expect(csv).toContain('"\' -1+1, check"'.replace("' ", "'"))
   })
 
   it("queryTableRecords clamps non-positive or oversized pageSize", () => {

@@ -58,46 +58,48 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
   const [viewMode, setViewMode] = useState<"chart" | "table">("table")
 
   return (
-    <Card className="border-border bg-card shadow-none ring-0">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
-        <div>
-          <CardTitle className="text-base font-semibold tracking-tight">
-            Total Compensation & Perks by Industry
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            Guaranteed bonus months (13th-16th month), monthly de minimis
-            allowances, and annual vacation leaves.
-          </CardDescription>
-        </div>
-        <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
-          <button
-            type="button"
-            aria-pressed={viewMode === "table"}
-            onClick={() => setViewMode("table")}
-            className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
-              viewMode === "table"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Ledger Table
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === "chart"}
-            onClick={() => setViewMode("chart")}
-            className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
-              viewMode === "chart"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Visual Chart
-          </button>
+    <Card variant="flat">
+      <CardHeader bordered>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-3">
+          <div>
+            <CardTitle size="compact">
+              Total Compensation & Perks by Industry
+            </CardTitle>
+            <CardDescription size="compact">
+              Guaranteed bonus months (13th-16th month), monthly de minimis
+              allowances, and annual vacation leaves.
+            </CardDescription>
+          </div>
+          <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+            <button
+              type="button"
+              aria-pressed={viewMode === "table"}
+              onClick={() => setViewMode("table")}
+              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                viewMode === "table"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Ledger Table
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "chart"}
+              onClick={() => setViewMode("chart")}
+              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                viewMode === "chart"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Visual Chart
+            </button>
+          </div>
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
+      <CardContent spacing="top">
         {viewMode === "chart" ? (
           <ChartContainer config={chartConfig} className="h-[290px] w-full">
             <BarChart
@@ -156,7 +158,7 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                           ? `${formatPhp(pt.allowancePhp)}/mo`
                           : "None"}
                       </div>
-                      <div className="font-mono text-[10px] text-muted-foreground">
+                      <div className="font-mono text-xs text-muted-foreground">
                         Vacation Leaves: {pt.leaveDays} days / Sample: n=
                         {pt.sampleCount}
                       </div>
@@ -185,52 +187,49 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
         ) : (
           <Table>
             <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="h-8 text-xs font-medium text-muted-foreground">
+              <TableRow>
+                <TableHead size="xs" tone="muted">
                   Industry
                 </TableHead>
-                <TableHead className="h-8 text-center text-xs font-medium text-muted-foreground">
+                <TableHead align="center" size="xs" tone="muted">
                   Guaranteed Months
                 </TableHead>
-                <TableHead className="h-8 text-right text-xs font-medium text-muted-foreground">
+                <TableHead align="right" size="xs" tone="muted">
                   Median Allowance
                 </TableHead>
-                <TableHead className="h-8 text-center text-xs font-medium text-muted-foreground">
+                <TableHead align="center" size="xs" tone="muted">
                   Avg Leaves
                 </TableHead>
-                <TableHead className="h-8 text-right text-xs font-medium text-muted-foreground">
+                <TableHead align="right" size="xs" tone="muted">
                   Sample (n)
                 </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="font-mono text-xs tabular-nums">
+            <TableBody>
               {chartData.map((row) => (
-                <TableRow
-                  key={row.industryKey}
-                  className="border-border/50 transition-colors hover:bg-muted/30"
-                >
-                  <TableCell className="font-sans font-medium text-foreground">
+                <TableRow key={row.industryKey}>
+                  <TableCell size="xs" weight="medium">
                     {row.industry}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell align="center" size="xs">
                     <Badge
                       variant={
                         row.guaranteedMonths >= 14 ? "default" : "secondary"
                       }
-                      className="font-mono text-[11px]"
+                      mono
                     >
                       {row.guaranteedMonths} mos
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-medium">
+                  <TableCell align="right" size="xs" mono weight="medium">
                     {row.allowancePhp > 0
                       ? formatPhp(row.allowancePhp)
                       : "None"}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell align="center" size="xs" mono>
                     {row.leaveDays} days
                   </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
+                  <TableCell align="right" size="xs" mono tone="muted">
                     {row.sampleCount}
                   </TableCell>
                 </TableRow>

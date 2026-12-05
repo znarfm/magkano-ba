@@ -107,20 +107,18 @@ export function NavigationHeader({
             <Button
               variant="ghost"
               size="icon-sm"
+              tone="muted"
               aria-label="Toggle color theme"
               onClick={() =>
                 setTheme(resolvedTheme === "dark" ? "light" : "dark")
               }
-              className="text-muted-foreground hover:text-foreground"
             />
           }
         >
           <IconSun className="hidden size-4 dark:block" />
           <IconMoon className="block size-4 dark:hidden" />
         </TooltipTrigger>
-        <TooltipContent side="bottom" className="text-xs">
-          Toggle theme (Press D)
-        </TooltipContent>
+        <TooltipContent side="bottom">Toggle theme (Press D)</TooltipContent>
       </Tooltip>
     </>
   )

@@ -90,14 +90,14 @@ export function SchoolConvergence({
         }))
 
   return (
-    <Card className="border-border bg-card shadow-none ring-0">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card variant="flat">
+      <CardHeader bordered>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <CardTitle className="text-base font-semibold tracking-tight">
+            <CardTitle size="compact">
               Alma Mater Compensation Benchmarks
             </CardTitle>
-            <CardDescription className="text-xs text-muted-foreground">
+            <CardDescription size="compact">
               {viewMode === "granular"
                 ? `Median compensation by canonical university (min sample n >= 5, ${
                     cpiAdjusted ? "2026 CPI" : "Nominal"
@@ -114,11 +114,13 @@ export function SchoolConvergence({
                 <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
+                  size="sm"
+                  surface="background"
+                  hasLeadingIcon
                   aria-label="Filter universities"
                   placeholder="Filter school..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-7 bg-background pl-8 text-xs"
                 />
               </div>
             )}
@@ -153,7 +155,7 @@ export function SchoolConvergence({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
+      <CardContent spacing="top">
         {activeData.length === 0 ? (
           <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
             No university matches found.
@@ -206,18 +208,18 @@ export function SchoolConvergence({
                         {pt.label}
                       </div>
                       {pt.tierLabel && (
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           {pt.tierLabel}
                         </div>
                       )}
                       <div className="font-mono font-bold text-primary tabular-nums">
                         Median: {formatPhp(pt.median)}/mo
                       </div>
-                      <div className="grid grid-cols-2 gap-2 font-mono text-[10px] text-muted-foreground tabular-nums">
+                      <div className="grid grid-cols-2 gap-2 font-mono text-xs text-muted-foreground tabular-nums">
                         <span>P25: {formatPhp(pt.p25)}</span>
                         <span>P75: {formatPhp(pt.p75)}</span>
                       </div>
-                      <div className="border-t border-border pt-1 font-mono text-[10px] text-muted-foreground">
+                      <div className="border-t border-border pt-1 font-mono text-xs text-muted-foreground">
                         Sample: n = {pt.count} graduates
                       </div>
                     </div>

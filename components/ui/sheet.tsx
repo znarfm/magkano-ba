@@ -110,12 +110,17 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+function SheetTitle({
+  className,
+  size = "default",
+  ...props
+}: SheetPrimitive.Title.Props & { size?: "default" | "lg" }) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        "font-heading text-base font-semibold text-foreground",
+        "font-heading font-semibold text-foreground",
+        size === "lg" ? "text-lg" : "text-base",
         className
       )}
       {...props}

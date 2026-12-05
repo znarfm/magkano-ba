@@ -71,26 +71,26 @@ export function NetArbitrageSimulator() {
   const stackedData = prepareStackedArbitrageData(result)
 
   return (
-    <Card className="overflow-hidden border-border bg-card shadow-none ring-0">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-        <div>
-          <CardTitle className="text-base font-semibold tracking-tight">
-            PH Local vs. Foreign Remote Net Arbitrage Workbench
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            Calculate the exact foreign contractor gross rate required to match
-            a Philippine corporate package after 2026 TRAIN and 8% flat tax.
-          </CardDescription>
+    <Card variant="flat" className="overflow-hidden">
+      <CardHeader bordered>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle size="compact">
+              PH Local vs. Foreign Remote Net Arbitrage Workbench
+            </CardTitle>
+            <CardDescription size="compact">
+              Calculate the exact foreign contractor gross rate required to
+              match a Philippine corporate package after 2026 TRAIN and 8% flat
+              tax.
+            </CardDescription>
+          </div>
+          <Badge variant="secondary" mono tone="muted">
+            2026 TRAIN vs. 8% Flat Tax
+          </Badge>
         </div>
-        <Badge
-          variant="secondary"
-          className="font-mono text-[11px] text-muted-foreground"
-        >
-          2026 TRAIN vs. 8% Flat Tax
-        </Badge>
       </CardHeader>
 
-      <CardContent className="p-0">
+      <CardContent spacing="flush">
         <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
           {/* Left Column: Package Inputs */}
           <div className="space-y-5 p-5 lg:col-span-5">
@@ -106,19 +106,20 @@ export function NetArbitrageSimulator() {
                   {formatPhp(localGross)}/mo
                 </span>
               </div>
-              <Slider
-                value={[localGross]}
-                onValueChange={(val) => {
-                  if (Array.isArray(val) && val.length > 0) {
-                    setLocalGross(val[0])
-                  }
-                }}
-                min={15000}
-                max={300000}
-                step={5000}
-                className="py-1"
-              />
-              <div className="flex justify-between font-mono text-[10px] text-muted-foreground tabular-nums">
+              <div className="py-1">
+                <Slider
+                  value={[localGross]}
+                  onValueChange={(val) => {
+                    if (Array.isArray(val) && val.length > 0) {
+                      setLocalGross(val[0])
+                    }
+                  }}
+                  min={15000}
+                  max={300000}
+                  step={5000}
+                />
+              </div>
+              <div className="flex justify-between font-mono text-xs text-muted-foreground tabular-nums">
                 <span>₱15k</span>
                 <span>₱100k</span>
                 <span>₱200k</span>
@@ -127,17 +128,21 @@ export function NetArbitrageSimulator() {
               <Input
                 id="local-gross-input"
                 type="number"
+                size="sm"
+                mono
                 min={15000}
                 max={1000000}
                 step={1000}
                 value={localGross}
                 onChange={(e) => setLocalGross(parseFloat(e.target.value) || 0)}
-                className="h-8 font-mono text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-foreground">
+              <label
+                htmlFor="arbitrage-guaranteed-months"
+                className="block text-xs font-medium text-foreground"
+              >
                 Guaranteed Bonus Months
               </label>
               <Select
@@ -145,16 +150,16 @@ export function NetArbitrageSimulator() {
                 value={String(guaranteedMonths)}
                 onValueChange={(v) => v && setGuaranteedMonths(parseInt(v, 10))}
               >
-                <SelectTrigger className="h-8 w-full text-xs">
+                <SelectTrigger
+                  id="arbitrage-guaranteed-months"
+                  textSize="xs"
+                  className="w-full"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {GUARANTEED_MONTHS_OPTIONS.map((opt) => (
-                    <SelectItem
-                      key={opt.value}
-                      value={opt.value}
-                      className="text-xs"
-                    >
+                    <SelectItem key={opt.value} value={opt.value} size="xs">
                       {opt.label}
                     </SelectItem>
                   ))}
@@ -173,13 +178,14 @@ export function NetArbitrageSimulator() {
                 <Input
                   id="allowance-input"
                   type="number"
+                  size="sm"
+                  mono
                   step="500"
                   min="0"
                   value={allowance}
                   onChange={(e) =>
                     setAllowance(parseFloat(e.target.value) || 0)
                   }
-                  className="h-8 font-mono text-xs"
                 />
               </div>
 
@@ -193,13 +199,14 @@ export function NetArbitrageSimulator() {
                 <Input
                   id="hmo-input"
                   type="number"
+                  size="sm"
+                  mono
                   step="2000"
                   min="0"
                   value={hmoAnnual}
                   onChange={(e) =>
                     setHmoAnnual(parseFloat(e.target.value) || 0)
                   }
-                  className="h-8 font-mono text-xs"
                 />
               </div>
             </div>
@@ -216,7 +223,7 @@ export function NetArbitrageSimulator() {
                 <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-primary tabular-nums">
                   {formatPhp(result.remoteBreakEvenMonthlyGross)}
                 </div>
-                <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
+                <span className="mt-1 block font-mono text-xs text-muted-foreground">
                   Required monthly invoice
                 </span>
               </div>
@@ -228,7 +235,7 @@ export function NetArbitrageSimulator() {
                 <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
                   {formatPhp(result.localMonthlyNetEquivalent)}/mo
                 </div>
-                <span className="mt-1 block font-mono text-[11px] text-muted-foreground tabular-nums">
+                <span className="mt-1 block font-mono text-xs text-muted-foreground tabular-nums">
                   Tax: {formatPhp(result.localMonthlyTax)}/mo
                 </span>
               </div>
@@ -240,7 +247,7 @@ export function NetArbitrageSimulator() {
                 <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
                   {formatPhp(result.benefitsAnnualLocal)}/yr
                 </div>
-                <span className="mt-1 block font-mono text-[11px] text-muted-foreground tabular-nums">
+                <span className="mt-1 block font-mono text-xs text-muted-foreground tabular-nums">
                   +{formatPhp(Math.round(result.benefitsAnnualLocal / 12))}/mo
                   amortized
                 </span>
@@ -253,7 +260,7 @@ export function NetArbitrageSimulator() {
                 <span className="font-medium text-foreground">
                   Monthly Compensation & Tax Allocation
                 </span>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   12-month amortized view
                 </span>
               </div>

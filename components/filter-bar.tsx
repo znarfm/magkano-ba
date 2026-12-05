@@ -223,11 +223,14 @@ export function FilterBar({
             <Input
               ref={searchInputRef}
               type="text"
+              size="sm"
+              surface="card"
+              hasLeadingIcon
+              hasTrailingAction
               aria-label="Search job title, university, or skill"
               placeholder="Search role, school, skill..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="h-8 bg-card pr-8 pl-8 text-xs"
             />
             {searchInput && (
               <button
@@ -257,17 +260,13 @@ export function FilterBar({
                 })
               }
             >
-              <SelectTrigger className="h-8 w-full gap-1.5 bg-card text-xs">
+              <SelectTrigger textSize="xs" surface="card" className="w-full">
                 <IconBuilding className="size-3.5 shrink-0 text-muted-foreground" />
                 <SelectValue placeholder="All Industries" />
               </SelectTrigger>
               <SelectContent>
                 {INDUSTRIES.map((ind) => (
-                  <SelectItem
-                    key={ind.value}
-                    value={ind.value}
-                    className="text-xs"
-                  >
+                  <SelectItem key={ind.value} value={ind.value} size="xs">
                     {ind.label}
                   </SelectItem>
                 ))}
@@ -286,17 +285,13 @@ export function FilterBar({
                 })
               }
             >
-              <SelectTrigger className="h-8 w-full gap-1.5 bg-card text-xs">
+              <SelectTrigger textSize="xs" surface="card" className="w-full">
                 <IconBriefcase className="size-3.5 shrink-0 text-muted-foreground" />
                 <SelectValue placeholder="All Experience" />
               </SelectTrigger>
               <SelectContent>
                 {SENIORITIES.map((sen) => (
-                  <SelectItem
-                    key={sen.value}
-                    value={sen.value}
-                    className="text-xs"
-                  >
+                  <SelectItem key={sen.value} value={sen.value} size="xs">
                     {sen.label}
                   </SelectItem>
                 ))}
@@ -312,148 +307,158 @@ export function FilterBar({
                   variant="outline"
                   size="default"
                   aria-label="More Filters"
-                  className="h-8 gap-1.5 bg-card px-2.5 text-xs"
                 />
               }
             >
               <IconAdjustmentsHorizontal className="size-3.5 text-muted-foreground" />
-              <span>More Filters</span>
+              <span className="text-xs">More Filters</span>
               {extraFilterCount > 0 && (
-                <Badge
-                  variant="default"
-                  className="ml-0.5 h-4 min-w-4 px-1 font-mono text-[10px]"
-                >
+                <Badge variant="default" size="count" mono className="ml-0.5">
                   {extraFilterCount}
                 </Badge>
               )}
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-76 space-y-3.5 p-3.5">
-              {roleFamilies.length > 0 && (
+            <PopoverContent align="start" className="w-76">
+              <div className="space-y-3.5">
+                {roleFamilies.length > 0 && (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="filter-role-family"
+                      className="block text-xs font-medium text-foreground"
+                    >
+                      Role Family
+                    </label>
+                    <Select
+                      items={roleItems}
+                      value={filter.roleFamily || "ALL"}
+                      onValueChange={(val) =>
+                        onChange({
+                          ...filter,
+                          roleFamily: val || "ALL",
+                        })
+                      }
+                    >
+                      <SelectTrigger
+                        id="filter-role-family"
+                        textSize="xs"
+                        surface="background"
+                        className="w-full"
+                      >
+                        <SelectValue placeholder="All Role Families" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {roleItems.map((rf) => (
+                          <SelectItem key={rf.value} value={rf.value} size="xs">
+                            {rf.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-foreground">
-                    Role Family
+                  <label
+                    htmlFor="filter-school-tier"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    University Tier
                   </label>
                   <Select
-                    items={roleItems}
-                    value={filter.roleFamily || "ALL"}
+                    items={SCHOOL_TIERS}
+                    value={filter.schoolTier || "ALL"}
                     onValueChange={(val) =>
                       onChange({
                         ...filter,
-                        roleFamily: val || "ALL",
+                        schoolTier: (val as SchoolTierGroup | "ALL") || "ALL",
                       })
                     }
                   >
-                    <SelectTrigger className="h-8 w-full bg-background text-xs">
-                      <SelectValue placeholder="All Role Families" />
+                    <SelectTrigger
+                      id="filter-school-tier"
+                      textSize="xs"
+                      surface="background"
+                      className="w-full"
+                    >
+                      <SelectValue placeholder="All School Tiers" />
                     </SelectTrigger>
                     <SelectContent>
-                      {roleItems.map((rf) => (
-                        <SelectItem
-                          key={rf.value}
-                          value={rf.value}
-                          className="text-xs"
-                        >
-                          {rf.label}
+                      {SCHOOL_TIERS.map((st) => (
+                        <SelectItem key={st.value} value={st.value} size="xs">
+                          {st.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-              )}
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-foreground">
-                  University Tier
-                </label>
-                <Select
-                  items={SCHOOL_TIERS}
-                  value={filter.schoolTier || "ALL"}
-                  onValueChange={(val) =>
-                    onChange({
-                      ...filter,
-                      schoolTier: (val as SchoolTierGroup | "ALL") || "ALL",
-                    })
-                  }
-                >
-                  <SelectTrigger className="h-8 w-full bg-background text-xs">
-                    <SelectValue placeholder="All School Tiers" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SCHOOL_TIERS.map((st) => (
-                      <SelectItem
-                        key={st.value}
-                        value={st.value}
-                        className="text-xs"
-                      >
-                        {st.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-foreground">
-                  Dataset Source
-                </label>
-                <Select
-                  items={DATASET_SOURCES}
-                  value={filter.sourceSheet || "ALL"}
-                  onValueChange={(val) =>
-                    onChange({
-                      ...filter,
-                      sourceSheet:
-                        (val as
-                          | "ALL"
-                          | "LIYAB_FIRST_PAY"
-                          | "CAREER_PATH_INFO") || "ALL",
-                    })
-                  }
-                >
-                  <SelectTrigger className="h-8 w-full bg-background text-xs">
-                    <SelectValue placeholder="All Datasets" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DATASET_SOURCES.map((ds) => (
-                      <SelectItem
-                        key={ds.value}
-                        value={ds.value}
-                        className="text-xs"
-                      >
-                        {ds.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Separator />
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-foreground">
-                    Employment Scope
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    Min 1 active
-                  </span>
-                </div>
                 <div className="space-y-1.5">
-                  {SCOPES.map((sc) => {
-                    const checked = filter.workScopes.includes(sc.value)
-                    return (
-                      <label
-                        key={sc.value}
-                        className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-xs hover:bg-muted/60"
-                      >
-                        <Checkbox
-                          checked={checked}
-                          onCheckedChange={() => toggleScope(sc.value)}
-                        />
-                        <span className="text-foreground">{sc.label}</span>
-                      </label>
-                    )
-                  })}
+                  <label
+                    htmlFor="filter-dataset-source"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    Dataset Source
+                  </label>
+                  <Select
+                    items={DATASET_SOURCES}
+                    value={filter.sourceSheet || "ALL"}
+                    onValueChange={(val) =>
+                      onChange({
+                        ...filter,
+                        sourceSheet:
+                          (val as
+                            | "ALL"
+                            | "LIYAB_FIRST_PAY"
+                            | "CAREER_PATH_INFO") || "ALL",
+                      })
+                    }
+                  >
+                    <SelectTrigger
+                      id="filter-dataset-source"
+                      textSize="xs"
+                      surface="background"
+                      className="w-full"
+                    >
+                      <SelectValue placeholder="All Datasets" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DATASET_SOURCES.map((ds) => (
+                        <SelectItem key={ds.value} value={ds.value} size="xs">
+                          {ds.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-foreground">
+                      Employment Scope
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      Min 1 active
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {SCOPES.map((sc) => {
+                      const checked = filter.workScopes.includes(sc.value)
+                      return (
+                        <label
+                          key={sc.value}
+                          className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-xs hover:bg-muted/60"
+                        >
+                          <Checkbox
+                            checked={checked}
+                            onCheckedChange={() => toggleScope(sc.value)}
+                          />
+                          <span className="text-foreground">{sc.label}</span>
+                        </label>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             </PopoverContent>
@@ -463,9 +468,9 @@ export function FilterBar({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="xs"
+              tone="muted"
               onClick={resetFilters}
-              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
             >
               <IconRotateClockwise className="size-3" />
               <span>Reset</span>
@@ -484,7 +489,7 @@ export function FilterBar({
               onClick={() =>
                 onChange({ ...filter, cpiAdjusted: !filter.cpiAdjusted })
               }
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
                 filter.cpiAdjusted
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -501,7 +506,7 @@ export function FilterBar({
               onClick={() =>
                 onChange({ ...filter, takeHomeParity: !filter.takeHomeParity })
               }
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
                 filter.takeHomeParity
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -512,7 +517,7 @@ export function FilterBar({
             </button>
           </div>
 
-          <div className="rounded-lg border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground tabular-nums">
+          <div className="rounded-lg border border-border/80 bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground tabular-nums">
             <span className="font-semibold text-foreground">
               {filteredCount.toLocaleString()}
             </span>

@@ -93,18 +93,17 @@ export function KpiSummary({
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               {item.title}
               <Tooltip>
-                <TooltipTrigger
-                  aria-label={`${item.title} information`}
-                  className="cursor-help text-muted-foreground/60 hover:text-foreground"
-                >
-                  <IconInfoCircle className="size-3.5" />
+                <TooltipTrigger aria-label={`${item.title} information`}>
+                  <span className="inline-flex cursor-help text-muted-foreground/60 hover:text-foreground">
+                    <IconInfoCircle className="size-3.5" />
+                  </span>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs text-xs">
-                  {item.tooltip}
+                <TooltipContent side="top">
+                  <span className="block max-w-xs">{item.tooltip}</span>
                 </TooltipContent>
               </Tooltip>
             </span>
-            <span className="rounded-md bg-accent px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent-foreground">
+            <span className="rounded-md bg-accent px-1.5 py-0.5 font-mono text-xs font-medium text-accent-foreground">
               {item.tag}
             </span>
           </div>
@@ -113,7 +112,7 @@ export function KpiSummary({
             {item.value}
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="truncate">{item.sublabel}</span>
             <span className="shrink-0 font-mono text-foreground/80 tabular-nums">
               {item.detail}

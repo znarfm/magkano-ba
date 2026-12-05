@@ -31,10 +31,20 @@ const buttonVariants = cva(
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
       },
+      mono: {
+        true: "font-mono tabular-nums",
+        false: "",
+      },
+      tone: {
+        default: "",
+        muted: "text-muted-foreground hover:text-foreground",
+      },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      mono: false,
+      tone: "default",
     },
   }
 )
@@ -43,12 +53,14 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  mono = false,
+  tone = "default",
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, mono, tone, className }))}
       {...props}
     />
   )

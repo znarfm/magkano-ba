@@ -162,81 +162,89 @@ export function OfferAuditor({
   )
 
   return (
-    <Card className="overflow-hidden border-border bg-card shadow-none ring-0">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
-        <div>
-          <CardTitle className="text-base font-semibold tracking-tight">
-            Grounded Offer & Career Path Auditor
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            Compare any job offer against verified cohort percentiles, TRAIN/8%
-            tax math, and practitioner field notes.
-          </CardDescription>
-        </div>
+    <Card variant="flat" className="overflow-hidden">
+      <CardHeader bordered>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-3">
+          <div>
+            <CardTitle size="compact">
+              Grounded Offer & Career Path Auditor
+            </CardTitle>
+            <CardDescription size="compact">
+              Compare any job offer against verified cohort percentiles,
+              TRAIN/8% tax math, and practitioner field notes.
+            </CardDescription>
+          </div>
 
-        {/* Compact BYOK API Key Popover */}
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label={hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"}
-                className="h-8 gap-1.5 bg-background text-xs"
+          {/* Compact BYOK API Key Popover */}
+          <Popover>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="default"
+                  aria-label={
+                    hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"
+                  }
+                />
+              }
+            >
+              <IconKey
+                className={`size-3.5 ${
+                  hasSavedKey ? "text-primary" : "text-muted-foreground"
+                }`}
               />
-            }
-          >
-            <IconKey
-              className={`size-3.5 ${
-                hasSavedKey ? "text-primary" : "text-muted-foreground"
-              }`}
-            />
-            <span>{hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"}</span>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 space-y-3 p-3.5">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground">
-                  BYOK Gemini API Key
-                </span>
-                {hasSavedKey && (
-                  <button
-                    type="button"
-                    onClick={() => setApiKey("")}
-                    className="text-[11px] font-medium text-destructive hover:underline"
+              <span className="text-xs">
+                {hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"}
+              </span>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80">
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-foreground">
+                      BYOK Gemini API Key
+                    </span>
+                    {hasSavedKey && (
+                      <button
+                        type="button"
+                        onClick={() => setApiKey("")}
+                        className="text-xs font-medium text-destructive hover:underline"
+                      >
+                        Clear key
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Stored strictly in your browser localStorage. Never sent to
+                    any intermediary server.
+                  </p>
+                </div>
+                <Input
+                  type="password"
+                  size="sm"
+                  mono
+                  aria-label="Google Gemini API Key"
+                  placeholder="AIzaSy..."
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                />
+                <div className="flex items-center justify-between pt-1 text-xs">
+                  <a
+                    href="https://aistudio.google.com/app/apikey"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-primary underline underline-offset-2"
                   >
-                    Clear key
-                  </button>
-                )}
+                    Get free key from Google AI Studio
+                  </a>
+                </div>
               </div>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Stored strictly in your browser localStorage. Never sent to any
-                intermediary server.
-              </p>
-            </div>
-            <Input
-              type="password"
-              aria-label="Google Gemini API Key"
-              placeholder="AIzaSy..."
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              className="h-8 font-mono text-xs"
-            />
-            <div className="flex items-center justify-between pt-1 text-[11px]">
-              <a
-                href="https://aistudio.google.com/app/apikey"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-primary underline underline-offset-2"
-              >
-                Get free key from Google AI Studio
-              </a>
-            </div>
-          </PopoverContent>
-        </Popover>
+            </PopoverContent>
+          </Popover>
+        </div>
       </CardHeader>
 
-      <CardContent className="p-0">
+      <CardContent spacing="flush">
         <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
           {/* Left Column: Offer Form */}
           <form
@@ -253,9 +261,9 @@ export function OfferAuditor({
               <Input
                 id="audit-role"
                 type="text"
+                size="sm"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="h-8 text-xs"
                 required
               />
             </div>
@@ -271,12 +279,13 @@ export function OfferAuditor({
                 <Input
                   id="audit-yoe"
                   type="number"
+                  size="sm"
+                  mono
                   min="0"
                   max="40"
                   step="0.5"
                   value={yoe}
                   onChange={(e) => setYoe(parseFloat(e.target.value) || 0)}
-                  className="h-8 font-mono text-xs"
                   required
                 />
               </div>
@@ -291,13 +300,14 @@ export function OfferAuditor({
                 <Input
                   id="audit-offer"
                   type="number"
+                  size="sm"
+                  mono
                   min="3000"
                   step="5000"
                   value={monthlyOffer}
                   onChange={(e) =>
                     setMonthlyOffer(parseFloat(e.target.value) || 0)
                   }
-                  className="h-8 font-mono text-xs"
                   required
                 />
               </div>
@@ -305,7 +315,10 @@ export function OfferAuditor({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-foreground">
+                <label
+                  htmlFor="audit-work-scope"
+                  className="block text-xs font-medium text-foreground"
+                >
                   Work Scope
                 </label>
                 <Select
@@ -313,16 +326,16 @@ export function OfferAuditor({
                   value={workScope}
                   onValueChange={(val) => val && setWorkScope(val as WorkScope)}
                 >
-                  <SelectTrigger className="h-8 w-full text-xs">
+                  <SelectTrigger
+                    id="audit-work-scope"
+                    textSize="xs"
+                    className="w-full"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {WORK_SCOPES.map((ws) => (
-                      <SelectItem
-                        key={ws.value}
-                        value={ws.value}
-                        className="text-xs"
-                      >
+                      <SelectItem key={ws.value} value={ws.value} size="xs">
                         {ws.label}
                       </SelectItem>
                     ))}
@@ -340,20 +353,18 @@ export function OfferAuditor({
                 <Input
                   id="audit-school"
                   type="text"
+                  size="sm"
                   value={school}
                   onChange={(e) => setSchool(e.target.value)}
-                  className="h-8 text-xs"
                 />
               </div>
             </div>
 
-            <Button
-              type="submit"
-              disabled={loading}
-              className="h-8 w-full gap-1.5 text-xs font-semibold"
-            >
+            <Button type="submit" disabled={loading} className="w-full">
               <IconSparkles className="size-3.5" />
-              <span>{loading ? "Auditing Offer..." : "Audit Offer"}</span>
+              <span className="text-xs font-semibold">
+                {loading ? "Auditing Offer..." : "Audit Offer"}
+              </span>
             </Button>
 
             {error && (
@@ -369,51 +380,51 @@ export function OfferAuditor({
             {currentStats.p50 > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 sm:divide-x sm:divide-border">
                 <div className="bg-accent/40 p-3.5">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Cohort Standing
                   </span>
                   <div className="mt-1 font-mono text-xl font-bold text-primary tabular-nums">
                     P{percentileRank}
                   </div>
                   {tierLabel && (
-                    <span className="mt-0.5 block text-[10px] font-medium text-foreground/80">
+                    <span className="mt-0.5 block text-xs font-medium text-foreground/80">
                       {tierLabel}
                     </span>
                   )}
                 </div>
 
                 <div className="border-l border-border p-3.5 sm:border-l-0">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Cohort Median (P50)
                   </span>
                   <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(currentStats.p50)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground tabular-nums">
+                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
                     P25: {formatPhp(currentStats.p25)}
                   </span>
                 </div>
 
                 <div className="border-t border-border p-3.5 sm:border-t-0">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Local Net Take-Home
                   </span>
                   <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(instantArbitrage.localMonthlyNetEquivalent)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground tabular-nums">
+                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
                     After TRAIN & SSS
                   </span>
                 </div>
 
                 <div className="border-t border-l border-border p-3.5 sm:border-t-0 sm:border-l-0">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Remote Break-Even
                   </span>
                   <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(instantArbitrage.remoteBreakEvenMonthlyGross)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground tabular-nums">
+                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
                     8% flat tax parity
                   </span>
                 </div>
@@ -428,10 +439,7 @@ export function OfferAuditor({
                       <IconCheck className="size-3.5" />
                       Grounded Against 2026 CPI Benchmarks
                     </span>
-                    <Badge
-                      variant="secondary"
-                      className="font-mono text-[10px]"
-                    >
+                    <Badge variant="secondary" mono>
                       n={currentStats.count} cohort records
                     </Badge>
                   </div>

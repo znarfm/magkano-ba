@@ -28,7 +28,7 @@ const PercentileExplorer = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[340px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
   }
 )
 const NegotiationLift = dynamic(
@@ -36,7 +36,7 @@ const NegotiationLift = dynamic(
     import("@/components/negotiation-lift").then((mod) => mod.NegotiationLift),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[340px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
   }
 )
 const NetArbitrageSimulator = dynamic(
@@ -46,7 +46,7 @@ const NetArbitrageSimulator = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[340px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
   }
 )
 const SchoolConvergence = dynamic(
@@ -56,7 +56,7 @@ const SchoolConvergence = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[340px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
   }
 )
 const BenefitsMatrix = dynamic(
@@ -64,7 +64,7 @@ const BenefitsMatrix = dynamic(
     import("@/components/benefits-matrix").then((mod) => mod.BenefitsMatrix),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[340px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
   }
 )
 const OfferAuditor = dynamic(
@@ -74,14 +74,14 @@ const OfferAuditor = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[340px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
   }
 )
 const RecordsTable = dynamic(
   () => import("@/components/records-table").then((mod) => mod.RecordsTable),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[480px] w-full rounded-xl" />,
+    loading: () => <Skeleton rounded="xl" className="h-[480px] w-full" />,
   }
 )
 
@@ -192,10 +192,16 @@ function DashboardContent() {
         </h1>
         {loading ? (
           <div className="space-y-6">
-            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton rounded="xl" className="h-24 w-full" />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <Skeleton className="h-[340px] w-full rounded-xl lg:col-span-2" />
-              <Skeleton className="h-[340px] w-full rounded-xl lg:col-span-1" />
+              <Skeleton
+                rounded="xl"
+                className="h-[340px] w-full lg:col-span-2"
+              />
+              <Skeleton
+                rounded="xl"
+                className="h-[340px] w-full lg:col-span-1"
+              />
             </div>
           </div>
         ) : (
@@ -293,7 +299,7 @@ function DashboardContent() {
             </a>
             .
           </p>
-          <span className="font-mono text-[11px]">
+          <span className="font-mono text-xs">
             Client-side analytics · BYOK Gemini grounding
           </span>
         </div>
@@ -307,10 +313,10 @@ function DashboardShellFallback() {
     <div className="flex min-h-[100dvh] flex-col bg-background font-sans text-foreground">
       <div className="h-14 border-b border-border bg-card/40" />
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
-        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton rounded="xl" className="h-24 w-full" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <Skeleton className="h-[340px] w-full rounded-xl lg:col-span-2" />
-          <Skeleton className="h-[340px] w-full rounded-xl lg:col-span-1" />
+          <Skeleton rounded="xl" className="h-[340px] w-full lg:col-span-2" />
+          <Skeleton rounded="xl" className="h-[340px] w-full lg:col-span-1" />
         </div>
       </main>
     </div>

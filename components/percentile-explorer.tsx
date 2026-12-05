@@ -62,36 +62,38 @@ export function PercentileExplorer({
   const isEmpty = chartData.every((d) => d.count === 0)
 
   return (
-    <Card className="border-border bg-card shadow-none ring-0">
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 border-b border-border/60 pb-3">
-        <div>
-          <CardTitle className="text-base font-semibold tracking-tight">
-            Career Compensation Progression
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            P25 floor to P75 upper quartile spread across seniority bands (
-            {cpiAdjusted ? "2026 CPI" : "Nominal"} /{" "}
-            {takeHomeParity ? "Monthly Net" : "Gross Base"}).
-          </CardDescription>
-        </div>
+    <Card variant="flat">
+      <CardHeader bordered>
+        <div className="flex flex-row flex-wrap items-start justify-between gap-4">
+          <div>
+            <CardTitle size="compact">
+              Career Compensation Progression
+            </CardTitle>
+            <CardDescription size="compact">
+              P25 floor to P75 upper quartile spread across seniority bands (
+              {cpiAdjusted ? "2026 CPI" : "Nominal"} /{" "}
+              {takeHomeParity ? "Monthly Net" : "Gross Base"}).
+            </CardDescription>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="h-0.5 w-3 border-t border-dashed border-(--chart-3)" />
-            P25 Floor
-          </span>
-          <span className="flex items-center gap-1.5 font-semibold text-foreground">
-            <span className="h-0.5 w-3 bg-(--chart-1)" />
-            Median P50
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-0.5 w-3 border-t border-dashed border-(--chart-2)" />
-            P75 Top
-          </span>
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <span className="h-0.5 w-3 border-t border-dashed border-(--chart-3)" />
+              P25 Floor
+            </span>
+            <span className="flex items-center gap-1.5 font-semibold text-foreground">
+              <span className="h-0.5 w-3 bg-(--chart-1)" />
+              Median P50
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-0.5 w-3 border-t border-dashed border-(--chart-2)" />
+              P75 Top
+            </span>
+          </div>
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
+      <CardContent spacing="top">
         {isEmpty ? (
           <div className="flex h-[290px] flex-col items-center justify-center space-y-2 rounded-xl border border-dashed border-border p-6 text-center">
             <IconAlertCircle className="size-6 text-muted-foreground" />
@@ -113,7 +115,8 @@ export function PercentileExplorer({
                   <Badge
                     key={b.bandKey}
                     variant="secondary"
-                    className="px-1.5 py-0 font-mono text-[10px]"
+                    size="compact"
+                    mono
                   >
                     {b.label} (n={b.count})
                   </Badge>
@@ -168,16 +171,13 @@ export function PercentileExplorer({
                       <div className="space-y-2 rounded-xl border border-border bg-popover p-3 text-xs shadow-lg">
                         <div className="flex items-center justify-between gap-3 font-semibold text-foreground">
                           <span>{pt.label}</span>
-                          <Badge
-                            variant="secondary"
-                            className="font-mono text-[10px]"
-                          >
+                          <Badge variant="secondary" mono>
                             n = {pt.count}
                           </Badge>
                         </div>
-                        <div className="grid grid-cols-3 gap-3 pt-1 font-mono text-[11px] tabular-nums">
+                        <div className="grid grid-cols-3 gap-3 pt-1 font-mono text-xs tabular-nums">
                           <div>
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               P25 Floor
                             </span>
                             <div className="font-medium text-foreground">
@@ -185,7 +185,7 @@ export function PercentileExplorer({
                             </div>
                           </div>
                           <div>
-                            <span className="text-[10px] font-semibold text-primary">
+                            <span className="text-xs font-semibold text-primary">
                               Median P50
                             </span>
                             <div className="font-bold text-foreground">
@@ -193,7 +193,7 @@ export function PercentileExplorer({
                             </div>
                           </div>
                           <div>
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               P75 Top
                             </span>
                             <div className="font-medium text-foreground">
@@ -201,7 +201,7 @@ export function PercentileExplorer({
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center justify-between border-t border-border pt-1.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                        <div className="flex items-center justify-between border-t border-border pt-1.5 font-mono text-xs text-muted-foreground tabular-nums">
                           <span>Interquartile Spread</span>
                           <span className="font-semibold text-foreground">
                             {formatPhp(pt.iqrSpread)}

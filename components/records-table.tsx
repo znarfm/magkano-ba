@@ -224,22 +224,16 @@ export function RecordsTable({
           <span className="text-xs font-semibold text-foreground">
             Raw Compensation Records
           </span>
-          <Badge
-            variant="outline"
-            className="font-mono text-[11px] text-muted-foreground"
-          >
+          <Badge variant="outline" mono tone="muted">
             {totalFiltered.toLocaleString()} of {totalCount.toLocaleString()}
           </Badge>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleDownloadCsv}
-          className="h-8 gap-1.5 bg-background text-xs font-medium"
-        >
+        <Button variant="outline" size="default" onClick={handleDownloadCsv}>
           <IconDownload className="size-3.5" />
-          <span>Export CSV ({totalFiltered.toLocaleString()})</span>
+          <span className="text-xs font-medium">
+            Export CSV ({totalFiltered.toLocaleString()})
+          </span>
         </Button>
       </div>
 
@@ -258,9 +252,11 @@ export function RecordsTable({
             Raw compensation records
           </TableCaption>
           <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
+            <TableRow>
               <TableHead
                 scope="col"
+                size="xs"
+                tone="muted"
                 aria-sort={
                   sortBy === "rawTitle"
                     ? sortOrder === "asc"
@@ -268,7 +264,6 @@ export function RecordsTable({
                       : "descending"
                     : undefined
                 }
-                className="text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
@@ -291,15 +286,14 @@ export function RecordsTable({
                 </button>
               </TableHead>
 
-              <TableHead
-                scope="col"
-                className="text-xs font-medium text-muted-foreground"
-              >
+              <TableHead scope="col" size="xs" tone="muted">
                 Industry
               </TableHead>
 
               <TableHead
                 scope="col"
+                size="xs"
+                tone="muted"
                 aria-sort={
                   sortBy === "yoeYears"
                     ? sortOrder === "asc"
@@ -307,7 +301,6 @@ export function RecordsTable({
                       : "descending"
                     : undefined
                 }
-                className="text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
@@ -332,6 +325,9 @@ export function RecordsTable({
 
               <TableHead
                 scope="col"
+                align="right"
+                size="xs"
+                tone="muted"
                 aria-sort={
                   sortBy === "salary"
                     ? sortOrder === "asc"
@@ -339,7 +335,6 @@ export function RecordsTable({
                       : "descending"
                     : undefined
                 }
-                className="text-right text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
@@ -364,6 +359,8 @@ export function RecordsTable({
 
               <TableHead
                 scope="col"
+                size="xs"
+                tone="muted"
                 aria-sort={
                   sortBy === "schoolCanonical"
                     ? sortOrder === "asc"
@@ -371,7 +368,6 @@ export function RecordsTable({
                       : "descending"
                     : undefined
                 }
-                className="text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
@@ -396,6 +392,9 @@ export function RecordsTable({
 
               <TableHead
                 scope="col"
+                align="center"
+                size="xs"
+                tone="muted"
                 aria-sort={
                   sortBy === "cohortYear"
                     ? sortOrder === "asc"
@@ -403,7 +402,6 @@ export function RecordsTable({
                       : "descending"
                     : undefined
                 }
-                className="text-center text-xs font-medium text-muted-foreground"
               >
                 <button
                   type="button"
@@ -426,10 +424,7 @@ export function RecordsTable({
                 </button>
               </TableHead>
 
-              <TableHead
-                scope="col"
-                className="text-center text-xs font-medium text-muted-foreground"
-              >
+              <TableHead scope="col" align="center" size="xs" tone="muted">
                 Source
               </TableHead>
 
@@ -444,7 +439,10 @@ export function RecordsTable({
               <TableRow>
                 <TableCell
                   colSpan={8}
-                  className="h-32 text-center text-xs text-muted-foreground"
+                  align="center"
+                  size="xs"
+                  tone="muted"
+                  className="h-32"
                 >
                   No records match the current filter selection.
                 </TableCell>
@@ -462,48 +460,41 @@ export function RecordsTable({
                   <TableRow
                     key={r.id}
                     ref={isSelected ? selectedRowRef : undefined}
-                    data-selected={isSelected || undefined}
+                    selected={isSelected}
+                    clickable
                     onClick={() => setActiveSelectedRecordId(r.id)}
-                    className={`cursor-pointer border-border/50 transition-colors ${
-                      isSelected
-                        ? "bg-primary/12 shadow-[inset_3px_0_0_0_var(--primary)] hover:bg-primary/15"
-                        : "hover:bg-muted/40"
-                    }`}
                   >
-                    <TableCell className="text-xs font-medium text-foreground">
+                    <TableCell size="xs" weight="medium">
                       {r.rawTitle}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell size="xs" tone="muted">
                       {r.macroIndustry.replace(/_/g, " ")}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
+                    <TableCell size="xs" mono tone="muted">
                       {r.yoeYears} YOE
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold text-foreground tabular-nums">
+                    <TableCell align="right" size="xs" mono weight="bold">
                       {formatPhp(effectiveSalary)}
                       {isDifferentFromNominal && (
-                        <div className="font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
+                        <div className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
                           nom: {formatPhp(r.nominalMonthlyGrossPhp.median)}
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell size="xs" tone="muted">
                       {r.schoolCanonical || "Unspecified"}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-xs text-muted-foreground tabular-nums">
+                    <TableCell align="center" size="xs" mono tone="muted">
                       {r.cohortYear}
                     </TableCell>
-                    <TableCell className="text-center">
-                      <Badge
-                        variant="secondary"
-                        className="py-0 font-mono text-[10px]"
-                      >
+                    <TableCell align="center">
+                      <Badge variant="secondary" size="compact" mono>
                         {r.sourceSheet === "LIYAB_FIRST_PAY"
                           ? "Liyab"
                           : "phcareers"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="w-8 px-2 text-right">
+                    <TableCell align="right" className="w-8">
                       <button
                         type="button"
                         aria-label={`Inspect ${r.rawTitle} record`}
@@ -559,19 +550,19 @@ export function RecordsTable({
                 >
                   <SelectTrigger
                     size="sm"
+                    textSize="xs"
+                    surface="background"
                     aria-label="Rows per page"
-                    className="h-7 w-full bg-background font-mono text-xs text-foreground"
+                    className="w-full"
                   >
-                    <SelectValue placeholder="25" />
+                    <span className="font-mono text-foreground">
+                      <SelectValue placeholder="25" />
+                    </span>
                   </SelectTrigger>
                   <SelectContent>
                     {PAGE_SIZES.map((ps) => (
-                      <SelectItem
-                        key={ps.value}
-                        value={ps.value}
-                        className="font-mono text-xs"
-                      >
-                        {ps.label}
+                      <SelectItem key={ps.value} value={ps.value} size="xs">
+                        <span className="font-mono">{ps.label}</span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -582,10 +573,9 @@ export function RecordsTable({
             <div className="flex items-center gap-1">
               <Button
                 variant="outline"
-                size="sm"
+                size="icon-sm"
                 disabled={safePage <= 1}
                 onClick={() => onTableParamsChange({ page: safePage - 1 })}
-                className="size-7 p-0"
                 aria-label="Previous page"
               >
                 <IconChevronLeft className="size-3.5" />
@@ -595,10 +585,9 @@ export function RecordsTable({
               </span>
               <Button
                 variant="outline"
-                size="sm"
+                size="icon-sm"
                 disabled={safePage >= totalPages}
                 onClick={() => onTableParamsChange({ page: safePage + 1 })}
-                className="size-7 p-0"
                 aria-label="Next page"
               >
                 <IconChevronRight className="size-3.5" />
@@ -620,7 +609,7 @@ export function RecordsTable({
             <>
               <SheetHeader>
                 <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="font-mono text-[10px]">
+                  <Badge variant="secondary" mono>
                     {selectedRecord.sourceSheet === "LIYAB_FIRST_PAY"
                       ? "Liyab First Pay"
                       : "r/phcareers"}
@@ -629,7 +618,7 @@ export function RecordsTable({
                     Cohort {selectedRecord.cohortYear}
                   </span>
                 </div>
-                <SheetTitle className="mt-1 text-lg">
+                <SheetTitle size="lg" className="mt-1">
                   {selectedRecord.rawTitle}
                 </SheetTitle>
                 <SheetDescription>
@@ -643,7 +632,7 @@ export function RecordsTable({
               {/* Compensation Summary */}
               <div className="grid grid-cols-2 divide-x divide-border rounded-xl border border-border bg-muted/20">
                 <div className="p-3.5">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {salaryHeaderLabel}
                   </span>
                   <div className="mt-1 font-mono text-lg font-bold text-primary tabular-nums">
@@ -657,7 +646,7 @@ export function RecordsTable({
                   </div>
                 </div>
                 <div className="p-3.5">
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Nominal Reported Gross
                   </span>
                   <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">

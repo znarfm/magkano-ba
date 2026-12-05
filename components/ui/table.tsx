@@ -38,11 +38,19 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   )
 }
 
-function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+function TableBody({
+  className,
+  divided = false,
+  ...props
+}: React.ComponentProps<"tbody"> & { divided?: boolean }) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn(
+        "[&_tr:last-child]:border-0",
+        divided && "divide-y divide-border/50",
+        className
+      )}
       {...props}
     />
   )
@@ -61,12 +69,25 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({
+  className,
+  selected = false,
+  clickable = false,
+  ...props
+}: React.ComponentProps<"tr"> & {
+  selected?: boolean
+  clickable?: boolean
+}) {
   return (
     <tr
       data-slot="table-row"
+      data-selected={selected || undefined}
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b border-border/50 transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        clickable && "cursor-pointer",
+        selected
+          ? "border-l-2 border-l-primary bg-primary/12 hover:bg-primary/15"
+          : "hover:bg-muted/40",
         className
       )}
       {...props}
@@ -74,12 +95,30 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({
+  className,
+  align = "left",
+  size = "default",
+  mono = false,
+  tone = "default",
+  ...props
+}: React.ComponentProps<"th"> & {
+  align?: "left" | "center" | "right"
+  size?: "default" | "xs"
+  mono?: boolean
+  tone?: "default" | "muted"
+}) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-2 align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        align === "right" && "text-right",
+        align === "center" && "text-center",
+        align === "left" && "text-left",
+        size === "xs" && "h-9 text-xs",
+        mono && "font-mono tabular-nums",
+        tone === "muted" ? "text-muted-foreground" : "text-foreground",
         className
       )}
       {...props}
@@ -87,12 +126,36 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  align = "left",
+  size = "default",
+  mono = false,
+  tone = "default",
+  weight = "normal",
+  ...props
+}: React.ComponentProps<"td"> & {
+  align?: "left" | "center" | "right"
+  size?: "default" | "xs"
+  mono?: boolean
+  tone?: "default" | "muted" | "primary"
+  weight?: "normal" | "medium" | "semibold" | "bold"
+}) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        align === "right" && "text-right",
+        align === "center" && "text-center",
+        align === "left" && "text-left",
+        size === "xs" && "text-xs",
+        mono && "font-mono tabular-nums",
+        tone === "muted" && "text-muted-foreground",
+        tone === "primary" && "text-primary",
+        weight === "medium" && "font-medium",
+        weight === "semibold" && "font-semibold",
+        weight === "bold" && "font-bold",
         className
       )}
       {...props}

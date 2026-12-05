@@ -51,26 +51,23 @@ export function MentorQuotesFeed({
     : quotes.slice(0, INITIAL_QUOTE_COUNT)
 
   return (
-    <Card className="border-border bg-card shadow-none ring-0">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-        <div>
-          <CardTitle className="text-base font-semibold tracking-tight">
-            Practitioner Field Notes
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground">
-            Verified career advice and compensation takeaways from respondents
-            in this slice.
-          </CardDescription>
+    <Card variant="flat">
+      <CardHeader bordered>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle size="compact">Practitioner Field Notes</CardTitle>
+            <CardDescription size="compact">
+              Verified career advice and compensation takeaways from respondents
+              in this slice.
+            </CardDescription>
+          </div>
+          <Badge variant="secondary" mono tone="muted">
+            {quotes.length} notes
+          </Badge>
         </div>
-        <Badge
-          variant="secondary"
-          className="font-mono text-[11px] text-muted-foreground"
-        >
-          {quotes.length} notes
-        </Badge>
       </CardHeader>
 
-      <CardContent className="p-0">
+      <CardContent spacing="flush">
         {quotes.length === 0 ? (
           <div className="px-4 py-8 text-center text-xs text-muted-foreground">
             No practitioner notes match the current filter selection.
@@ -97,7 +94,7 @@ export function MentorQuotesFeed({
                       &ldquo;{cleanQuote}&rdquo;
                     </blockquote>
 
-                    <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-muted-foreground">
+                    <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`font-medium text-foreground ${
@@ -110,7 +107,9 @@ export function MentorQuotesFeed({
                         </span>
                         <span className="font-mono">
                           ({q.yoeYears} YOE
-                          {q.schoolCanonical ? ` / ${q.schoolCanonical}` : ""} /{" "}
+                          {q.schoolCanonical
+                            ? ` / ${q.schoolCanonical}`
+                            : ""} /{" "}
                           {q.cohortYear})
                         </span>
                         {onSelectQuote && (
@@ -141,7 +140,7 @@ export function MentorQuotesFeed({
                         type="button"
                         onClick={() => onSelectQuote(q.id)}
                         aria-label={`View raw data entry for ${q.rawTitle} (${q.cohortYear})`}
-                        className="group flex h-full w-full cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                        className="group flex h-full w-full cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
                       >
                         {content}
                       </button>
@@ -160,9 +159,9 @@ export function MentorQuotesFeed({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
+                  size="xs"
+                  tone="muted"
                   onClick={() => setExpanded((prev) => !prev)}
-                  className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
                 >
                   {expanded ? (
                     <>
