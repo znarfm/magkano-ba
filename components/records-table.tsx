@@ -98,6 +98,16 @@ export function RecordsTable({
     return records.find((r) => r.id === activeSelectedRecordId) ?? null
   }, [activeSelectedRecordId, records])
 
+  const [renderedRecord, setRenderedRecord] = useState<CareerRecord | null>(
+    selectedRecord
+  )
+
+  if (selectedRecord && selectedRecord.id !== renderedRecord?.id) {
+    setRenderedRecord(selectedRecord)
+  }
+
+  const sheetRecord = selectedRecord ?? renderedRecord
+
   // Compute displayed salary column label dynamically based on cpiAdjusted & takeHomeParity
   const salaryHeaderLabel = useMemo(() => {
     if (cpiAdjusted && takeHomeParity) return "2026 CPI Net"
@@ -603,27 +613,30 @@ export function RecordsTable({
         onOpenChange={(open) => {
           if (!open) setActiveSelectedRecordId(null)
         }}
+        onOpenChangeComplete={(open) => {
+          if (!open) setRenderedRecord(null)
+        }}
       >
         <SheetContent side="right" className="overflow-y-auto">
-          {selectedRecord && (
+          {sheetRecord && (
             <>
               <SheetHeader>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" mono>
-                    {selectedRecord.sourceSheet === "LIYAB_FIRST_PAY"
+                    {sheetRecord.sourceSheet === "LIYAB_FIRST_PAY"
                       ? "Liyab First Pay"
                       : "r/phcareers"}
                   </Badge>
                   <span className="font-mono text-xs text-muted-foreground">
-                    Cohort {selectedRecord.cohortYear}
+                    Cohort {sheetRecord.cohortYear}
                   </span>
                 </div>
                 <SheetTitle size="lg" className="mt-1">
-                  {selectedRecord.rawTitle}
+                  {sheetRecord.rawTitle}
                 </SheetTitle>
                 <SheetDescription>
-                  {selectedRecord.roleFamily} /{" "}
-                  {selectedRecord.macroIndustry.replace(/_/g, " ")}
+                  {sheetRecord.roleFamily} /{" "}
+                  {sheetRecord.macroIndustry.replace(/_/g, " ")}
                 </SheetDescription>
               </SheetHeader>
 
@@ -637,7 +650,7 @@ export function RecordsTable({
                   </span>
                   <div className="mt-1 font-mono text-lg font-bold text-primary tabular-nums">
                     {formatPhp(
-                      computeCompensationView(selectedRecord, {
+                      computeCompensationView(sheetRecord, {
                         cpiAdjusted,
                         takeHomeParity,
                       })
@@ -650,7 +663,7 @@ export function RecordsTable({
                     Nominal Reported Gross
                   </span>
                   <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
-                    {formatPhp(selectedRecord.nominalMonthlyGrossPhp.median)}/mo
+                    {formatPhp(sheetRecord.nominalMonthlyGrossPhp.median)}/mo
                   </div>
                 </div>
               </div>
@@ -664,67 +677,67 @@ export function RecordsTable({
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Experience</dt>
                     <dd className="font-mono font-medium text-foreground">
-                      {selectedRecord.yoeYears} YOE
+                      {sheetRecord.yoeYears} YOE
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">University</dt>
                     <dd className="font-medium text-foreground">
-                      {selectedRecord.schoolCanonical || "Unspecified"}
+                      {sheetRecord.schoolCanonical || "Unspecified"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Employment Scope</dt>
                     <dd className="font-mono text-foreground">
-                      {selectedRecord.workScope.replace(/_/g, " ")}
+                      {sheetRecord.workScope.replace(/_/g, " ")}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Guaranteed Months</dt>
                     <dd className="font-mono font-semibold text-foreground">
-                      {selectedRecord.benefits.guaranteedMonths} mos
+                      {sheetRecord.benefits.guaranteedMonths} mos
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Monthly Allowance</dt>
                     <dd className="font-mono text-foreground">
-                      {formatPhp(selectedRecord.benefits.monthlyAllowancePhp)}
+                      {formatPhp(sheetRecord.benefits.monthlyAllowancePhp)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">HMO Coverage</dt>
                     <dd className="font-mono text-foreground">
-                      {selectedRecord.benefits.hmoCoveragePhp
-                        ? formatPhp(selectedRecord.benefits.hmoCoveragePhp)
+                      {sheetRecord.benefits.hmoCoveragePhp
+                        ? formatPhp(sheetRecord.benefits.hmoCoveragePhp)
                         : "Unspecified"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Vacation Leaves</dt>
                     <dd className="font-mono text-foreground">
-                      {selectedRecord.benefits.vacationLeaveDays !== null
-                        ? `${selectedRecord.benefits.vacationLeaveDays} days`
+                      {sheetRecord.benefits.vacationLeaveDays !== null
+                        ? `${sheetRecord.benefits.vacationLeaveDays} days`
                         : "Standard"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Negotiated Offer</dt>
                     <dd className="font-mono text-foreground">
-                      {selectedRecord.negotiatedOffer === true
+                      {sheetRecord.negotiatedOffer === true
                         ? "Yes"
-                        : selectedRecord.negotiatedOffer === false
+                        : sheetRecord.negotiatedOffer === false
                           ? "No"
                           : "Not Tracked"}
                     </dd>
                   </div>
                 </dl>
 
-                {selectedRecord.benefits.rawBenefitsSummary && (
+                {sheetRecord.benefits.rawBenefitsSummary && (
                   <div className="rounded-xl border border-border bg-muted/20 p-3 text-xs text-muted-foreground">
                     <span className="mb-1 block font-medium text-foreground">
                       Raw Benefits Note
                     </span>
-                    {selectedRecord.benefits.rawBenefitsSummary.replace(
+                    {sheetRecord.benefits.rawBenefitsSummary.replace(
                       /[—–]/g,
                       "-"
                     )}
@@ -737,10 +750,10 @@ export function RecordsTable({
                 <h4 className="font-semibold text-foreground">
                   Practitioner Field Note
                 </h4>
-                {selectedRecord.mentorAdviceQuote ? (
+                {sheetRecord.mentorAdviceQuote ? (
                   <blockquote className="rounded-xl border border-border bg-muted/20 p-3.5 leading-relaxed text-foreground/90 italic">
                     &ldquo;
-                    {selectedRecord.mentorAdviceQuote.replace(/[—–]/g, "-")}
+                    {sheetRecord.mentorAdviceQuote.replace(/[—–]/g, "-")}
                     &rdquo;
                   </blockquote>
                 ) : (
