@@ -13,12 +13,17 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { IconBook } from "@tabler/icons-react"
 
-export function MethodologyModal() {
+interface MethodologyModalProps {
+  triggerId?: string
+}
+
+export function MethodologyModal({ triggerId }: MethodologyModalProps) {
   return (
     <Dialog>
       <DialogTrigger
         render={
           <Button
+            id={triggerId}
             variant="ghost"
             size="sm"
             tone="muted"

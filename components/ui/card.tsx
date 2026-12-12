@@ -48,10 +48,11 @@ function CardHeader({
 function CardTitle({
   className,
   size = "default",
+  children,
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "compact" }) {
+}: React.ComponentProps<"h2"> & { size?: "default" | "compact" }) {
   return (
-    <div
+    <h2
       data-slot="card-title"
       className={cn(
         "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
@@ -59,7 +60,9 @@ function CardTitle({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </h2>
   )
 }
 

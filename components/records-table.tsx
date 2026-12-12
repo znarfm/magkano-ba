@@ -670,9 +670,9 @@ export function RecordsTable({
 
               {/* Package Metadata Ledger */}
               <div className="space-y-2.5 text-xs">
-                <h4 className="font-semibold text-foreground">
+                <h3 className="font-semibold text-foreground">
                   Compensation & Benefits Ledger
-                </h4>
+                </h3>
                 <dl className="divide-y divide-border rounded-xl border border-border bg-card">
                   <div className="flex items-center justify-between px-3.5 py-2.5">
                     <dt className="text-muted-foreground">Experience</dt>
@@ -747,9 +747,9 @@ export function RecordsTable({
 
               {/* Practitioner Advice Quote */}
               <div className="space-y-2 text-xs">
-                <h4 className="font-semibold text-foreground">
+                <h3 className="font-semibold text-foreground">
                   Practitioner Field Note
-                </h4>
+                </h3>
                 {sheetRecord.mentorAdviceQuote ? (
                   <blockquote className="rounded-xl border border-border bg-muted/20 p-3.5 leading-relaxed text-foreground/90 italic">
                     &ldquo;

@@ -98,13 +98,14 @@ export function NavigationHeader({
     return getDashboardHref("curves")
   }, [getDashboardHref])
 
-  const actions = (
+  const renderActions = (suffix: "mobile" | "desktop") => (
     <>
-      <MethodologyModal />
+      <MethodologyModal triggerId={`nav-methodology-${suffix}`} />
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
+              id={`nav-theme-toggle-${suffix}`}
               variant="ghost"
               size="icon-sm"
               tone="muted"
@@ -129,6 +130,7 @@ export function NavigationHeader({
         {/* Top row: Brand + Mobile Actions */}
         <div className="flex h-14 items-center justify-between gap-2 md:h-auto">
           <Link
+            id="nav-brand-home"
             href={homeHref}
             onClick={(e) => {
               if (onTabChange) {
@@ -151,7 +153,7 @@ export function NavigationHeader({
           </Link>
 
           <div className="flex shrink-0 items-center gap-1 md:hidden">
-            {actions}
+            {renderActions("mobile")}
           </div>
         </div>
 
@@ -168,6 +170,7 @@ export function NavigationHeader({
               return (
                 <button
                   key={view.tab}
+                  id={`nav-tab-${view.tab}`}
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onTabChange(view.tab)}
@@ -190,6 +193,7 @@ export function NavigationHeader({
             return (
               <Link
                 key={view.tab}
+                id={`nav-tab-${view.tab}`}
                 href={getDashboardHref(view.tab)}
                 aria-current={isActive ? "page" : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
@@ -211,7 +215,7 @@ export function NavigationHeader({
 
         {/* Desktop Right Actions */}
         <div className="hidden shrink-0 items-center gap-1 md:flex">
-          {actions}
+          {renderActions("desktop")}
         </div>
       </div>
     </header>

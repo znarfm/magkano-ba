@@ -221,6 +221,7 @@ export function FilterBar({
           <div className="relative min-w-[170px] flex-1 sm:max-w-56">
             <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
+              id="filter-search"
               ref={searchInputRef}
               type="text"
               size="sm"
@@ -234,6 +235,7 @@ export function FilterBar({
             />
             {searchInput && (
               <button
+                id="filter-search-clear"
                 type="button"
                 onClick={() => {
                   setSearchInput("")
@@ -260,7 +262,13 @@ export function FilterBar({
                 })
               }
             >
-              <SelectTrigger textSize="xs" surface="card" className="w-full">
+              <SelectTrigger
+                id="filter-industry"
+                aria-label="Filter by industry"
+                textSize="xs"
+                surface="card"
+                className="w-full"
+              >
                 <IconBuilding className="size-3.5 shrink-0 text-muted-foreground" />
                 <SelectValue placeholder="All Industries" />
               </SelectTrigger>
@@ -285,7 +293,13 @@ export function FilterBar({
                 })
               }
             >
-              <SelectTrigger textSize="xs" surface="card" className="w-full">
+              <SelectTrigger
+                id="filter-seniority"
+                aria-label="Filter by experience level"
+                textSize="xs"
+                surface="card"
+                className="w-full"
+              >
                 <IconBriefcase className="size-3.5 shrink-0 text-muted-foreground" />
                 <SelectValue placeholder="All Experience" />
               </SelectTrigger>
@@ -304,6 +318,7 @@ export function FilterBar({
             <PopoverTrigger
               render={
                 <Button
+                  id="filter-more-btn"
                   variant="outline"
                   size="default"
                   aria-label="More Filters"
@@ -466,6 +481,7 @@ export function FilterBar({
 
           {isFiltered && (
             <Button
+              id="filter-reset-btn"
               type="button"
               variant="ghost"
               size="xs"
@@ -482,6 +498,7 @@ export function FilterBar({
         <div className="flex shrink-0 items-center gap-2">
           <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
             <button
+              id="filter-toggle-cpi"
               type="button"
               title="Adjust compensation to 2026 purchasing power using PSA CPI (134.5)"
               aria-label="Adjust compensation to 2026 purchasing power using PSA CPI"
@@ -499,6 +516,7 @@ export function FilterBar({
               <span>{filter.cpiAdjusted ? "2026 CPI" : "Nominal"}</span>
             </button>
             <button
+              id="filter-toggle-parity"
               type="button"
               title="Estimate monthly net take-home pay after TRAIN tax and statutory deductions"
               aria-label="Estimate monthly net take-home pay after TRAIN tax and statutory deductions"
