@@ -120,14 +120,16 @@ export function FilterBar({
   )
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   const [searchInput, setSearchInput] = React.useState(filter.searchQuery || "")
-  const [prevSearchQuery, setPrevSearchQuery] = React.useState(
-    filter.searchQuery
-  )
+  const pendingQueriesRef = React.useRef<Set<string>>(new Set())
 
-  if (filter.searchQuery !== prevSearchQuery) {
-    setPrevSearchQuery(filter.searchQuery)
-    setSearchInput(filter.searchQuery || "")
-  }
+  React.useEffect(() => {
+    const incoming = filter.searchQuery || ""
+    if (pendingQueriesRef.current.has(incoming)) {
+      pendingQueriesRef.current.delete(incoming)
+      return
+    }
+    setSearchInput(incoming)
+  }, [filter.searchQuery])
 
   const filterRef = React.useRef(filter)
   React.useEffect(() => {
@@ -157,8 +159,10 @@ export function FilterBar({
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
-      if (searchInput !== (filterRef.current.searchQuery || "")) {
-        onChange({ ...filterRef.current, searchQuery: searchInput })
+      const trimmed = searchInput.trim()
+      if (trimmed !== (filterRef.current.searchQuery || "").trim()) {
+        pendingQueriesRef.current.add(trimmed)
+        onChange({ ...filterRef.current, searchQuery: trimmed })
       }
     }, 150)
     return () => clearTimeout(timer)
@@ -199,6 +203,10 @@ export function FilterBar({
    * Resets all filter facets and macroeconomic toggles back to default initial values.
    */
   const resetFilters = () => {
+    setSearchInput("")
+    if (filter.searchQuery) {
+      pendingQueriesRef.current.add("")
+    }
     onChange({
       ...filter,
       macroIndustry: "ALL",
@@ -239,6 +247,9 @@ export function FilterBar({
                 type="button"
                 onClick={() => {
                   setSearchInput("")
+                  if (filterRef.current.searchQuery) {
+                    pendingQueriesRef.current.add("")
+                  }
                   onChange({ ...filterRef.current, searchQuery: "" })
                   searchInputRef.current?.focus()
                 }}
