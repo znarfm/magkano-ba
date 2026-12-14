@@ -251,11 +251,8 @@ export function RecordsTable({
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <Table
           containerProps={{
-            tabIndex: 0,
             role: "region",
             "aria-labelledby": "records-table-caption",
-            className:
-              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
           }}
         >
           <TableCaption id="records-table-caption" className="sr-only">
@@ -475,10 +472,17 @@ export function RecordsTable({
                     onClick={() => setActiveSelectedRecordId(r.id)}
                   >
                     <TableCell size="xs" weight="medium">
-                      {r.rawTitle}
+                      <span
+                        className="block max-w-[220px] truncate"
+                        title={r.rawTitle}
+                      >
+                        {r.rawTitle}
+                      </span>
                     </TableCell>
                     <TableCell size="xs" tone="muted">
-                      {r.macroIndustry.replace(/_/g, " ")}
+                      <span className="block max-w-[150px] truncate">
+                        {r.macroIndustry.replace(/_/g, " ")}
+                      </span>
                     </TableCell>
                     <TableCell size="xs" mono tone="muted">
                       {r.yoeYears} YOE
@@ -492,7 +496,12 @@ export function RecordsTable({
                       )}
                     </TableCell>
                     <TableCell size="xs" tone="muted">
-                      {r.schoolCanonical || "Unspecified"}
+                      <span
+                        className="block max-w-[160px] truncate"
+                        title={r.schoolCanonical || "Unspecified"}
+                      >
+                        {r.schoolCanonical || "Unspecified"}
+                      </span>
                     </TableCell>
                     <TableCell align="center" size="xs" mono tone="muted">
                       {r.cohortYear}

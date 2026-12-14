@@ -4,13 +4,7 @@ import React, { useState } from "react"
 import type { CareerRecord } from "@/lib/types"
 import { computeCompensationView } from "@/lib/economics"
 import { formatPhp } from "@/lib/utils"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -54,13 +48,7 @@ export function MentorQuotesFeed({
     <Card variant="flat">
       <CardHeader bordered>
         <div className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle size="compact">Practitioner Field Notes</CardTitle>
-            <CardDescription size="compact">
-              Verified career advice and compensation takeaways from respondents
-              in this slice.
-            </CardDescription>
-          </div>
+          <CardTitle size="compact">Practitioner Field Notes</CardTitle>
           <Badge variant="secondary" mono tone="muted">
             {quotes.length} notes
           </Badge>

@@ -6,13 +6,7 @@ import {
   prepareBenefitsMatrixData,
   IndustryBenefitsPoint,
 } from "@/lib/chart-adapters"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   Table,
@@ -61,15 +55,9 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
     <Card variant="flat">
       <CardHeader bordered>
         <div className="flex flex-row flex-wrap items-center justify-between gap-3">
-          <div>
-            <CardTitle size="compact">
-              Total Compensation & Perks by Industry
-            </CardTitle>
-            <CardDescription size="compact">
-              Guaranteed bonus months (13th-16th month), monthly de minimis
-              allowances, and annual vacation leaves.
-            </CardDescription>
-          </div>
+          <CardTitle size="compact">
+            Total Compensation & Perks by Industry
+          </CardTitle>
           <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
             <button
               type="button"

@@ -142,14 +142,9 @@ export function NavigationHeader({
             className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-85"
           >
             <AppIcon className="size-6 shrink-0 rounded-md" />
-            <div className="flex items-baseline gap-2">
-              <span className="font-heading text-sm font-semibold tracking-tight text-foreground sm:text-base">
-                Magkano Ba?
-              </span>
-              <span className="hidden text-xs text-muted-foreground lg:inline">
-                PH Compensation Ledger
-              </span>
-            </div>
+            <span className="font-heading text-sm font-semibold tracking-tight text-foreground sm:text-base">
+              Magkano Ba?
+            </span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1 md:hidden">
