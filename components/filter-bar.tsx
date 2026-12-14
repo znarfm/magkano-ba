@@ -325,7 +325,7 @@ export function FilterBar({
           </div>
 
           {/* Secondary Facets Popover */}
-          <Popover>
+          <Popover modal>
             <PopoverTrigger
               render={
                 <Button
@@ -459,25 +459,27 @@ export function FilterBar({
 
                 <Separator />
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-foreground">
-                      Employment Scope
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      Min 1 active
-                    </span>
-                  </div>
+                <fieldset className="space-y-2">
+                  <legend className="text-xs font-medium text-foreground">
+                    Employment Scope
+                  </legend>
                   <div className="space-y-1.5">
                     {SCOPES.map((sc) => {
                       const checked = filter.workScopes.includes(sc.value)
+                      const isLastActive =
+                        checked && filter.workScopes.length === 1
                       return (
                         <label
                           key={sc.value}
-                          className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-xs hover:bg-muted/60"
+                          className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-xs ${
+                            isLastActive
+                              ? "cursor-not-allowed opacity-70"
+                              : "cursor-pointer hover:bg-muted/60"
+                          }`}
                         >
                           <Checkbox
                             checked={checked}
+                            disabled={isLastActive}
                             onCheckedChange={() => toggleScope(sc.value)}
                           />
                           <span className="text-foreground">{sc.label}</span>
@@ -485,7 +487,7 @@ export function FilterBar({
                       )
                     })}
                   </div>
-                </div>
+                </fieldset>
               </div>
             </PopoverContent>
           </Popover>

@@ -6,13 +6,7 @@ import {
   prepareSeniorityCurveData,
   SeniorityCurvePoint,
 } from "@/lib/chart-adapters"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   ChartContainer,
@@ -64,16 +58,15 @@ export function PercentileExplorer({
   return (
     <Card variant="flat">
       <CardHeader bordered>
-        <div className="flex flex-row flex-wrap items-start justify-between gap-4">
-          <div>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
             <CardTitle size="compact">
               Career Compensation Progression
             </CardTitle>
-            <CardDescription size="compact">
-              P25 floor to P75 upper quartile spread across seniority bands (
-              {cpiAdjusted ? "2026 CPI" : "Nominal"} /{" "}
-              {takeHomeParity ? "Monthly Net" : "Gross Base"}).
-            </CardDescription>
+            <Badge variant="secondary" mono tone="muted">
+              {cpiAdjusted ? "2026 CPI" : "Nominal"} ·{" "}
+              {takeHomeParity ? "Net" : "Gross"}
+            </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
@@ -100,10 +93,6 @@ export function PercentileExplorer({
             <div className="text-sm font-medium text-foreground">
               No compensation records in this filter slice
             </div>
-            <p className="max-w-sm text-xs text-muted-foreground">
-              Try adjusting your search query, industry, or university filters
-              to see the career progression curve.
-            </p>
           </div>
         ) : (
           <>

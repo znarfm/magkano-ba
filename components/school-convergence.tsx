@@ -6,13 +6,7 @@ import {
   prepareSchoolConvergenceData,
   GranularSchoolPoint,
 } from "@/lib/chart-adapters"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   ChartContainer,
@@ -93,19 +87,13 @@ export function SchoolConvergence({
     <Card variant="flat">
       <CardHeader bordered>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="flex items-center gap-2">
             <CardTitle size="compact">
               Alma Mater Compensation Benchmarks
             </CardTitle>
-            <CardDescription size="compact">
-              {viewMode === "granular"
-                ? `Median compensation by canonical university (min sample n >= 5, ${
-                    cpiAdjusted ? "2026 CPI" : "Nominal"
-                  }).`
-                : `Median compensation across institutional tiers (${
-                    cpiAdjusted ? "2026 CPI" : "Nominal"
-                  }).`}
-            </CardDescription>
+            <span className="font-mono text-xs text-muted-foreground">
+              {cpiAdjusted ? "2026 CPI" : "Nominal"}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

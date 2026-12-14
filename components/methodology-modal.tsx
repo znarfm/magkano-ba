@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -37,16 +36,12 @@ export function MethodologyModal({ triggerId }: MethodologyModalProps) {
 
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Analytical & Economic Framework</DialogTitle>
-          <DialogDescription size="xs">
-            How 4,000+ community salary rows are normalized, inflation-indexed,
-            and evaluated for tax parity.
-          </DialogDescription>
+          <DialogTitle>Methodology</DialogTitle>
         </DialogHeader>
 
         <div className="mt-2 w-full text-xs">
           <Tabs defaultValue="sources">
-            <TabsList className="grid h-8 w-full grid-cols-3">
+            <TabsList activateOnFocus className="grid h-8 w-full grid-cols-3">
               <TabsTrigger value="sources" size="xs">
                 Data Sources
               </TabsTrigger>

@@ -33,14 +33,14 @@ export default function DashboardPage() {
       </Suspense>
 
       <footer className="mt-12 border-t border-border bg-card/40 px-4 py-5 text-xs text-muted-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <p>
             Sourced from{" "}
             <a
               href="https://docs.google.com/spreadsheets/d/1gnA91Tjr_3UCNV8x1_LoE0oC56r-pXXRdJcgTfOLlm0/edit?usp=sharing"
               target="_blank"
               rel="noreferrer"
-              className="text-foreground underline underline-offset-2 hover:text-primary"
+              className="rounded text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Liyab First Pay Survey
             </a>{" "}
@@ -49,15 +49,12 @@ export default function DashboardPage() {
               href="https://docs.google.com/spreadsheets/d/14RExibfpaRE0-81jjLvm374_BihMpq7zjUyFKwAqetU/edit?usp=sharing"
               target="_blank"
               rel="noreferrer"
-              className="text-foreground underline underline-offset-2 hover:text-primary"
+              className="rounded text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               r/phcareers Compensation Sheet
             </a>
             .
           </p>
-          <span className="font-mono text-xs">
-            Client-side analytics · BYOK Gemini grounding
-          </span>
         </div>
       </footer>
     </div>

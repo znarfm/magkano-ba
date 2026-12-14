@@ -173,6 +173,12 @@ export function DashboardWorkspace() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-foreground focus:shadow-md focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+      >
+        Skip to main content
+      </a>
       <NavigationHeader activeTab={activeTab} onTabChange={handleTabChange} />
 
       {showFilterBar && (
@@ -185,7 +191,10 @@ export function DashboardWorkspace() {
         />
       )}
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6"
+      >
         <h1 className="sr-only">
           Magkano Ba? Philippine Compensation &amp; Career Intelligence
           Dashboard

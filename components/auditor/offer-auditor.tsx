@@ -12,13 +12,7 @@ import { computePercentileRank } from "@/lib/analytics"
 import { buildGroundedAuditPrompt, callGeminiAudit } from "@/lib/auditor"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 import { formatPhp } from "@/lib/utils"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -165,18 +159,10 @@ export function OfferAuditor({
     <Card variant="flat" className="overflow-hidden">
       <CardHeader bordered>
         <div className="flex flex-row flex-wrap items-center justify-between gap-3">
-          <div>
-            <CardTitle size="compact">
-              Grounded Offer & Career Path Auditor
-            </CardTitle>
-            <CardDescription size="compact">
-              Compare any job offer against verified cohort percentiles,
-              TRAIN/8% tax math, and practitioner field notes.
-            </CardDescription>
-          </div>
+          <CardTitle size="compact">Offer Auditor</CardTitle>
 
           {/* Compact BYOK API Key Popover */}
-          <Popover>
+          <Popover modal>
             <PopoverTrigger
               render={
                 <Button
@@ -199,31 +185,28 @@ export function OfferAuditor({
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80">
               <div className="space-y-3">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground">
-                      BYOK Gemini API Key
-                    </span>
-                    {hasSavedKey && (
-                      <button
-                        type="button"
-                        onClick={() => setApiKey("")}
-                        className="text-xs font-medium text-destructive hover:underline"
-                      >
-                        Clear key
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Stored strictly in your browser localStorage. Never sent to
-                    any intermediary server.
-                  </p>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="audit-gemini-key"
+                    className="text-xs font-semibold text-foreground"
+                  >
+                    Gemini API Key
+                  </label>
+                  {hasSavedKey && (
+                    <button
+                      type="button"
+                      onClick={() => setApiKey("")}
+                      className="rounded text-xs font-medium text-destructive hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      Clear key
+                    </button>
+                  )}
                 </div>
                 <Input
+                  id="audit-gemini-key"
                   type="password"
                   size="sm"
                   mono
-                  aria-label="Google Gemini API Key"
                   placeholder="AIzaSy..."
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
@@ -233,7 +216,7 @@ export function OfferAuditor({
                     href="https://aistudio.google.com/app/apikey"
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-primary underline underline-offset-2"
+                    className="rounded font-medium text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Get free key from Google AI Studio
                   </a>
@@ -303,7 +286,7 @@ export function OfferAuditor({
                   size="sm"
                   mono
                   min="3000"
-                  step="5000"
+                  step="1000"
                   value={monthlyOffer}
                   onChange={(e) =>
                     setMonthlyOffer(parseFloat(e.target.value) || 0)
@@ -412,9 +395,6 @@ export function OfferAuditor({
                   <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(instantArbitrage.localMonthlyNetEquivalent)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
-                    After TRAIN & SSS
-                  </span>
                 </div>
 
                 <div className="border-t border-l border-border p-3.5 sm:border-t-0 sm:border-l-0">
@@ -424,9 +404,6 @@ export function OfferAuditor({
                   <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
                     {formatPhp(instantArbitrage.remoteBreakEvenMonthlyGross)}/mo
                   </div>
-                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
-                    8% flat tax parity
-                  </span>
                 </div>
               </div>
             )}
@@ -437,10 +414,10 @@ export function OfferAuditor({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
                       <IconCheck className="size-3.5" />
-                      Grounded Against 2026 CPI Benchmarks
+                      Audit Memo
                     </span>
                     <Badge variant="secondary" mono>
-                      n={currentStats.count} cohort records
+                      n={currentStats.count}
                     </Badge>
                   </div>
                   <div className="border-t border-border pt-2.5 font-sans whitespace-pre-wrap text-foreground/90">
@@ -449,15 +426,10 @@ export function OfferAuditor({
                 </div>
               ) : (
                 <div className="flex h-full min-h-[160px] flex-col items-center justify-center text-center">
-                  <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                    Instant deterministic percentile and tax parity metrics
-                    update live above as you type. Add a free Gemini API key and
-                    run <strong className="text-foreground">Audit Offer</strong>{" "}
-                    for a tailored negotiation memo grounded in{" "}
-                    <span className="font-mono text-foreground">
-                      {currentStats.count.toLocaleString()}
-                    </span>{" "}
-                    matching records.
+                  <p className="text-xs text-muted-foreground">
+                    {hasSavedKey
+                      ? `Run Audit Offer (${currentStats.count.toLocaleString()} matching records).`
+                      : "Set a Gemini key and run Audit Offer."}
                   </p>
                 </div>
               )}

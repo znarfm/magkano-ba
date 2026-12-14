@@ -3,13 +3,7 @@
 import React, { useState } from "react"
 import { calculateNetArbitrage } from "@/lib/economics"
 import { prepareStackedArbitrageData } from "@/lib/chart-adapters"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Slider } from "@/components/ui/slider"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -74,16 +68,9 @@ export function NetArbitrageSimulator() {
     <Card variant="flat" className="overflow-hidden">
       <CardHeader bordered>
         <div className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle size="compact">
-              PH Local vs. Foreign Remote Net Arbitrage Workbench
-            </CardTitle>
-            <CardDescription size="compact">
-              Calculate the exact foreign contractor gross rate required to
-              match a Philippine corporate package after 2026 TRAIN and 8% flat
-              tax.
-            </CardDescription>
-          </div>
+          <CardTitle size="compact">
+            PH Local vs. Foreign Remote Net Arbitrage
+          </CardTitle>
           <Badge variant="secondary" mono tone="muted">
             2026 TRAIN vs. 8% Flat Tax
           </Badge>
@@ -108,6 +95,7 @@ export function NetArbitrageSimulator() {
               </div>
               <div className="py-1">
                 <Slider
+                  aria-label="PH Local Monthly Base (Gross)"
                   value={[localGross]}
                   onValueChange={(val) => {
                     if (Array.isArray(val) && val.length > 0) {
@@ -223,9 +211,6 @@ export function NetArbitrageSimulator() {
                 <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-primary tabular-nums">
                   {formatPhp(result.remoteBreakEvenMonthlyGross)}
                 </div>
-                <span className="mt-1 block font-mono text-xs text-muted-foreground">
-                  Required monthly invoice
-                </span>
               </div>
 
               <div className="p-4">
@@ -249,20 +234,14 @@ export function NetArbitrageSimulator() {
                 </div>
                 <span className="mt-1 block font-mono text-xs text-muted-foreground tabular-nums">
                   +{formatPhp(Math.round(result.benefitsAnnualLocal / 12))}/mo
-                  amortized
                 </span>
               </div>
             </div>
 
             {/* Bottom Stacked Comparison Chart */}
             <div className="p-5">
-              <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-medium text-foreground">
-                  Monthly Compensation & Tax Allocation
-                </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  12-month amortized view
-                </span>
+              <div className="mb-2 text-xs font-medium text-foreground">
+                Monthly Compensation & Tax Allocation
               </div>
               <ChartContainer config={chartConfig} className="h-[165px] w-full">
                 <BarChart

@@ -38,15 +38,13 @@ export function KpiSummary({
       title: "Median Compensation",
       value: formatPhp(salaryStats.p50),
       tag: "P50",
-      sublabel: takeHomeParity ? "Monthly net take-home" : "Gross monthly base",
-      detail: cpiAdjusted ? "2026 CPI indexed" : "Nominal reported",
+      detail: `${cpiAdjusted ? "2026 CPI" : "Nominal"} · ${takeHomeParity ? "Net" : "Gross"}`,
       tooltip: "50th percentile (P50) baseline across active filter selection.",
     },
     {
       title: "Middle 50% Range",
       value: `${formatPhp(salaryStats.p25)} - ${formatPhp(salaryStats.p75)}`,
       tag: "P25-P75",
-      sublabel: "Interquartile cohort band",
       detail: `Spread: ${formatPhp(Math.max(0, salaryStats.p75 - salaryStats.p25))}`,
       tooltip:
         "Half of all respondents fall between the P25 floor and P75 upper quartile.",
@@ -55,7 +53,6 @@ export function KpiSummary({
       title: "Remote Break-Even",
       value: formatPhp(arbitrage.remoteBreakEvenMonthlyGross),
       tag: "8% Tax",
-      sublabel: "Contractor gross parity",
       detail: `Local net eq: ${formatPhp(arbitrage.localMonthlyNetEquivalent)}/mo`,
       tooltip:
         "Monthly gross rate a remote contractor needs under 8% flat tax to match local net pay after TRAIN, 13th month, HMO, and allowances.",
@@ -67,10 +64,9 @@ export function KpiSummary({
           ? `+${negotiationLift.liftPercent}%`
           : "N/A",
       tag: `n=${negotiationLift.negotiatedCount}`,
-      sublabel: "Entry-level counter-offer lift",
       detail:
         negotiationLift.liftPhp > 0
-          ? `+${formatPhp(negotiationLift.liftPhp)}/mo advantage`
+          ? `+${formatPhp(negotiationLift.liftPhp)}/mo`
           : "Insufficient sample",
       tooltip:
         "Empirical median advantage earned by candidates who negotiated their initial offer versus those who accepted as-is.",
@@ -112,11 +108,8 @@ export function KpiSummary({
             {item.value}
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="truncate">{item.sublabel}</span>
-            <span className="shrink-0 font-mono text-foreground/80 tabular-nums">
-              {item.detail}
-            </span>
+          <div className="mt-1.5 font-mono text-xs text-muted-foreground tabular-nums">
+            {item.detail}
           </div>
         </div>
       ))}
