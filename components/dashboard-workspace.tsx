@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import dynamic from "next/dynamic"
 import type { CareerRecord } from "@/lib/types"
+import { Button } from "@/components/ui/button"
 import {
   useDashboardFilterParams,
   type DashboardTab,
@@ -92,6 +93,8 @@ const RecordsTable = dynamic(
 export function DashboardWorkspace() {
   const [records, setRecords] = useState<CareerRecord[]>([])
   const [loading, setLoading] = useState<boolean>(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null)
 
   const [
@@ -105,16 +108,27 @@ export function DashboardWorkspace() {
   const deferredFilter = useDeferredValue(filter)
 
   useEffect(() => {
+    let cancelled = false
     loadCareerRecords()
       .then((data) => {
+        if (cancelled) return
         setRecords(data)
         setLoading(false)
       })
       .catch((err) => {
+        if (cancelled) return
         console.error("Failed to load dataset:", err)
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load compensation records."
+        )
         setLoading(false)
       })
-  }, [])
+    return () => {
+      cancelled = true
+    }
+  }, [reloadToken])
 
   const staticBenefitsMatrix = useMemo(() => {
     return computeBenefitsMatrix(records)
@@ -138,10 +152,12 @@ export function DashboardWorkspace() {
   }, [records, deferredFilter, staticBenefitsMatrix])
 
   const tableRecords = useMemo(() => {
+    if (activeTab !== "table") return []
     return records.filter((r) => matchesDashboardFilter(r, deferredFilter))
-  }, [records, deferredFilter])
+  }, [activeTab, records, deferredFilter])
 
   const granularSchools = useMemo(() => {
+    if (activeTab !== "schools") return []
     const stats = queryGranularSchoolStats(analytics.filteredRecords, {
       cpiAdjusted: deferredFilter.cpiAdjusted,
       takeHomeParity: deferredFilter.takeHomeParity,
@@ -149,6 +165,7 @@ export function DashboardWorkspace() {
     })
     return prepareGranularSchoolData(stats)
   }, [
+    activeTab,
     analytics.filteredRecords,
     deferredFilter.cpiAdjusted,
     deferredFilter.takeHomeParity,
@@ -213,6 +230,25 @@ export function DashboardWorkspace() {
               />
             </div>
           </div>
+        ) : loadError ? (
+          <div
+            role="alert"
+            className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center text-sm text-destructive"
+          >
+            <p>{loadError}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setLoading(true)
+                setLoadError(null)
+                setReloadToken((token) => token + 1)
+              }}
+            >
+              Retry
+            </Button>
+          </div>
         ) : (
           <>
             {showKpiSummary && (
@@ -229,7 +265,6 @@ export function DashboardWorkspace() {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                   <div className="lg:col-span-2">
                     <PercentileExplorer
-                      stats={analytics.salaryStats}
                       bySeniority={analytics.bySeniority}
                       cpiAdjusted={filter.cpiAdjusted}
                       takeHomeParity={filter.takeHomeParity}
@@ -242,6 +277,7 @@ export function DashboardWorkspace() {
                 <MentorQuotesFeed
                   quotes={analytics.mentorQuotes}
                   cpiAdjusted={filter.cpiAdjusted}
+                  takeHomeParity={filter.takeHomeParity}
                   onSelectQuote={handleSelectQuote}
                 />
               </div>
@@ -253,6 +289,7 @@ export function DashboardWorkspace() {
                   bySchoolTier={analytics.bySchoolTier}
                   granularSchools={granularSchools}
                   cpiAdjusted={filter.cpiAdjusted}
+                  takeHomeParity={filter.takeHomeParity}
                 />
                 <BenefitsMatrix matrix={analytics.benefitsMatrix} />
               </div>

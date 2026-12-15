@@ -174,7 +174,7 @@ export function matchesDashboardFilter(
     return false
   }
   if (filter.searchQuery && filter.searchQuery.trim() !== "") {
-    const q = filter.searchQuery.toLowerCase()
+    const q = filter.searchQuery.trim().toLowerCase()
     const match =
       r.rawTitle.toLowerCase().includes(q) ||
       r.roleFamily.toLowerCase().includes(q) ||
@@ -239,9 +239,8 @@ export function queryDashboardSlice(
     statsNo.p50 > 0 ? Math.round((liftPhp / statsNo.p50) * 100) : 0
 
   // Breakdown by School Tier
-  const schoolTiers = SCHOOL_TIER_GROUPS.filter((t) => t !== "UNKNOWN")
   const bySchoolTier = {} as Record<SchoolTierGroup, PercentileStats>
-  for (const tier of schoolTiers) {
+  for (const tier of SCHOOL_TIER_GROUPS) {
     const tierValues = filtered
       .filter((r) => r.schoolTierGroup === tier)
       .map(getEffectiveValue)
@@ -437,7 +436,7 @@ export function queryTableRecords(
     }
 
     if (searchQuery.trim() !== "") {
-      const q = searchQuery.toLowerCase()
+      const q = searchQuery.trim().toLowerCase()
       const match =
         r.rawTitle.toLowerCase().includes(q) ||
         r.roleFamily.toLowerCase().includes(q) ||

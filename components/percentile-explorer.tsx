@@ -25,7 +25,6 @@ import {
 import { IconAlertCircle } from "@tabler/icons-react"
 
 interface PercentileExplorerProps {
-  stats?: PercentileStats
   bySeniority: Record<SeniorityBand, PercentileStats>
   cpiAdjusted: boolean
   takeHomeParity: boolean

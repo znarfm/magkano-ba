@@ -8,6 +8,10 @@ import {
   SeniorityBand,
   SchoolTierGroup,
   WorkScope,
+  MACRO_INDUSTRIES,
+  SENIORITY_BANDS,
+  SCHOOL_TIER_GROUPS,
+  WORK_SCOPES,
 } from "@/lib/types"
 
 export type TableSortColumn =
@@ -41,6 +45,18 @@ const DEFAULT_TABLE_PARAMS: TablePaginationParams = {
   sortOrder: "desc",
   page: 1,
   pageSize: 25,
+}
+
+const VALID_PAGE_SIZES = [25, 50, 100] as const
+const VALID_SOURCES = ["LIYAB_FIRST_PAY", "CAREER_PATH_INFO"] as const
+
+function parseEnumParam<T extends string>(
+  validValues: readonly T[],
+  raw: string | null
+): T | null {
+  return raw !== null && (validValues as readonly string[]).includes(raw)
+    ? (raw as T)
+    : null
 }
 
 export type DashboardTab =
@@ -108,11 +124,16 @@ export function useDashboardFilterParams(): [
 
   const filter = useMemo<FilterState>(() => {
     const q = searchParams.get("q") ?? ""
-    const industry = searchParams.get("industry") ?? "ALL"
-    const seniority = searchParams.get("seniority") ?? "ALL"
-    const schoolTier = searchParams.get("schoolTier") ?? "ALL"
+    const industry =
+      parseEnumParam(MACRO_INDUSTRIES, searchParams.get("industry")) ?? "ALL"
+    const seniority =
+      parseEnumParam(SENIORITY_BANDS, searchParams.get("seniority")) ?? "ALL"
+    const schoolTier =
+      parseEnumParam(SCHOOL_TIER_GROUPS, searchParams.get("schoolTier")) ??
+      "ALL"
     const roleFamily = searchParams.get("roleFamily") ?? "ALL"
-    const sourceSheet = searchParams.get("source") ?? "ALL"
+    const sourceSheet =
+      parseEnumParam(VALID_SOURCES, searchParams.get("source")) ?? "ALL"
 
     const cpiParam = searchParams.get("cpi")
     const cpiAdjusted =
@@ -129,7 +150,11 @@ export function useDashboardFilterParams(): [
     const scopesParam = searchParams.get("scopes")
     let workScopes = DEFAULT_FILTERS.workScopes
     if (scopesParam) {
-      const parsed = scopesParam.split(",").filter(Boolean) as WorkScope[]
+      const parsed = scopesParam
+        .split(",")
+        .filter((value): value is WorkScope =>
+          (WORK_SCOPES as readonly string[]).includes(value)
+        )
       if (parsed.length > 0) {
         workScopes = parsed
       }
@@ -144,7 +169,7 @@ export function useDashboardFilterParams(): [
       cpiAdjusted,
       takeHomeParity,
       schoolTier: schoolTier as SchoolTierGroup | "ALL",
-      sourceSheet: (sourceSheet as FilterState["sourceSheet"]) || "ALL",
+      sourceSheet: sourceSheet as FilterState["sourceSheet"],
     }
   }, [searchParams])
 
@@ -160,22 +185,23 @@ export function useDashboardFilterParams(): [
       orderParam === "asc" ? "asc" : DEFAULT_TABLE_PARAMS.sortOrder
 
     const pageParam = searchParams.get("page")
-    const pageNum = pageParam
-      ? parseInt(pageParam, 10)
-      : DEFAULT_TABLE_PARAMS.page
+    const pageNum =
+      pageParam && /^\d+$/.test(pageParam)
+        ? parseInt(pageParam, 10)
+        : DEFAULT_TABLE_PARAMS.page
     const page =
       Number.isFinite(pageNum) && pageNum > 0
         ? pageNum
         : DEFAULT_TABLE_PARAMS.page
 
     const sizeParam = searchParams.get("pageSize")
-    const sizeNum = sizeParam
-      ? parseInt(sizeParam, 10)
-      : DEFAULT_TABLE_PARAMS.pageSize
-    const pageSize =
-      Number.isFinite(sizeNum) && sizeNum > 0
-        ? Math.min(100, sizeNum)
+    const sizeNum =
+      sizeParam && /^\d+$/.test(sizeParam)
+        ? parseInt(sizeParam, 10)
         : DEFAULT_TABLE_PARAMS.pageSize
+    const pageSize = (VALID_PAGE_SIZES as readonly number[]).includes(sizeNum)
+      ? sizeNum
+      : DEFAULT_TABLE_PARAMS.pageSize
 
     return {
       sortBy,

@@ -29,6 +29,7 @@ export type MentorQuoteItem = Pick<
 interface MentorQuotesFeedProps {
   quotes: MentorQuoteItem[]
   cpiAdjusted: boolean
+  takeHomeParity: boolean
   onSelectQuote?: (quoteId: string) => void
 }
 
@@ -37,6 +38,7 @@ const INITIAL_QUOTE_COUNT = 4
 export function MentorQuotesFeed({
   quotes,
   cpiAdjusted,
+  takeHomeParity,
   onSelectQuote,
 }: MentorQuotesFeedProps) {
   const [expanded, setExpanded] = useState(false)
@@ -66,7 +68,7 @@ export function MentorQuotesFeed({
               {visibleQuotes.map((q, idx) => {
                 const displaySalary = computeCompensationView(q, {
                   cpiAdjusted,
-                  takeHomeParity: false,
+                  takeHomeParity,
                 })
                 const cleanQuote = (q.mentorAdviceQuote || "")
                   .replace(/[—–]/g, "-")

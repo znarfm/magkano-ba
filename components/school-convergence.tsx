@@ -21,6 +21,7 @@ interface SchoolConvergenceProps {
   bySchoolTier: Record<SchoolTierGroup, PercentileStats>
   granularSchools?: GranularSchoolPoint[]
   cpiAdjusted: boolean
+  takeHomeParity: boolean
   maxDisplay?: number
 }
 
@@ -35,6 +36,7 @@ export function SchoolConvergence({
   bySchoolTier,
   granularSchools = [],
   cpiAdjusted,
+  takeHomeParity,
   maxDisplay = 15,
 }: SchoolConvergenceProps) {
   const [viewMode, setViewMode] = useState<"granular" | "tiers">(
@@ -92,7 +94,8 @@ export function SchoolConvergence({
               Alma Mater Compensation Benchmarks
             </CardTitle>
             <span className="font-mono text-xs text-muted-foreground">
-              {cpiAdjusted ? "2026 CPI" : "Nominal"}
+              {cpiAdjusted ? "2026 CPI" : "Nominal"} ·{" "}
+              {takeHomeParity ? "Net" : "Gross"}
             </span>
           </div>
 
@@ -146,7 +149,9 @@ export function SchoolConvergence({
       <CardContent spacing="top">
         {activeData.length === 0 ? (
           <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
-            No university matches found.
+            {viewMode === "granular"
+              ? "No university matches found."
+              : "No school tier data matches the current filter selection."}
           </div>
         ) : (
           <ChartContainer
