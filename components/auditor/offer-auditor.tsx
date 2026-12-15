@@ -10,6 +10,7 @@ import type {
 import { calculateNetArbitrage, computeCompensationView } from "@/lib/economics"
 import { computePercentileRank } from "@/lib/analytics"
 import { buildGroundedAuditPrompt, callGeminiAudit } from "@/lib/auditor"
+import { AuditProfileSchema } from "@/lib/types"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 import { formatPhp } from "@/lib/utils"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
@@ -86,16 +87,25 @@ export function OfferAuditor({
 
     try {
       setLoading(true)
+      const profileResult = AuditProfileSchema.safeParse({
+        role,
+        yoe,
+        monthlyOfferPhp: monthlyOffer,
+        workScope,
+        school,
+        macroIndustry: activeIndustry === "ALL" ? "OTHER" : activeIndustry,
+      })
+      if (!profileResult.success) {
+        setError(
+          profileResult.error.issues[0]?.message ?? "Invalid offer profile."
+        )
+        setLoading(false)
+        return
+      }
+
       const arbitrage = calculateNetArbitrage(monthlyOffer)
       const payload = buildGroundedAuditPrompt(
-        {
-          role,
-          yoe,
-          monthlyOfferPhp: monthlyOffer,
-          workScope,
-          school,
-          macroIndustry: activeIndustry === "ALL" ? "OTHER" : activeIndustry,
-        },
+        profileResult.data,
         currentStats,
         arbitrage,
         currentQuotes
@@ -247,6 +257,7 @@ export function OfferAuditor({
                 size="sm"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
+                maxLength={120}
                 required
               />
             </div>
@@ -265,7 +276,7 @@ export function OfferAuditor({
                   size="sm"
                   mono
                   min="0"
-                  max="40"
+                  max="60"
                   step="0.5"
                   value={yoe}
                   onChange={(e) => setYoe(parseFloat(e.target.value) || 0)}
@@ -286,6 +297,7 @@ export function OfferAuditor({
                   size="sm"
                   mono
                   min="3000"
+                  max="5000000"
                   step="1000"
                   value={monthlyOffer}
                   onChange={(e) =>
@@ -339,6 +351,7 @@ export function OfferAuditor({
                   size="sm"
                   value={school}
                   onChange={(e) => setSchool(e.target.value)}
+                  maxLength={120}
                 />
               </div>
             </div>

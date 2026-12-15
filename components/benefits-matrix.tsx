@@ -112,7 +112,10 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               />
               <YAxis
                 yAxisId="left"
-                domain={[12, 16]}
+                domain={[
+                  12,
+                  Math.max(16, ...chartData.map((d) => d.guaranteedMonths)),
+                ]}
                 stroke="var(--muted-foreground)"
                 fontSize={10}
                 tickLine={false}

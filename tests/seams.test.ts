@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import {
   parseSalary,
+  parseBenefits,
   normalizeUniversity,
   classifyWorkScope,
   classifyTaxonomy,
@@ -49,12 +50,42 @@ describe("Seam 1: Offline ETL Normalization Boundary", () => {
       median: 38000,
       max: 38000,
     })
+    expect(parseSalary("100k - 150")).toEqual({
+      min: 100000,
+      median: 125000,
+      max: 150000,
+    })
     // Rejects non-numeric / troll entries
     expect(parseSalary("Good")).toBeNull()
     expect(parseSalary("Secret")).toBeNull()
     expect(parseSalary("N/A")).toBeNull()
     expect(parseSalary("500")).toBeNull() // Below 3000 floor
     expect(parseSalary("50,000,000")).toBeNull() // Above 2M ceiling
+    expect(parseSalary("50k - 5m")).toBeNull() // Out-of-bounds range is not salvaged
+  })
+
+  it("parses benefit allowances without capturing discount percentages", () => {
+    expect(
+      parseBenefits(
+        "500 peso allowance per month",
+        "Up to 40% discount on all items",
+        "PH_LOCAL"
+      ).monthlyAllowancePhp
+    ).toBe(500)
+    expect(
+      parseBenefits("", "Food allowance, Unli gas, Bonus up to 40%", "PH_LOCAL")
+        .monthlyAllowancePhp
+    ).toBe(0)
+    expect(
+      parseBenefits("Rice allowance - 1.5k", "", "PH_LOCAL").monthlyAllowancePhp
+    ).toBe(1500)
+    expect(
+      parseBenefits(
+        "8000 allowance\nHMO 12 day vacation leaves",
+        "",
+        "PH_LOCAL"
+      ).monthlyAllowancePhp
+    ).toBe(8000)
   })
 
   it("normalizes university variants and assigns schoolTierGroup", () => {
@@ -77,6 +108,11 @@ describe("Seam 1: Offline ETL Normalization Boundary", () => {
     const slu = normalizeUniversity("Saint Louis University")
     expect(slu.canonical).toBe("Saint Louis University")
     expect(slu.tierGroup).toBe("PROVINCIAL_UNIV")
+
+    expect(normalizeUniversity("UPD").canonical).toBe("UP Diliman")
+    expect(normalizeUniversity("UPLB").canonical).toBe("UP Los Baños")
+    expect(normalizeUniversity("UPV-Iloilo City").canonical).toBe("UP Visayas")
+    expect(normalizeUniversity("UPB").canonical).toBe("UP Baguio")
   })
 
   it("classifies work scope correctly", () => {

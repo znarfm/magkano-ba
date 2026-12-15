@@ -62,7 +62,8 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
           <CardTitle size="compact">Negotiation Lift</CardTitle>
           {hasData && (
             <Badge variant="secondary" mono>
-              +{lift.liftPercent}% Median
+              {lift.liftPercent > 0 ? "+" : ""}
+              {lift.liftPercent}% Median
             </Badge>
           )}
         </div>
@@ -139,12 +140,14 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
                     Expected Monthly Advantage
                   </div>
                   <div className="font-mono text-xs text-muted-foreground tabular-nums">
-                    +{formatPhp(Math.max(0, lift.liftPhp) * 13)}/yr (13 mos)
+                    {lift.liftPhp > 0 ? "+" : lift.liftPhp < 0 ? "-" : ""}
+                    {formatPhp(Math.abs(lift.liftPhp) * 13)}/yr (13 mos)
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-base font-bold text-primary tabular-nums">
-                    +{formatPhp(Math.max(0, lift.liftPhp))}/mo
+                    {lift.liftPhp > 0 ? "+" : lift.liftPhp < 0 ? "-" : ""}
+                    {formatPhp(Math.abs(lift.liftPhp))}/mo
                   </div>
                   <div className="font-mono text-xs text-muted-foreground">
                     n={lift.negotiatedCount + lift.nonNegotiatedCount}

@@ -81,14 +81,17 @@ export function parseSalary(
 
     if (unit1 === "k" || (!unit1 && unit2 === "k")) num1 *= 1000
     if (unit1 === "m" || (!unit1 && unit2 === "m")) num1 *= 1000000
-    if (unit2 === "k") num2 *= 1000
-    if (unit2 === "m") num2 *= 1000000
+    if (unit2 === "k" || (!unit2 && unit1 === "k")) num2 *= 1000
+    if (unit2 === "m" || (!unit2 && unit1 === "m")) num2 *= 1000000
 
     const min = Math.min(num1, num2)
     const max = Math.max(num1, num2)
     if (min >= 3000 && max <= 2000000) {
       return { min, median: (min + max) / 2, max }
     }
+    // A range was present but fell outside plausible bounds; do not salvage
+    // one endpoint as if it were a single-number report.
+    return null
   }
 
   // Single number with possible k / m / decimals
@@ -120,6 +123,27 @@ export function normalizeUniversity(raw: string | undefined): {
     return { canonical: null, tierGroup: "UNKNOWN" }
   }
   const s = raw.trim()
+
+  // UP campus abbreviations before the generic UP branch so UPD/UPLB do not
+  // fall through to UNKNOWN while UP Diliman / UP Los Baños stay separate.
+  if (/\bupd\b/i.test(s)) {
+    return { canonical: "UP Diliman", tierGroup: "UP_SYSTEM" }
+  }
+  if (/\buplb\b|up\s+los\s+ba[ñn]os/i.test(s)) {
+    return { canonical: "UP Los Baños", tierGroup: "UP_SYSTEM" }
+  }
+  if (/\bupm\b|up\s+manila/i.test(s)) {
+    return { canonical: "UP Manila", tierGroup: "UP_SYSTEM" }
+  }
+  if (/\bupv\b|up\s+visayas/i.test(s)) {
+    return { canonical: "UP Visayas", tierGroup: "UP_SYSTEM" }
+  }
+  if (/\bupb\b|up\s+baguio/i.test(s)) {
+    return { canonical: "UP Baguio", tierGroup: "UP_SYSTEM" }
+  }
+  if (/\bupmin\b|up\s+mindanao/i.test(s)) {
+    return { canonical: "UP Mindanao", tierGroup: "UP_SYSTEM" }
+  }
 
   // PUP / State Polytechnics before UP to avoid partial match on 'University of the Philippines'
   if (/polytechnic university of the philippines|pup/i.test(s)) {
@@ -532,15 +556,22 @@ export function parseBenefits(
     }
   }
 
-  // Allowance (monthly)
+  // Allowance (monthly). Keep matches local to the phrase so a percentage or
+  // unrelated number on another line is not treated as an allowance.
   let monthlyAllowancePhp = 0
-  const allowMatch = combined.match(
-    /(?:allowance|rice|meal|de minimis)[^0-9]*(\d[\d,]*)/i
+  const allowAfterMatch = combined.match(
+    /(?:allowance|rice|meal|de minimis)[^\d%\n,;]{0,24}(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.]|\s*%)/i
   )
-  if (allowMatch) {
-    const val = parseFloat(allowMatch[1].replace(/,/g, ""))
+  const allowBeforeMatch = combined.match(
+    /(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.])\s*(?:peso\s+)?(?:monthly\s+)?(?:allowance|rice|meal|de minimis)/i
+  )
+  for (const allowMatch of [allowBeforeMatch, allowAfterMatch]) {
+    if (!allowMatch) continue
+    let val = parseFloat(allowMatch[1].replace(/,/g, ""))
+    if (allowMatch[2]?.toLowerCase() === "k") val *= 1000
     if (val > 0 && val < 50000) {
       monthlyAllowancePhp = val
+      break
     }
   }
 

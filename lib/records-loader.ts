@@ -1,4 +1,5 @@
-import type { CareerRecord } from "@/lib/types"
+import { z } from "zod"
+import { CareerRecordSchema, type CareerRecord } from "@/lib/types"
 
 let cachedRecordsPromise: Promise<CareerRecord[]> | null = null
 
@@ -22,25 +23,13 @@ export function loadCareerRecords(): Promise<CareerRecord[]> {
         )
       }
       const raw = await res.json()
-
-      if (process.env.NODE_ENV === "development") {
-        const [{ z }, { CareerRecordSchema }] = await Promise.all([
-          import("zod"),
-          import("@/lib/types"),
-        ])
-        const parsed = z.array(CareerRecordSchema).safeParse(raw)
-        if (parsed.success) {
-          return parsed.data
-        }
-        console.error(
-          "Schema validation warning on records.json:",
-          parsed.error.issues.length,
-          "issues"
+      const parsed = z.array(CareerRecordSchema).safeParse(raw)
+      if (!parsed.success) {
+        throw new Error(
+          `Invalid records schema: ${parsed.error.issues.length} validation errors.`
         )
-        return Array.isArray(raw) ? (raw as CareerRecord[]) : []
       }
-
-      return Array.isArray(raw) ? (raw as CareerRecord[]) : []
+      return parsed.data
     } catch (err) {
       // Reset cache on network or parse failure so callers can retry
       cachedRecordsPromise = null

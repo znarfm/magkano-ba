@@ -22,6 +22,7 @@
     ".agents/",
     ".claude/",
     "data/skills/",
-    "skills-lock.json"
+    "skills-lock.json",
+    "public/data/records.json"
   ]
 }

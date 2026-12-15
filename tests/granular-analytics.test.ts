@@ -122,9 +122,9 @@ describe("Granular Analytics & Table Seam", () => {
   })
 
   it("queryTableRecords filters, searches, sorts, and paginates records", () => {
-    // Search query
+    // Search query (whitespace should not affect matching)
     const resSearch = queryTableRecords(mockRecords, {
-      searchQuery: "Data Engineer",
+      searchQuery: "  Data Engineer  ",
       page: 1,
       pageSize: 10,
     })
@@ -186,7 +186,7 @@ describe("Granular Analytics & Table Seam", () => {
     expect(csv).toContain("'=CMD|'/C calc'!A0")
     expect(csv).toContain("'@SUM(1,1)")
     expect(csv).toContain("'+2k allowance")
-    expect(csv).toContain('"\' -1+1, check"'.replace("' ", "'"))
+    expect(csv).toContain(`"'-1+1, check"`)
   })
 
   it("queryTableRecords clamps non-positive or oversized pageSize", () => {

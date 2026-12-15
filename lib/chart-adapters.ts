@@ -131,10 +131,16 @@ export function prepareNegotiationChartData(lift: {
 export function prepareStackedArbitrageData(
   arb: ArbitrageComparison
 ): StackedArbitragePoint[] {
+  // Local net equivalent already includes amortized benefits. Keep the chart
+  // layers mutually exclusive so they sum to total compensation instead of
+  // counting bonuses, allowances, and HMO twice.
+  const localNetExcludingBenefits =
+    arb.localMonthlyGross - arb.localMonthlyTax - arb.localMonthlyStatutory
+
   return [
     {
       name: "PH Local Corporate",
-      netTakeHome: arb.localMonthlyNetEquivalent,
+      netTakeHome: localNetExcludingBenefits,
       tax: arb.localMonthlyTax,
       statutory: arb.localMonthlyStatutory,
       benefits: Math.round(arb.benefitsAnnualLocal / 12),

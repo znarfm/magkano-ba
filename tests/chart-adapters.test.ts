@@ -115,6 +115,10 @@ describe("Chart Data Adapters", () => {
     expect(data[0].netTakeHome).toBeGreaterThan(0)
     expect(data[0].tax).toBeGreaterThanOrEqual(0)
     expect(data[0].benefits).toBeGreaterThan(0)
+    // Stacked layers must be mutually exclusive (benefits not double-counted)
+    expect(data[0].netTakeHome + data[0].tax + data[0].statutory).toBe(
+      arbitrage.localMonthlyGross
+    )
 
     expect(data[1].name).toBe("Foreign Remote (8% Tax)")
     expect(data[1].netTakeHome).toBeGreaterThan(0)
