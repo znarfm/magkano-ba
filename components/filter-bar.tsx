@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/select"
 import {
   Popover,
-  PopoverClose,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
@@ -490,7 +489,6 @@ export function FilterBar({
                   </div>
                 </fieldset>
               </div>
-              <PopoverClose className="sr-only">Close filters</PopoverClose>
             </PopoverContent>
           </Popover>
 
