@@ -119,126 +119,239 @@ export function normalizeUniversity(raw: string | undefined): {
   canonical: string | null
   tierGroup: SchoolTierGroup
 } {
-  if (!raw || raw.trim() === "" || /^n\/?a|none|-$/i.test(raw.trim())) {
+  if (
+    !raw ||
+    raw.trim() === "" ||
+    /^(n\/?a|none|-|undergrad(uate)?)$/i.test(raw.trim())
+  ) {
     return { canonical: null, tierGroup: "UNKNOWN" }
   }
   const s = raw.trim()
+  const norm = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
 
   // UP campus abbreviations before the generic UP branch so UPD/UPLB do not
   // fall through to UNKNOWN while UP Diliman / UP Los Baños stay separate.
-  if (/\bupd\b/i.test(s)) {
+  if (/\bupd\b/i.test(norm)) {
     return { canonical: "UP Diliman", tierGroup: "UP_SYSTEM" }
   }
-  if (/\buplb\b|up\s+los\s+ba[ñn]os/i.test(s)) {
+  if (/\buplb\b|up\s+los\s+banos/i.test(norm)) {
     return { canonical: "UP Los Baños", tierGroup: "UP_SYSTEM" }
   }
-  if (/\bupm\b|up\s+manila/i.test(s)) {
+  if (/\bupm\b|up\s+manila/i.test(norm)) {
     return { canonical: "UP Manila", tierGroup: "UP_SYSTEM" }
   }
-  if (/\bupv\b|up\s+visayas/i.test(s)) {
+  if (/\bupv\b|up\s+visayas/i.test(norm)) {
     return { canonical: "UP Visayas", tierGroup: "UP_SYSTEM" }
   }
-  if (/\bupb\b|up\s+baguio/i.test(s)) {
+  if (/\bupb\b|up\s+baguio/i.test(norm)) {
     return { canonical: "UP Baguio", tierGroup: "UP_SYSTEM" }
   }
-  if (/\bupmin\b|up\s+mindanao/i.test(s)) {
+  if (/\bupmin\b|up\s+mindanao/i.test(norm)) {
     return { canonical: "UP Mindanao", tierGroup: "UP_SYSTEM" }
+  }
+  if (/\buppb\b/i.test(norm)) {
+    return { canonical: "UP System", tierGroup: "UP_SYSTEM" }
+  }
+
+  // Distinct non-UP schools whose abbreviations start with "UP"
+  if (/\buphsd\b|perpetual\s+help/i.test(norm)) {
+    return {
+      canonical: "University of Perpetual Help",
+      tierGroup: "PRIVATE_METRO",
+    }
+  }
+  if (/\bupang\b|pangasinan/i.test(norm)) {
+    return {
+      canonical: "University of Pangasinan",
+      tierGroup: "PROVINCIAL_UNIV",
+    }
   }
 
   // PUP / State Polytechnics before UP to avoid partial match on 'University of the Philippines'
-  if (/polytechnic university of the philippines|pup/i.test(s)) {
+  if (/polytechnic university of the philippines|\bpup\b/i.test(norm)) {
     return { canonical: "PUP", tierGroup: "STATE_UNIV_POLYTECHNIC" }
   }
-  if (/pamantasan ng lungsod ng maynila|plm/i.test(s)) {
+  if (/pamantasan ng lungsod ng maynila|\bplm\b/i.test(norm)) {
     return { canonical: "PLM", tierGroup: "STATE_UNIV_POLYTECHNIC" }
   }
-  if (/technological university of the philippines|tup/i.test(s)) {
+  if (/technological university of the philippines|\btup\b/i.test(norm)) {
     return { canonical: "TUP", tierGroup: "STATE_UNIV_POLYTECHNIC" }
+  }
+  if (/philippine normal university|\bpnu\b/i.test(norm)) {
+    return {
+      canonical: "Philippine Normal University",
+      tierGroup: "STATE_UNIV_POLYTECHNIC",
+    }
+  }
+  if (/rizal technological university|\brtu\b/i.test(norm)) {
+    return {
+      canonical: "Rizal Technological University",
+      tierGroup: "STATE_UNIV_POLYTECHNIC",
+    }
+  }
+  if (/university of caloocan city/i.test(norm)) {
+    return {
+      canonical: "University of Caloocan City",
+      tierGroup: "STATE_UNIV_POLYTECHNIC",
+    }
   }
 
   // UP System
-  if (/(?:^|\b)(up|u\.p\.|university of the philippines)(?:\b|$)/i.test(s)) {
-    if (/diliman|upd/i.test(s))
+  if (/(?:^|\b)(up|u\.p\.|university of the philippines)(?:\b|$)/i.test(norm)) {
+    if (/diliman|upd/i.test(norm))
       return { canonical: "UP Diliman", tierGroup: "UP_SYSTEM" }
-    if (/los ba[ñn]os|uplb/i.test(s))
+    if (/los banos|uplb/i.test(norm))
       return { canonical: "UP Los Baños", tierGroup: "UP_SYSTEM" }
-    if (/manila|upm/i.test(s))
+    if (/manila|upm/i.test(norm))
       return { canonical: "UP Manila", tierGroup: "UP_SYSTEM" }
-    if (/visayas|upv/i.test(s))
+    if (/visayas|upv/i.test(norm))
       return { canonical: "UP Visayas", tierGroup: "UP_SYSTEM" }
-    if (/baguio/i.test(s))
+    if (/baguio/i.test(norm))
       return { canonical: "UP Baguio", tierGroup: "UP_SYSTEM" }
-    if (/mindanao/i.test(s))
+    if (/mindanao/i.test(norm))
       return { canonical: "UP Mindanao", tierGroup: "UP_SYSTEM" }
     return { canonical: "UP System", tierGroup: "UP_SYSTEM" }
   }
 
+  // DLS-CSB / Benilde before generic DLSU check
+  if (/\bdls-?csb\b|\bcsb\b|benilde/i.test(norm)) {
+    return { canonical: "DLS-CSB", tierGroup: "PRIVATE_METRO" }
+  }
+
   // ADMU / DLSU / UST
-  if (/ateneo|admu/i.test(s)) {
-    if (/davao/i.test(s))
+  if (/ateneo|admu/i.test(norm)) {
+    if (/davao/i.test(norm))
       return { canonical: "Ateneo de Davao", tierGroup: "PROVINCIAL_UNIV" }
-    if (/naga/i.test(s))
+    if (/naga/i.test(norm))
       return { canonical: "Ateneo de Naga", tierGroup: "PROVINCIAL_UNIV" }
     return { canonical: "Ateneo de Manila", tierGroup: "ADMU_DLSU_UST" }
   }
-  if (/de la salle|dlsu|lasalle|la salle/i.test(s)) {
-    if (/benilde|csb/i.test(s))
-      return { canonical: "DLS-CSB", tierGroup: "PRIVATE_METRO" }
-    if (/lipa/i.test(s))
+  if (/de la salle|dlsu|lasalle|la salle/i.test(norm)) {
+    if (/lipa/i.test(norm))
       return { canonical: "DLSU Lipa", tierGroup: "PROVINCIAL_UNIV" }
     return { canonical: "DLSU Manila", tierGroup: "ADMU_DLSU_UST" }
   }
-  if (/santo tomas|ust|university of st\.? tomas/i.test(s)) {
+  if (/santo tomas|\bust\b|university of st\.? tomas/i.test(norm)) {
     return { canonical: "UST", tierGroup: "ADMU_DLSU_UST" }
   }
 
-  if (/state univ|state college|polytechnic/i.test(s)) {
+  if (/state univ|state college|polytechnic/i.test(norm)) {
     return { canonical: s, tierGroup: "STATE_UNIV_POLYTECHNIC" }
   }
 
   // Provincial Universities
-  if (/saint louis university|slu/i.test(s)) {
+  if (/saint louis university|\bslu\b/i.test(norm)) {
     return { canonical: "Saint Louis University", tierGroup: "PROVINCIAL_UNIV" }
   }
-  if (/san carlos|usc/i.test(s)) {
+  if (/san carlos|\busc\b/i.test(norm)) {
     return {
       canonical: "University of San Carlos",
       tierGroup: "PROVINCIAL_UNIV",
     }
   }
-  if (/silliman/i.test(s)) {
+  if (/silliman/i.test(norm)) {
     return { canonical: "Silliman University", tierGroup: "PROVINCIAL_UNIV" }
   }
-  if (/xavier/i.test(s)) {
+  if (/xavier/i.test(norm)) {
     return { canonical: "Xavier University", tierGroup: "PROVINCIAL_UNIV" }
+  }
+  if (/malayan colleges laguna/i.test(norm)) {
+    return {
+      canonical: "Malayan Colleges Laguna",
+      tierGroup: "PROVINCIAL_UNIV",
+    }
+  }
+  if (/bicol university/i.test(norm)) {
+    return { canonical: "Bicol University", tierGroup: "PROVINCIAL_UNIV" }
+  }
+  if (/holy angel university/i.test(norm)) {
+    return { canonical: "Holy Angel University", tierGroup: "PROVINCIAL_UNIV" }
+  }
+  if (/angeles university foundation/i.test(norm)) {
+    return {
+      canonical: "Angeles University Foundation",
+      tierGroup: "PROVINCIAL_UNIV",
+    }
   }
 
   // Private Metro
-  if (/mapua/i.test(s))
+  if (/mapua/i.test(norm))
     return { canonical: "Mapua University", tierGroup: "PRIVATE_METRO" }
-  if (/far eastern university|feu/i.test(s))
+  if (/far eastern university|\bfeu\b/i.test(norm))
     return { canonical: "FEU", tierGroup: "PRIVATE_METRO" }
-  if (/university of the east|ue/i.test(s))
+  if (/university of the east|\bue\b/i.test(norm))
     return { canonical: "UE", tierGroup: "PRIVATE_METRO" }
-  if (/san beda/i.test(s))
+  if (/san beda/i.test(norm))
     return { canonical: "San Beda University", tierGroup: "PRIVATE_METRO" }
-  if (/miriam/i.test(s))
+  if (/miriam/i.test(norm))
     return { canonical: "Miriam College", tierGroup: "PRIVATE_METRO" }
-  if (/iacademy/i.test(s))
+  if (/iacademy/i.test(norm))
     return { canonical: "iACADEMY", tierGroup: "PRIVATE_METRO" }
-  if (/asia pacific college|apc/i.test(s))
+  if (/asia pacific college|\bapc\b/i.test(norm))
     return { canonical: "Asia Pacific College", tierGroup: "PRIVATE_METRO" }
-  if (/adamson/i.test(s))
+  if (/adamson|\badu\b/i.test(norm))
     return { canonical: "Adamson University", tierGroup: "PRIVATE_METRO" }
-  if (/centro escolar|ceu/i.test(s))
+  if (/centro escolar|\bceu\b/i.test(norm))
     return { canonical: "CEU", tierGroup: "PRIVATE_METRO" }
+  if (/letran/i.test(norm))
+    return { canonical: "Letran", tierGroup: "PRIVATE_METRO" }
+  if (/ua&p|asia and the pacific/i.test(norm))
+    return { canonical: "UA&P", tierGroup: "PRIVATE_METRO" }
+  if (/\btip\b|technological institute of the philippines/i.test(norm))
+    return { canonical: "TIP", tierGroup: "PRIVATE_METRO" }
+  if (/\blpu\b|lyceum of the philippines/i.test(norm))
+    return { canonical: "LPU", tierGroup: "PRIVATE_METRO" }
+  if (/trinity university of asia/i.test(norm))
+    return {
+      canonical: "Trinity University of Asia",
+      tierGroup: "PRIVATE_METRO",
+    }
+  if (/new era university/i.test(norm))
+    return { canonical: "New Era University", tierGroup: "PRIVATE_METRO" }
+  if (/\bsscr\b|san sebastian college/i.test(norm))
+    return { canonical: "San Sebastian College", tierGroup: "PRIVATE_METRO" }
+  if (/our lady of fatima/i.test(norm))
+    return {
+      canonical: "Our Lady of Fatima University",
+      tierGroup: "PRIVATE_METRO",
+    }
+  if (/patts/i.test(norm))
+    return {
+      canonical: "PATTS College of Aeronautics",
+      tierGroup: "PRIVATE_METRO",
+    }
 
   return { canonical: s, tierGroup: "UNKNOWN" }
 }
 
+// Extracts a 4-digit year (2000..2026) from CSV timestamp strings like "4/2/2018 11:00:29" or "2022-05-01".
+export function parseTimestampYear(
+  raw: string | undefined,
+  fallback: number
+): number {
+  if (!raw) return fallback
+  const s = raw.trim()
+  const slashMatch = s.match(/^\d{1,2}\/\d{1,2}\/(\d{4})/)
+  if (slashMatch) {
+    const year = parseInt(slashMatch[1], 10)
+    if (year >= 2000 && year <= 2026) return year
+  }
+  const isoMatch = s.match(/^(\d{4})-\d{1,2}-\d{1,2}/)
+  if (isoMatch) {
+    const year = parseInt(isoMatch[1], 10)
+    if (year >= 2000 && year <= 2026) return year
+  }
+  return fallback
+}
+
 // Work scope classifier
-export function classifyWorkScope(text: string, monthlyPay: number): WorkScope {
+export function classifyWorkScope(
+  text: string,
+  monthlyPay: number,
+  options?: { useFlatOutlierFallback?: boolean }
+): WorkScope {
   const s = text.toLowerCase()
+  const useFlatOutlierFallback = options?.useFlatOutlierFallback ?? true
 
   // Overseas OFW
   if (
@@ -260,12 +373,95 @@ export function classifyWorkScope(text: string, monthlyPay: number): WorkScope {
     return "FOREIGN_REMOTE"
   }
 
-  // High earner PH outlier
-  if (monthlyPay >= 300000) {
+  // High earner PH outlier (standalone fallback when no cohort stats are passed)
+  if (useFlatOutlierFallback && monthlyPay >= 300000) {
     return "LIKELY_REMOTE_INTL"
   }
 
   return "PH_LOCAL"
+}
+
+function getP75(values: number[]): number {
+  const sorted = values.toSorted((a, b) => a - b)
+  const n = sorted.length
+  const idx = 0.75 * (n - 1)
+  const low = Math.floor(idx)
+  const high = Math.ceil(idx)
+  const weight = idx - low
+  return sorted[low] * (1 - weight) + sorted[high] * weight
+}
+
+/**
+ * Re-tags PH_LOCAL records as LIKELY_REMOTE_INTL when their median monthly gross exceeds
+ * 3.0 * P75 of their (macroIndustry, seniorityBand, cohortYear) cohort, falling back to
+ * (macroIndustry, seniorityBand) when the year cohort has < 5 records, or >= ₱300,000
+ * when even the broader cohort has < 5 records.
+ */
+export function tagCohortOutliers(records: CareerRecord[]): CareerRecord[] {
+  const yearGroups = new Map<string, number[]>()
+  const broadGroups = new Map<string, number[]>()
+
+  for (const r of records) {
+    if (r.workScope !== "PH_LOCAL" || r.nominalMonthlyGrossPhp.median <= 0) {
+      continue
+    }
+    const yearKey = `${r.macroIndustry}|${r.seniorityBand}|${r.cohortYear}`
+    const broadKey = `${r.macroIndustry}|${r.seniorityBand}`
+    const yArr = yearGroups.get(yearKey)
+    if (yArr) yArr.push(r.nominalMonthlyGrossPhp.median)
+    else yearGroups.set(yearKey, [r.nominalMonthlyGrossPhp.median])
+
+    const bArr = broadGroups.get(broadKey)
+    if (bArr) bArr.push(r.nominalMonthlyGrossPhp.median)
+    else broadGroups.set(broadKey, [r.nominalMonthlyGrossPhp.median])
+  }
+
+  const yearP75 = new Map<string, number>()
+  for (const [k, vals] of yearGroups.entries()) {
+    if (vals.length >= 5) yearP75.set(k, getP75(vals))
+  }
+  const broadP75 = new Map<string, number>()
+  for (const [k, vals] of broadGroups.entries()) {
+    if (vals.length >= 5) broadP75.set(k, getP75(vals))
+  }
+
+  return records.map((r) => {
+    if (r.workScope !== "PH_LOCAL" || r.nominalMonthlyGrossPhp.median <= 0) {
+      return r
+    }
+    const yearKey = `${r.macroIndustry}|${r.seniorityBand}|${r.cohortYear}`
+    const broadKey = `${r.macroIndustry}|${r.seniorityBand}`
+    const p75 = yearP75.get(yearKey) ?? broadP75.get(broadKey)
+    const isOutlier =
+      p75 !== undefined
+        ? r.nominalMonthlyGrossPhp.median > 3.0 * p75
+        : r.nominalMonthlyGrossPhp.median >= 300000
+    if (isOutlier) {
+      return { ...r, workScope: "LIKELY_REMOTE_INTL" as const }
+    }
+    return r
+  })
+}
+
+function detectCrossFunctionalRole(rawRole: string): string | null {
+  const role = rawRole.toLowerCase()
+  if (
+    /\b(hr|human resources|recruiter|recruitment|talent acquisition)\b/i.test(
+      role
+    )
+  ) {
+    return "Human Resources & Talent Acquisition"
+  }
+  if (/\b(legal|attorney|lawyer|paralegal)\b/i.test(role)) {
+    return "Legal & Judicial"
+  }
+  if (/\b(management trainee|mt)\b/i.test(role)) {
+    return "Management Trainee"
+  }
+  if (/\b(admin|administrative|office manager|secretary)\b/i.test(role)) {
+    return "General Administration"
+  }
+  return null
 }
 
 // Classifies industry and role into 2-tier canonical taxonomy
@@ -274,6 +470,8 @@ export function classifyTaxonomy(
   rawIndustry: string
 ): { macroIndustry: MacroIndustry; roleFamily: string } {
   const combined = `${rawRole} ${rawIndustry}`.toLowerCase()
+  const crossFuncRole = detectCrossFunctionalRole(rawRole)
+  const resolveRole = (defaultFamily: string) => crossFuncRole ?? defaultFamily
 
   // 1. TECH_IT
   if (
@@ -309,7 +507,7 @@ export function classifyTaxonomy(
     ) {
       roleFamily = "Product Management"
     }
-    return { macroIndustry: "TECH_IT", roleFamily }
+    return { macroIndustry: "TECH_IT", roleFamily: resolveRole(roleFamily) }
   }
 
   // 2. FINANCE_BANKING
@@ -334,7 +532,10 @@ export function classifyTaxonomy(
     } else if (/\b(branch|teller|loan|credit)\b/i.test(combined)) {
       roleFamily = "Commercial Banking & Lending"
     }
-    return { macroIndustry: "FINANCE_BANKING", roleFamily }
+    return {
+      macroIndustry: "FINANCE_BANKING",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 3. FMCG_RETAIL
@@ -359,7 +560,7 @@ export function classifyTaxonomy(
     ) {
       roleFamily = "Retail Store Operations"
     }
-    return { macroIndustry: "FMCG_RETAIL", roleFamily }
+    return { macroIndustry: "FMCG_RETAIL", roleFamily: resolveRole(roleFamily) }
   }
 
   // 4. BPO_SHARED_SERVICES
@@ -380,7 +581,10 @@ export function classifyTaxonomy(
     } else if (/\b(qa|quality analyst)\b/i.test(combined)) {
       roleFamily = "Quality Assurance (BPO)"
     }
-    return { macroIndustry: "BPO_SHARED_SERVICES", roleFamily }
+    return {
+      macroIndustry: "BPO_SHARED_SERVICES",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 5. ENGINEERING_CONSTRUCTION
@@ -405,7 +609,10 @@ export function classifyTaxonomy(
     ) {
       roleFamily = "Project Management (Construction)"
     }
-    return { macroIndustry: "ENGINEERING_CONSTRUCTION", roleFamily }
+    return {
+      macroIndustry: "ENGINEERING_CONSTRUCTION",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 6. MEDIA_ADVERTISING
@@ -434,7 +641,10 @@ export function classifyTaxonomy(
     } else if (/\b(media planner|buyer|digital ads|seo)\b/i.test(combined)) {
       roleFamily = "Media Planning & Buying"
     }
-    return { macroIndustry: "MEDIA_ADVERTISING", roleFamily }
+    return {
+      macroIndustry: "MEDIA_ADVERTISING",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 7. GOVERNMENT_PUBLIC_SECTOR
@@ -449,7 +659,10 @@ export function classifyTaxonomy(
     } else if (/\b(foreign affairs|diplomat|consul|dfa)\b/i.test(combined)) {
       roleFamily = "Foreign Service & Diplomatic"
     }
-    return { macroIndustry: "GOVERNMENT_PUBLIC_SECTOR", roleFamily }
+    return {
+      macroIndustry: "GOVERNMENT_PUBLIC_SECTOR",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 8. EDUCATION_ACADEME
@@ -462,7 +675,10 @@ export function classifyTaxonomy(
     if (/\b(researcher|research assistant|fellow)\b/i.test(combined)) {
       roleFamily = "Academic Research"
     }
-    return { macroIndustry: "EDUCATION_ACADEME", roleFamily }
+    return {
+      macroIndustry: "EDUCATION_ACADEME",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 9. HEALTHCARE_PHARMA
@@ -479,7 +695,10 @@ export function classifyTaxonomy(
     } else if (/\b(medtech|laboratory|therapist)\b/i.test(combined)) {
       roleFamily = "Allied Health & Medical Tech"
     }
-    return { macroIndustry: "HEALTHCARE_PHARMA", roleFamily }
+    return {
+      macroIndustry: "HEALTHCARE_PHARMA",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 10. CONSULTING_MARKET_RESEARCH
@@ -494,7 +713,10 @@ export function classifyTaxonomy(
     } else if (/\b(business analyst|process)\b/i.test(combined)) {
       roleFamily = "Business Analysis"
     }
-    return { macroIndustry: "CONSULTING_MARKET_RESEARCH", roleFamily }
+    return {
+      macroIndustry: "CONSULTING_MARKET_RESEARCH",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // 11. MANUFACTURING_LOGISTICS
@@ -509,7 +731,10 @@ export function classifyTaxonomy(
     } else if (/\b(quality control|qc)\b/i.test(combined)) {
       roleFamily = "Quality Control & Assurance"
     }
-    return { macroIndustry: "MANUFACTURING_LOGISTICS", roleFamily }
+    return {
+      macroIndustry: "MANUFACTURING_LOGISTICS",
+      roleFamily: resolveRole(roleFamily),
+    }
   }
 
   // Default OTHER
@@ -560,10 +785,10 @@ export function parseBenefits(
   // unrelated number on another line is not treated as an allowance.
   let monthlyAllowancePhp = 0
   const allowAfterMatch = combined.match(
-    /(?:allowance|rice|meal|de minimis)[^\d%\n,;]{0,24}(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.]|\s*%)/i
+    /(?:allowance|rice|meal|de minimis)(?:\s+of)?[^\d%\n,;]{0,24}(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.]|\s*%)/i
   )
   const allowBeforeMatch = combined.match(
-    /(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.])\s*(?:peso\s+)?(?:monthly\s+)?(?:allowance|rice|meal|de minimis)/i
+    /(?:₱|php\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.])\s*(?:\/\s*(?:mo|month)\s+)?(?:peso\s+)?(?:monthly\s+)?(?:allowance|rice|meal|de minimis)/i
   )
   for (const allowMatch of [allowBeforeMatch, allowAfterMatch]) {
     if (!allowMatch) continue
@@ -588,15 +813,20 @@ export function parseBenefits(
     }
   }
 
-  // Vacation leave days
+  // Vacation leave days (supports both "15 vacation leaves" and "Vacation Leave: 15 days")
   let vacationLeaveDays: number | null = null
-  const leaveMatch = combined.match(
+  const leaveBeforeMatch = combined.match(
     /(\d+)\s*(?:day|days)?\s*(?:vacation|vl|paid leave|leaves?)/i
   )
-  if (leaveMatch) {
+  const leaveAfterMatch = combined.match(
+    /(?:vacation\s*leave|paid\s*leave|\bvl\b)\s*[:\-–=]?\s*(\d+)\s*(?:days?)?/i
+  )
+  for (const leaveMatch of [leaveBeforeMatch, leaveAfterMatch]) {
+    if (!leaveMatch) continue
     const days = parseInt(leaveMatch[1], 10)
     if (days >= 5 && days <= 60) {
       vacationLeaveDays = days
+      break
     }
   }
 
@@ -642,7 +872,7 @@ export function runETL() {
       if (!row || row.length < 5) continue
 
       const [
-        ,
+        rawTimestamp,
         rawYear,
         rawIndustry,
         rawRole,
@@ -659,8 +889,7 @@ export function runETL() {
 
       let cohortYear = parseInt(rawYear?.trim(), 10)
       if (isNaN(cohortYear) || cohortYear < 2000 || cohortYear > 2026) {
-        // Fall back to form timestamp year or 2020
-        cohortYear = 2020
+        cohortYear = parseTimestampYear(rawTimestamp, 2020)
       }
 
       const { macroIndustry, roleFamily } = classifyTaxonomy(
@@ -671,7 +900,8 @@ export function runETL() {
         normalizeUniversity(rawSchool)
       const workScope = classifyWorkScope(
         `${rawRole} ${rawIndustry} ${rawContext || ""}`,
-        salary.median
+        salary.median,
+        { useFlatOutlierFallback: false }
       )
       const gender = normalizeGender(rawGender)
       const negotiatedOffer = /^yes/i.test(rawNegotiated?.trim())
@@ -681,7 +911,7 @@ export function runETL() {
         monthlyAllowancePhp: 0,
         hmoCoveragePhp: null,
         vacationLeaveDays: null,
-        rawBenefitsSummary: rawContext?.trim() || null,
+        rawBenefitsSummary: null,
       }
 
       const candidate = {
@@ -725,7 +955,7 @@ export function runETL() {
       if (!row || row.length < 2) continue
 
       const [
-        ,
+        rawTimestamp,
         rawOccupation,
         rawSalary,
         rawMonthlyBenefits,
@@ -751,7 +981,7 @@ export function runETL() {
         }
       }
 
-      const cohortYear = 2018 // Default timestamp year for Sheet 2
+      const cohortYear = parseTimestampYear(rawTimestamp, 2018)
       const { macroIndustry, roleFamily } = classifyTaxonomy(
         rawOccupation || "",
         ""
@@ -760,7 +990,8 @@ export function runETL() {
         normalizeUniversity(rawSchool)
       const workScope = classifyWorkScope(
         `${rawOccupation} ${rawCompany || ""} ${rawQuote || ""}`,
-        salary?.median || 0
+        salary?.median || 0,
+        { useFlatOutlierFallback: false }
       )
       const benefits = parseBenefits(
         rawMonthlyBenefits,
@@ -796,17 +1027,20 @@ export function runETL() {
     console.log(`Ingested ${cpiCount} records from Career Path Info.`)
   }
 
-  // 3. Write compiled records to public/data/records.json
+  // 3. Tag high-earner PH_LOCAL cohort outliers as LIKELY_REMOTE_INTL
+  const taggedRecords = tagCohortOutliers(records)
+
+  // 4. Write compiled records to public/data/records.json
   const outDir = path.resolve("public/data")
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true })
   }
 
   const outPath = path.join(outDir, "records.json")
-  fs.writeFileSync(outPath, JSON.stringify(records), "utf8")
+  fs.writeFileSync(outPath, JSON.stringify(taggedRecords), "utf8")
 
   console.log(
-    `✅ Success! Generated ${records.length} canonical records at: ${outPath}`
+    `✅ Success! Generated ${taggedRecords.length} canonical records at: ${outPath}`
   )
 }
 

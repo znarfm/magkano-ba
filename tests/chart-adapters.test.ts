@@ -99,6 +99,8 @@ describe("Chart Data Adapters", () => {
     expect(data.length).toBe(2)
     expect(data[0].category).toBe("Negotiated Offer")
     expect(data[0].median).toBe(30000)
+    expect(data[0].p25).toBe(Math.round(30000 * 0.85))
+    expect(data[0].p75).toBe(Math.round(30000 * 1.2))
     expect(data[0].count).toBe(150)
 
     expect(data[1].category).toBe("Accepted Initial Offer")

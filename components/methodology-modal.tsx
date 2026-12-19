@@ -5,6 +5,7 @@ import {
   Dialog,
   DialogTrigger,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -37,6 +38,10 @@ export function MethodologyModal({ triggerId }: MethodologyModalProps) {
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Methodology</DialogTitle>
+          <DialogDescription size="xs">
+            Data sources, 2026 PSA CPI rebasing, and Philippine tax parity
+            assumptions.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="mt-2 w-full text-xs">
@@ -129,9 +134,16 @@ export function MethodologyModal({ triggerId }: MethodologyModalProps) {
                   <li>
                     <strong className="text-foreground">Foreign Remote:</strong>{" "}
                     BIR 8% flat gross receipts tax (deducting ₱250k exemption
-                    for annual &le; ₱3M) and voluntary self-employed statutory
-                    allocations (15% SSS up to ₱35k MSC, 5% PhilHealth, ₱200
-                    Pag-IBIG).
+                    for annual &le; ₱3M; above ₱3M applies 40% Optional Standard
+                    Deduction before graduated TRAIN tax) and voluntary
+                    self-employed statutory allocations (15% SSS up to ₱35k MSC,
+                    5% PhilHealth, ₱200 Pag-IBIG).
+                  </li>
+                  <li>
+                    <strong className="text-foreground">Overseas (OFW):</strong>{" "}
+                    Exempt from PH income tax on foreign-sourced income (NIRC
+                    Sec. 23(C)) and excluded from mandatory PH employer
+                    statutory deductions in Net Pay view.
                   </li>
                 </ul>
               </div>

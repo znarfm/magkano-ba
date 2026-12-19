@@ -63,7 +63,7 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               type="button"
               aria-pressed={viewMode === "table"}
               onClick={() => setViewMode("table")}
-              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 viewMode === "table"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -75,7 +75,7 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               type="button"
               aria-pressed={viewMode === "chart"}
               onClick={() => setViewMode("chart")}
-              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 viewMode === "chart"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -141,7 +141,10 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                         {pt.industry}
                       </div>
                       <div className="font-mono font-bold text-primary tabular-nums">
-                        Guaranteed: {pt.guaranteedMonths} Months Pay
+                        Guaranteed:{" "}
+                        {pt.guaranteedMonths > 0
+                          ? `${pt.guaranteedMonths} Months Pay`
+                          : "N/A"}
                       </div>
                       <div className="font-mono font-medium text-foreground tabular-nums">
                         Allowance:{" "}
@@ -150,8 +153,9 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                           : "None"}
                       </div>
                       <div className="font-mono text-xs text-muted-foreground">
-                        Vacation Leaves: {pt.leaveDays} days / Sample: n=
-                        {pt.sampleCount}
+                        Vacation Leaves:{" "}
+                        {pt.leaveDays > 0 ? `${pt.leaveDays} days` : "N/A"} /
+                        Sample: n={pt.sampleCount}
                       </div>
                     </div>
                   )
@@ -209,7 +213,9 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                       }
                       mono
                     >
-                      {row.guaranteedMonths} mos
+                      {row.guaranteedMonths > 0
+                        ? `${row.guaranteedMonths} mos`
+                        : "N/A"}
                     </Badge>
                   </TableCell>
                   <TableCell align="right" size="xs" mono weight="medium">
@@ -218,7 +224,7 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                       : "None"}
                   </TableCell>
                   <TableCell align="center" size="xs" mono>
-                    {row.leaveDays} days
+                    {row.leaveDays > 0 ? `${row.leaveDays} days` : "N/A"}
                   </TableCell>
                   <TableCell align="right" size="xs" mono tone="muted">
                     {row.sampleCount}

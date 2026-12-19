@@ -121,7 +121,7 @@ export function SchoolConvergence({
                 type="button"
                 aria-pressed={viewMode === "granular"}
                 onClick={() => setViewMode("granular")}
-                className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                   viewMode === "granular"
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -133,7 +133,7 @@ export function SchoolConvergence({
                 type="button"
                 aria-pressed={viewMode === "tiers"}
                 onClick={() => setViewMode("tiers")}
-                className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                   viewMode === "tiers"
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"

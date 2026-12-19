@@ -147,9 +147,18 @@ export function DashboardWorkspace() {
     return Array.from(set).sort()
   }, [records, deferredFilter.macroIndustry])
 
+  const salaryRecordsCount = useMemo(() => {
+    let count = 0
+    for (const r of records) {
+      if (r.nominalMonthlyGrossPhp.median > 0) count++
+    }
+    return count
+  }, [records])
+
   const analytics = useMemo(() => {
+    if (activeTab === "table" || activeTab === "arbitrage") return null
     return queryDashboardSlice(records, deferredFilter, staticBenefitsMatrix)
-  }, [records, deferredFilter, staticBenefitsMatrix])
+  }, [activeTab, records, deferredFilter, staticBenefitsMatrix])
 
   const tableRecords = useMemo(() => {
     if (activeTab !== "table") return []
@@ -157,7 +166,7 @@ export function DashboardWorkspace() {
   }, [activeTab, records, deferredFilter])
 
   const granularSchools = useMemo(() => {
-    if (activeTab !== "schools") return []
+    if (activeTab !== "schools" || !analytics) return []
     const stats = queryGranularSchoolStats(analytics.filteredRecords, {
       cpiAdjusted: deferredFilter.cpiAdjusted,
       takeHomeParity: deferredFilter.takeHomeParity,
@@ -166,15 +175,18 @@ export function DashboardWorkspace() {
     return prepareGranularSchoolData(stats)
   }, [
     activeTab,
-    analytics.filteredRecords,
+    analytics,
     deferredFilter.cpiAdjusted,
     deferredFilter.takeHomeParity,
   ])
 
   const showFilterBar = activeTab !== "arbitrage"
   const showKpiSummary = activeTab === "curves" || activeTab === "schools"
+  const totalCount = activeTab === "table" ? records.length : salaryRecordsCount
   const filteredCount =
-    activeTab === "table" ? tableRecords.length : analytics.filteredCount
+    activeTab === "table"
+      ? tableRecords.length
+      : (analytics?.filteredCount ?? 0)
 
   const handleTabChange = (tab: DashboardTab) => {
     if (tab !== "table") {
@@ -202,7 +214,7 @@ export function DashboardWorkspace() {
         <FilterBar
           filter={filter}
           onChange={setFilter}
-          totalCount={records.length}
+          totalCount={totalCount}
           filteredCount={filteredCount}
           roleFamilies={roleFamilies}
         />
@@ -251,16 +263,17 @@ export function DashboardWorkspace() {
           </div>
         ) : (
           <>
-            {showKpiSummary && (
+            {showKpiSummary && analytics && (
               <KpiSummary
                 salaryStats={analytics.salaryStats}
+                grossMedian={analytics.grossMedian}
                 negotiationLift={analytics.negotiationLift}
                 cpiAdjusted={filter.cpiAdjusted}
                 takeHomeParity={filter.takeHomeParity}
               />
             )}
 
-            {activeTab === "curves" && (
+            {activeTab === "curves" && analytics && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                   <div className="lg:col-span-2">
@@ -283,7 +296,7 @@ export function DashboardWorkspace() {
               </div>
             )}
 
-            {activeTab === "schools" && (
+            {activeTab === "schools" && analytics && (
               <div className="space-y-6">
                 <SchoolConvergence
                   bySchoolTier={analytics.bySchoolTier}
@@ -297,12 +310,13 @@ export function DashboardWorkspace() {
 
             {activeTab === "arbitrage" && <NetArbitrageSimulator />}
 
-            {activeTab === "auditor" && (
+            {activeTab === "auditor" && analytics && (
               <OfferAuditor
                 currentStats={analytics.salaryStats}
                 salaryValues={analytics.salaryValues}
                 currentQuotes={analytics.mentorQuotes}
-                activeIndustry={filter.macroIndustry || "TECH_IT"}
+                activeIndustry={filter.macroIndustry}
+                cpiAdjusted={filter.cpiAdjusted}
                 takeHomeParity={filter.takeHomeParity}
               />
             )}

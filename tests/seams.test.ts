@@ -2,9 +2,11 @@ import { describe, expect, it } from "bun:test"
 import {
   parseSalary,
   parseBenefits,
+  parseTimestampYear,
   normalizeUniversity,
   classifyWorkScope,
   classifyTaxonomy,
+  tagCohortOutliers,
 } from "../scripts/etl/index"
 import { getCpiMultiplier } from "../lib/config/psa-cpi"
 import {
@@ -142,6 +144,87 @@ describe("Seam 1: Offline ETL Normalization Boundary", () => {
     const csr = classifyTaxonomy("Customer Service Representative", "BPO")
     expect(csr.macroIndustry).toBe("BPO_SHARED_SERVICES")
     expect(csr.roleFamily).toBe("Customer Support & Service")
+
+    // Cross-functional roles keep their industry while getting accurate roleFamily
+    const hrBank = classifyTaxonomy("HR Associate", "Banking")
+    expect(hrBank.macroIndustry).toBe("FINANCE_BANKING")
+    expect(hrBank.roleFamily).toBe("Human Resources & Talent Acquisition")
+  })
+
+  it("parses timestamp years and label-before-number leave/allowance patterns", () => {
+    expect(parseTimestampYear("4/2/2018 11:00:29", 2020)).toBe(2018)
+    expect(parseTimestampYear("2023-05-14 08:30:00", 2020)).toBe(2023)
+    expect(parseTimestampYear("invalid", 2020)).toBe(2020)
+
+    expect(
+      parseBenefits("", "Vacation Leave: 15 days", "PH_LOCAL").vacationLeaveDays
+    ).toBe(15)
+    expect(
+      parseBenefits("allowance of 2,500", "", "PH_LOCAL").monthlyAllowancePhp
+    ).toBe(2500)
+    expect(
+      parseBenefits("₱3,000/mo allowance", "", "PH_LOCAL").monthlyAllowancePhp
+    ).toBe(3000)
+
+    expect(normalizeUniversity("Mapúa University").canonical).toBe(
+      "Mapua University"
+    )
+    expect(normalizeUniversity("DLS-CSB").tierGroup).toBe("PRIVATE_METRO")
+    expect(normalizeUniversity("UPHSD - Las Piñas").canonical).toBe(
+      "University of Perpetual Help"
+    )
+    expect(normalizeUniversity("UPang").canonical).toBe(
+      "University of Pangasinan"
+    )
+    expect(normalizeUniversity("uppb").tierGroup).toBe("UP_SYSTEM")
+    expect(normalizeUniversity("Undergrad")).toEqual({
+      canonical: null,
+      tierGroup: "UNKNOWN",
+    })
+  })
+
+  it("tags cohort outliers as LIKELY_REMOTE_INTL based on 3x cohort P75", () => {
+    const baseRecord: CareerRecord = {
+      id: "b",
+      sourceSheet: "CAREER_PATH_INFO",
+      cohortYear: 2022,
+      macroIndustry: "TECH_IT",
+      roleFamily: "Software Engineering",
+      rawTitle: "Dev",
+      yoeYears: 2,
+      seniorityBand: "JUNIOR_1_2",
+      workScope: "PH_LOCAL",
+      nominalMonthlyGrossPhp: { min: 40000, median: 40000, max: 40000 },
+      negotiatedOffer: null,
+      schoolCanonical: null,
+      schoolTierGroup: "UNKNOWN",
+      gender: "UNDISCLOSED",
+      benefits: {
+        guaranteedMonths: 13,
+        monthlyAllowancePhp: 0,
+        hmoCoveragePhp: null,
+        vacationLeaveDays: null,
+        rawBenefitsSummary: null,
+      },
+      mentorAdviceQuote: null,
+    }
+    const records: CareerRecord[] = [
+      ...Array.from({ length: 5 }, (_, i) => ({
+        ...baseRecord,
+        id: `n-${i}`,
+        nominalMonthlyGrossPhp: { min: 40000, median: 40000, max: 40000 },
+      })),
+      {
+        ...baseRecord,
+        id: "outlier",
+        nominalMonthlyGrossPhp: { min: 150000, median: 150000, max: 150000 },
+      },
+    ]
+    const tagged = tagCohortOutliers(records)
+    expect(tagged.find((r) => r.id === "outlier")?.workScope).toBe(
+      "LIKELY_REMOTE_INTL"
+    )
+    expect(tagged.find((r) => r.id === "n-0")?.workScope).toBe("PH_LOCAL")
   })
 })
 
@@ -191,12 +274,38 @@ describe("Seam 2: Economic & Tax Math Engine", () => {
     expect(computeTrainAnnualTax(600000)).toBe(62500)
   })
 
-  it("computes 8% flat freelance tax", () => {
+  it("computes 8% flat freelance tax and 40% OSD above ₱3M", () => {
     // Under 250k deduction is 0
     expect(computeContractorAnnualTax(200000)).toBe(0)
 
     // 1,000,000 gross: (1,000,000 - 250,000) * 0.08 = 60,000
     expect(computeContractorAnnualTax(1000000)).toBe(60000)
+
+    // 4,000,000 gross: 40% OSD -> 2,400,000 taxable under TRAIN
+    expect(computeContractorAnnualTax(4000000)).toBe(
+      computeTrainAnnualTax(4000000 * 0.6)
+    )
+  })
+
+  it("exempts OVERSEAS_OFW from PH tax and statutory deductions in Net Pay view", () => {
+    const ofwRecord = {
+      cohortYear: 2026,
+      workScope: "OVERSEAS_OFW" as const,
+      nominalMonthlyGrossPhp: { min: 150000, median: 150000, max: 150000 },
+      benefits: {
+        guaranteedMonths: 12,
+        monthlyAllowancePhp: 0,
+        hmoCoveragePhp: null,
+        vacationLeaveDays: null,
+        rawBenefitsSummary: null,
+      },
+    }
+    expect(
+      computeCompensationView(ofwRecord, {
+        cpiAdjusted: false,
+        takeHomeParity: true,
+      })
+    ).toBe(150000)
   })
 
   it("computes monthly payslip net pay strictly <= gross for local and remote records", () => {
@@ -439,5 +548,17 @@ describe("Seam 4: Grounded BYOK Prompt Builder", () => {
     expect(payload.userPrompt).toContain("₱48,000/mo")
     expect(payload.userPrompt).toContain("₱65,000/mo")
     expect(payload.userPrompt).toContain("Focus on clean architecture early.")
+
+    const nominalNetAll = buildGroundedAuditPrompt(
+      { ...profile, macroIndustry: "ALL" },
+      percentiles,
+      arbitrage,
+      [mockQuote],
+      { cpiAdjusted: false, takeHomeParity: true }
+    )
+    expect(nominalNetAll.userPrompt).toContain("Macro Industry: All Industries")
+    expect(nominalNetAll.userPrompt).toContain(
+      "VERIFIED COHORT BENCHMARKS (Nominal, Monthly Net Pay):"
+    )
   })
 })

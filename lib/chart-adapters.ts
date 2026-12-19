@@ -19,7 +19,9 @@ export interface SeniorityCurvePoint {
 
 export interface NegotiationPoint {
   category: string
+  p25: number
   median: number
+  p75: number
   count: number
 }
 
@@ -113,16 +115,27 @@ export function prepareNegotiationChartData(lift: {
   nonNegotiatedMedian: number
   negotiatedCount: number
   nonNegotiatedCount: number
+  negotiatedStats?: { p25: number; p50: number; p75: number }
+  nonNegotiatedStats?: { p25: number; p50: number; p75: number }
 }): NegotiationPoint[] {
   return [
     {
       category: "Negotiated Offer",
+      p25:
+        lift.negotiatedStats?.p25 ?? Math.round(lift.negotiatedMedian * 0.85),
       median: lift.negotiatedMedian,
+      p75: lift.negotiatedStats?.p75 ?? Math.round(lift.negotiatedMedian * 1.2),
       count: lift.negotiatedCount,
     },
     {
       category: "Accepted Initial Offer",
+      p25:
+        lift.nonNegotiatedStats?.p25 ??
+        Math.round(lift.nonNegotiatedMedian * 0.85),
       median: lift.nonNegotiatedMedian,
+      p75:
+        lift.nonNegotiatedStats?.p75 ??
+        Math.round(lift.nonNegotiatedMedian * 1.2),
       count: lift.nonNegotiatedCount,
     },
   ]
@@ -191,13 +204,14 @@ export function prepareBenefitsMatrixData(
   >
 ): IndustryBenefitsPoint[] {
   return (Object.keys(matrix) as MacroIndustry[])
+    .filter((ind) => (matrix[ind]?.sampleCount ?? 0) > 0)
     .map((ind) => ({
       industryKey: ind,
       industry: INDUSTRY_LABELS[ind],
-      guaranteedMonths: matrix[ind]?.medianGuaranteedMonths || 13,
-      allowancePhp: matrix[ind]?.medianAllowancePhp || 0,
-      leaveDays: matrix[ind]?.avgLeaveDays || 15,
-      sampleCount: matrix[ind]?.sampleCount || 0,
+      guaranteedMonths: matrix[ind]?.medianGuaranteedMonths ?? 0,
+      allowancePhp: matrix[ind]?.medianAllowancePhp ?? 0,
+      leaveDays: matrix[ind]?.avgLeaveDays ?? 0,
+      sampleCount: matrix[ind]?.sampleCount ?? 0,
     }))
     .sort(
       (a, b) =>

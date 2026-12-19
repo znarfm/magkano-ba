@@ -11,6 +11,7 @@ import { IconInfoCircle } from "@tabler/icons-react"
 
 interface KpiSummaryProps {
   salaryStats: PercentileStats
+  grossMedian: number
   negotiationLift: {
     liftPhp: number
     liftPercent: number
@@ -27,11 +28,12 @@ interface KpiSummaryProps {
 
 export function KpiSummary({
   salaryStats,
+  grossMedian,
   negotiationLift,
   cpiAdjusted,
   takeHomeParity,
 }: KpiSummaryProps) {
-  const arbitrage = calculateNetArbitrage(salaryStats.p50 || 0, 13, 2000, 24000)
+  const arbitrage = calculateNetArbitrage(grossMedian || 0, 13, 2000, 24000)
 
   const metrics = [
     {
@@ -55,7 +57,7 @@ export function KpiSummary({
       tag: "8% Tax",
       detail: `Local net eq: ${formatPhp(arbitrage.localMonthlyNetEquivalent)}/mo`,
       tooltip:
-        "Monthly gross rate a remote contractor needs under 8% flat tax to match local net pay after TRAIN, 13th month, HMO, and allowances.",
+        "Monthly gross rate a remote contractor needs under 8% flat tax to match local net pay, modeled from the cohort median gross plus 13th month, ₱2k/mo allowance, and ₱24k/yr HMO.",
     },
     {
       title: "Negotiation Premium",

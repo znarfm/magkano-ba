@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import type { CareerRecord, FilterState } from "@/lib/types"
-import { exportRecordsToCsv } from "@/lib/analytics"
+import { exportRecordsToCsv, queryTableRecords } from "@/lib/analytics"
 import { computeCompensationView } from "@/lib/economics"
 import {
   TableSortColumn,
@@ -63,11 +63,6 @@ const PAGE_SIZES = [
   { label: "100", value: "100" },
 ]
 
-const textCollator = new Intl.Collator(undefined, {
-  numeric: true,
-  sensitivity: "base",
-})
-
 /**
  * Interactive raw records data grid featuring multi-column sorting, pagination,
  * dynamic compensation labeling, CSV export, and record detail drawer inspection.
@@ -116,46 +111,37 @@ export function RecordsTable({
     return "Nominal Gross"
   }, [cpiAdjusted, takeHomeParity])
 
-  // Sort records
-  const sortedRecords = useMemo(() => {
-    if (sortBy === "salary") {
-      const decorated = records.map((r) => ({
-        r,
-        val: computeCompensationView(r, { cpiAdjusted, takeHomeParity }),
-      }))
-      decorated.sort((a, b) =>
-        sortOrder === "asc" ? a.val - b.val : b.val - a.val
-      )
-      return decorated.map((d) => d.r)
-    }
+  const {
+    records: paginatedRecords,
+    sortedRecords,
+    totalFiltered,
+    page: safePage,
+    totalPages,
+  } = useMemo(
+    () =>
+      queryTableRecords(records, {
+        sortBy,
+        sortOrder,
+        page,
+        pageSize,
+        cpiAdjusted,
+        takeHomeParity,
+      }),
+    [records, sortBy, sortOrder, page, pageSize, cpiAdjusted, takeHomeParity]
+  )
 
-    return records.toSorted((a, b) => {
-      let diff = 0
-      if (sortBy === "cohortYear") {
-        diff = a.cohortYear - b.cohortYear
-      } else if (sortBy === "yoeYears") {
-        diff = a.yoeYears - b.yoeYears
-      } else if (sortBy === "rawTitle") {
-        diff = textCollator.compare(a.rawTitle, b.rawTitle)
-      } else if (sortBy === "schoolCanonical") {
-        diff = textCollator.compare(
-          a.schoolCanonical ?? "",
-          b.schoolCanonical ?? ""
+  const effectiveSalaries = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const r of paginatedRecords) {
+      if (r.nominalMonthlyGrossPhp.median > 0) {
+        map.set(
+          r.id,
+          computeCompensationView(r, { cpiAdjusted, takeHomeParity })
         )
       }
-      return sortOrder === "asc" ? diff : -diff
-    })
-  }, [records, sortBy, sortOrder, cpiAdjusted, takeHomeParity])
-
-  // Paginate records
-  const totalFiltered = sortedRecords.length
-  const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize))
-  const safePage = Math.min(Math.max(1, page), totalPages)
-  const offset = (safePage - 1) * pageSize
-  const paginatedRecords = useMemo(
-    () => sortedRecords.slice(offset, offset + pageSize),
-    [sortedRecords, offset, pageSize]
-  )
+    }
+    return map
+  }, [paginatedRecords, cpiAdjusted, takeHomeParity])
 
   const selectedRowRef = useRef<HTMLTableRowElement | null>(null)
   const lastScrolledRecordIdRef = useRef<string | null>(null)
@@ -457,10 +443,8 @@ export function RecordsTable({
             ) : (
               paginatedRecords.map((r) => {
                 const isSelected = selectedRecord?.id === r.id
-                const effectiveSalary = computeCompensationView(r, {
-                  cpiAdjusted,
-                  takeHomeParity,
-                })
+                const hasSalary = r.nominalMonthlyGrossPhp.median > 0
+                const effectiveSalary = effectiveSalaries.get(r.id) ?? 0
                 const isDifferentFromNominal = cpiAdjusted || takeHomeParity
 
                 return (
@@ -472,12 +456,18 @@ export function RecordsTable({
                     onClick={() => setActiveSelectedRecordId(r.id)}
                   >
                     <TableCell size="xs" weight="medium">
-                      <span
-                        className="block max-w-[220px] truncate"
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setActiveSelectedRecordId(r.id)
+                        }}
+                        aria-label={`Inspect ${r.rawTitle} record`}
                         title={r.rawTitle}
+                        className="block max-w-[220px] truncate rounded text-left hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
                       >
                         {r.rawTitle}
-                      </span>
+                      </button>
                     </TableCell>
                     <TableCell size="xs" tone="muted">
                       <span className="block max-w-[150px] truncate">
@@ -487,12 +477,24 @@ export function RecordsTable({
                     <TableCell size="xs" mono tone="muted">
                       {r.yoeYears} YOE
                     </TableCell>
-                    <TableCell align="right" size="xs" mono weight="bold">
-                      {formatPhp(effectiveSalary)}
-                      {isDifferentFromNominal && (
-                        <div className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
-                          nom: {formatPhp(r.nominalMonthlyGrossPhp.median)}
-                        </div>
+                    <TableCell
+                      align="right"
+                      size="xs"
+                      mono
+                      weight={hasSalary ? "bold" : "normal"}
+                      tone={hasSalary ? "default" : "muted"}
+                    >
+                      {hasSalary ? (
+                        <>
+                          {formatPhp(effectiveSalary)}
+                          {isDifferentFromNominal && (
+                            <div className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
+                              nom: {formatPhp(r.nominalMonthlyGrossPhp.median)}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        "Not reported"
                       )}
                     </TableCell>
                     <TableCell size="xs" tone="muted">
@@ -514,20 +516,10 @@ export function RecordsTable({
                       </Badge>
                     </TableCell>
                     <TableCell align="right" className="w-8">
-                      <button
-                        type="button"
-                        aria-label={`Inspect ${r.rawTitle} record`}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setActiveSelectedRecordId(r.id)
-                        }}
-                        className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
-                      >
-                        <IconChevronRight
-                          className="size-3.5"
-                          aria-hidden="true"
-                        />
-                      </button>
+                      <IconChevronRight
+                        className="ml-auto size-3.5 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </TableCell>
                   </TableRow>
                 )
@@ -658,13 +650,21 @@ export function RecordsTable({
                     {salaryHeaderLabel}
                   </span>
                   <div className="mt-1 font-mono text-lg font-bold text-primary tabular-nums">
-                    {formatPhp(
-                      computeCompensationView(sheetRecord, {
-                        cpiAdjusted,
-                        takeHomeParity,
-                      })
+                    {sheetRecord.nominalMonthlyGrossPhp.median > 0 ? (
+                      <>
+                        {formatPhp(
+                          computeCompensationView(sheetRecord, {
+                            cpiAdjusted,
+                            takeHomeParity,
+                          })
+                        )}
+                        /mo
+                      </>
+                    ) : (
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Not reported
+                      </span>
                     )}
-                    /mo
                   </div>
                 </div>
                 <div className="p-3.5">
@@ -672,7 +672,13 @@ export function RecordsTable({
                     Nominal Reported Gross
                   </span>
                   <div className="mt-1 font-mono text-lg font-bold text-foreground tabular-nums">
-                    {formatPhp(sheetRecord.nominalMonthlyGrossPhp.median)}/mo
+                    {sheetRecord.nominalMonthlyGrossPhp.median > 0 ? (
+                      `${formatPhp(sheetRecord.nominalMonthlyGrossPhp.median)}/mo`
+                    ) : (
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Not reported
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -741,17 +747,19 @@ export function RecordsTable({
                   </div>
                 </dl>
 
-                {sheetRecord.benefits.rawBenefitsSummary && (
-                  <div className="rounded-xl border border-border bg-muted/20 p-3 text-xs text-muted-foreground">
-                    <span className="mb-1 block font-medium text-foreground">
-                      Raw Benefits Note
-                    </span>
-                    {sheetRecord.benefits.rawBenefitsSummary.replace(
-                      /[—–]/g,
-                      "-"
-                    )}
-                  </div>
-                )}
+                {sheetRecord.benefits.rawBenefitsSummary &&
+                  sheetRecord.benefits.rawBenefitsSummary !==
+                    sheetRecord.mentorAdviceQuote && (
+                    <div className="rounded-xl border border-border bg-muted/20 p-3 text-xs text-muted-foreground">
+                      <span className="mb-1 block font-medium text-foreground">
+                        Raw Benefits Note
+                      </span>
+                      {sheetRecord.benefits.rawBenefitsSummary.replace(
+                        /[—–]/g,
+                        "-"
+                      )}
+                    </div>
+                  )}
               </div>
 
               {/* Practitioner Advice Quote */}

@@ -41,6 +41,7 @@ interface OfferAuditorProps {
   salaryValues?: number[]
   currentQuotes: CareerRecord[]
   activeIndustry: MacroIndustry | "ALL"
+  cpiAdjusted?: boolean
   takeHomeParity?: boolean
 }
 
@@ -55,6 +56,7 @@ export function OfferAuditor({
   salaryValues = [],
   currentQuotes,
   activeIndustry,
+  cpiAdjusted = true,
   takeHomeParity = false,
 }: OfferAuditorProps) {
   const [apiKey, setApiKey] = useLocalStorage<string>(
@@ -93,7 +95,7 @@ export function OfferAuditor({
         monthlyOfferPhp: monthlyOffer,
         workScope,
         school,
-        macroIndustry: activeIndustry === "ALL" ? "OTHER" : activeIndustry,
+        macroIndustry: activeIndustry,
       })
       if (!profileResult.success) {
         setError(
@@ -108,7 +110,8 @@ export function OfferAuditor({
         profileResult.data,
         currentStats,
         arbitrage,
-        currentQuotes
+        currentQuotes,
+        { cpiAdjusted, takeHomeParity }
       )
 
       const result = await callGeminiAudit(apiKey.trim(), payload)
@@ -364,7 +367,11 @@ export function OfferAuditor({
             </Button>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              <div
+                role="alert"
+                aria-live="polite"
+                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+              >
                 <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
                 <span>{error}</span>
               </div>

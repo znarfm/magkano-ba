@@ -1,3 +1,6 @@
+> [!NOTE]
+> Historical design spec. The current implementation uses a unified `/` workspace with `?tab=` params (`/table` redirects to `/?tab=table`), and Zod runtime hydration lives in `lib/records-loader.ts`.
+
 # Zod Runtime Schema Validation & Single-Source Type System Spec
 
 ## Problem Statement

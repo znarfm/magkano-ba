@@ -138,7 +138,14 @@ export function FilterBar({
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const hasOpenOverlay = Boolean(
+          document.querySelector(
+            '[role="dialog"], [role="alertdialog"], [data-slot="popover-content"][data-open], [data-slot="dialog-content"][data-open], [data-slot="sheet-content"][data-open]'
+          )
+        )
+        if (hasOpenOverlay) return
         const target = e.target as HTMLElement | null
         const tagName = target?.tagName?.toLowerCase()
         const isEditable =
@@ -254,7 +261,7 @@ export function FilterBar({
                   searchInputRef.current?.focus()
                 }}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                className="absolute top-1/2 right-2 -translate-y-1/2 rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <IconX className="size-3.5" />
               </button>
@@ -519,7 +526,7 @@ export function FilterBar({
               onClick={() =>
                 onChange({ ...filter, cpiAdjusted: !filter.cpiAdjusted })
               }
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 filter.cpiAdjusted
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -537,7 +544,7 @@ export function FilterBar({
               onClick={() =>
                 onChange({ ...filter, takeHomeParity: !filter.takeHomeParity })
               }
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 filter.takeHomeParity
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
