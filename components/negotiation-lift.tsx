@@ -8,6 +8,7 @@ import {
   ChartTooltip,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { prepareNegotiationChartData } from "@/lib/chart-adapters"
 import { formatPhp, formatPhpK } from "@/lib/utils"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from "recharts"
 
@@ -32,27 +33,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function NegotiationLift({ lift }: NegotiationLiftProps) {
-  const chartData = [
-    {
-      category: "Negotiated",
-      p25:
-        lift.negotiatedStats?.p25 ?? Math.round(lift.negotiatedMedian * 0.85),
-      median: lift.negotiatedMedian,
-      p75: lift.negotiatedStats?.p75 ?? Math.round(lift.negotiatedMedian * 1.2),
-      count: lift.negotiatedCount,
-    },
-    {
-      category: "Accepted Initial",
-      p25:
-        lift.nonNegotiatedStats?.p25 ??
-        Math.round(lift.nonNegotiatedMedian * 0.85),
-      median: lift.nonNegotiatedMedian,
-      p75:
-        lift.nonNegotiatedStats?.p75 ??
-        Math.round(lift.nonNegotiatedMedian * 1.2),
-      count: lift.nonNegotiatedCount,
-    },
-  ]
+  const chartData = prepareNegotiationChartData(lift)
   const hasData = lift.negotiatedCount > 0 && lift.nonNegotiatedCount > 0
 
   return (

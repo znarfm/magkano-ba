@@ -13,6 +13,7 @@ export interface DashboardAnalytics {
   totalRecords: number
   filteredCount: number
   salaryStats: PercentileStats
+  grossMedian: number
   bySeniority: Record<SeniorityBand, PercentileStats>
   negotiationLift: {
     negotiatedMedian: number
@@ -108,12 +109,13 @@ export function computeBenefitsMatrix(
       .map((r) => r.benefits.vacationLeaveDays)
       .filter((l): l is number => l !== null && l > 0)
 
-    const medMonths = computePercentiles(months).p50 || 13
-    const medAllow = computePercentiles(allowances).p50 || 0
+    const medMonths = months.length > 0 ? computePercentiles(months).p50 : 0
+    const medAllow =
+      allowances.length > 0 ? computePercentiles(allowances).p50 : 0
     const avgLeaves =
       leaves.length > 0
         ? Math.round(leaves.reduce((a, b) => a + b, 0) / leaves.length)
-        : 15
+        : 0
 
     benefitsMatrix[ind] = {
       sampleCount: indRecords.length,
@@ -210,6 +212,16 @@ export function queryDashboardSlice(
 
   const salaryValues = filtered.map(getEffectiveValue)
   const salaryStats = computePercentiles(salaryValues)
+  const grossMedian = filter.takeHomeParity
+    ? computePercentiles(
+        filtered.map((r) =>
+          computeCompensationView(r, {
+            cpiAdjusted: filter.cpiAdjusted,
+            takeHomeParity: false,
+          })
+        )
+      ).p50
+    : salaryStats.p50
 
   // Breakdown by Seniority Band
   const bands = SENIORITY_BANDS
@@ -266,6 +278,7 @@ export function queryDashboardSlice(
     filteredRecords: filtered,
     salaryValues,
     salaryStats,
+    grossMedian,
     bySeniority,
     negotiationLift: {
       negotiatedMedian: statsYes.p50,
@@ -379,8 +392,14 @@ export interface TableQueryOptions {
   pageSize?: number
 }
 
+const textCollator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base",
+})
+
 export interface TableQueryResult {
   records: CareerRecord[]
+  sortedRecords: CareerRecord[]
   totalFiltered: number
   page: number
   pageSize: number
@@ -449,30 +468,38 @@ export function queryTableRecords(
   })
 
   // Sort
-  if (sortBy === "salary" && (cpiAdjusted || takeHomeParity)) {
+  if (sortBy === "salary") {
     const decorated = filtered.map((r) => ({
       r,
-      val: computeCompensationView(r, { cpiAdjusted, takeHomeParity }),
+      hasSalary: r.nominalMonthlyGrossPhp.median > 0,
+      val:
+        cpiAdjusted || takeHomeParity
+          ? computeCompensationView(r, { cpiAdjusted, takeHomeParity })
+          : r.nominalMonthlyGrossPhp.median,
     }))
-    decorated.sort((a, b) =>
-      sortOrder === "asc" ? a.val - b.val : b.val - a.val
-    )
+    decorated.sort((a, b) => {
+      if (a.hasSalary !== b.hasSalary) {
+        return a.hasSalary ? -1 : 1
+      }
+      return sortOrder === "asc" ? a.val - b.val : b.val - a.val
+    })
     for (let i = 0; i < decorated.length; i++) {
       filtered[i] = decorated[i].r
     }
   } else {
     filtered.sort((a, b) => {
       let diff = 0
-      if (sortBy === "salary") {
-        diff = a.nominalMonthlyGrossPhp.median - b.nominalMonthlyGrossPhp.median
-      } else if (sortBy === "cohortYear") {
+      if (sortBy === "cohortYear") {
         diff = a.cohortYear - b.cohortYear
       } else if (sortBy === "yoeYears") {
         diff = a.yoeYears - b.yoeYears
       } else if (sortBy === "rawTitle") {
-        diff = a.rawTitle.localeCompare(b.rawTitle)
+        diff = textCollator.compare(a.rawTitle, b.rawTitle)
       } else if (sortBy === "schoolCanonical") {
-        diff = (a.schoolCanonical ?? "").localeCompare(b.schoolCanonical ?? "")
+        diff = textCollator.compare(
+          a.schoolCanonical ?? "",
+          b.schoolCanonical ?? ""
+        )
       }
       return sortOrder === "asc" ? diff : -diff
     })
@@ -486,6 +513,7 @@ export function queryTableRecords(
 
   return {
     records: paginated,
+    sortedRecords: filtered,
     totalFiltered,
     page: currentPage,
     pageSize,

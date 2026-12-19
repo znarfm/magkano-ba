@@ -18,9 +18,19 @@ export function buildGroundedAuditPrompt(
   profile: AuditProfile,
   percentiles: PercentileStats,
   arbitrage: ArbitrageComparison,
-  matchedQuotes: CareerRecord[]
+  matchedQuotes: CareerRecord[],
+  benchmarkContext?: { cpiAdjusted?: boolean; takeHomeParity?: boolean }
 ): GroundedPromptPayload {
   const validProfile = AuditProfileSchema.parse(profile)
+  const cpiAdjusted = benchmarkContext?.cpiAdjusted ?? true
+  const takeHomeParity = benchmarkContext?.takeHomeParity ?? false
+  const cpiLabel = cpiAdjusted ? "2026 CPI-Adjusted" : "Nominal"
+  const payBasisLabel = takeHomeParity ? "Monthly Net Pay" : "Monthly Gross"
+  const industryLabel =
+    validProfile.macroIndustry === "ALL"
+      ? "All Industries"
+      : validProfile.macroIndustry
+
   const systemPrompt = `You are a pragmatic, analytical Filipino career advisor and compensation auditor.
 You must strictly base your evaluation and advice ONLY on the provided dataset percentiles, tax breakdown, and verified peer quotes below.
 NEVER fabricate or hallucinate salary numbers, tax rates, or market averages.
@@ -49,9 +59,9 @@ USER PROFILE:
 - Offered / Current Monthly Gross: ₱${validProfile.monthlyOfferPhp.toLocaleString()}
 - Work Scope: ${validProfile.workScope}
 - School: ${validProfile.school || "Not specified"}
-- Macro Industry: ${validProfile.macroIndustry}
+- Macro Industry: ${industryLabel}
 
-VERIFIED COHORT BENCHMARKS (2026 CPI-Adjusted):
+VERIFIED COHORT BENCHMARKS (${cpiLabel}, ${payBasisLabel}):
 - P25 (Entry Floor): ₱${percentiles.p25.toLocaleString()}/mo
 - Median (P50 Benchmark): ₱${percentiles.p50.toLocaleString()}/mo
 - P75 (Top Quartile): ₱${percentiles.p75.toLocaleString()}/mo

@@ -135,7 +135,7 @@ export const AuditProfileSchema = z.object({
     .max(5000000, "Monthly offer exceeds maximum realistic ceiling"),
   workScope: WorkScopeSchema,
   school: z.string().max(120, "School name exceeds maximum length").default(""),
-  macroIndustry: MacroIndustrySchema,
+  macroIndustry: z.union([MacroIndustrySchema, z.literal("ALL")]),
 })
 export type AuditProfile = z.infer<typeof AuditProfileSchema>
 

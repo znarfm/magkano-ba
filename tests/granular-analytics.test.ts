@@ -198,4 +198,28 @@ describe("Granular Analytics & Table Seam", () => {
     expect(resLarge.pageSize).toBe(100)
     expect(resLarge.totalPages).toBe(1)
   })
+
+  it("queryTableRecords places zero-salary records last in both asc and desc salary sort", () => {
+    const withZero: CareerRecord[] = [
+      {
+        ...mockRecords[0],
+        id: "rec-zero",
+        nominalMonthlyGrossPhp: { min: 0, median: 0, max: 0 },
+      },
+      ...mockRecords,
+    ]
+    const asc = queryTableRecords(withZero, {
+      sortBy: "salary",
+      sortOrder: "asc",
+      pageSize: 10,
+    })
+    expect(asc.sortedRecords.at(-1)?.id).toBe("rec-zero")
+
+    const desc = queryTableRecords(withZero, {
+      sortBy: "salary",
+      sortOrder: "desc",
+      pageSize: 10,
+    })
+    expect(desc.sortedRecords.at(-1)?.id).toBe("rec-zero")
+  })
 })

@@ -9,8 +9,8 @@ Philippine compensation intelligence engine and raw record browser across 4,000+
 
 - **Macroeconomic Inflation Rebasing**: Real-time adjustment to 2026 purchasing power via Philippine Statistics Authority CPI benchmark (2018=100 index: 134.5).
 - **Statutory & Tax Engine**: TRAIN Law 2026 brackets + statutory contributions (SSS, PhilHealth, Pag-IBIG) with local-vs-remote contractor net take-home arbitrage.
-- **Granular University Analytics**: Starting pay by canonical school (UP Diliman, Ateneo, UST, DLSU, PUP, PLM, UPLB, etc.) with $n \ge 15$ confidence thresholds.
-- **Raw Records Grid (`/table`)**: Client-side filtering, multi-column sorting, pagination, and RFC-4180 CSV export with expandable benefits and mentor advice drawers.
+- **Granular University Analytics**: Starting pay by canonical school (UP Diliman, Ateneo, UST, DLSU, PUP, PLM, UPLB, etc.) with $n \ge 5$ confidence thresholds.
+- **Raw Records Grid (`/?tab=table`, `/table` redirects here)**: Client-side filtering, multi-column sorting, pagination, and RFC-4180 CSV export with expandable benefits and mentor advice drawers.
 - **AI Offer Evaluator**: 100% client-side BYOK Google Gemini offer auditor grounded against dataset percentiles.
 
 ## Tech Stack
@@ -33,7 +33,7 @@ pnpm dev
 pnpm test
 
 # Typecheck
-pnpm exec tsc --noEmit
+pnpm typecheck
 
 # Production build
 pnpm build

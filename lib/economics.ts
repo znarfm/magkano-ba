@@ -92,13 +92,14 @@ export function computeTrainAnnualTax(taxableIncome: number): number {
 
 /**
  * 8% Flat Gross Receipts Tax for Freelancers / Contractors (gross receipts <= ₱3,000,000).
- * If exceeding ₱3,000,000 VAT threshold, falls back to standard graduated TRAIN tax.
+ * If exceeding ₱3,000,000 VAT threshold, applies the 40% Optional Standard Deduction (OSD)
+ * before falling back to graduated TRAIN tax brackets.
  */
 export function computeContractorAnnualTax(annualGross: number): number {
   if (annualGross <= 3000000) {
     return Math.max(0, (annualGross - 250000) * 0.08)
   }
-  return computeTrainAnnualTax(annualGross)
+  return computeTrainAnnualTax(annualGross * 0.6)
 }
 
 /**
@@ -117,6 +118,12 @@ export function computeCompensationView(
     : baseSalary
 
   if (!options.takeHomeParity) {
+    return effectiveSalary
+  }
+
+  // Overseas OFW earnings are exempt from PH income tax on foreign-sourced income
+  // under NIRC Sec. 23(C) and have no mandatory PH employer statutory deductions.
+  if (record.workScope === "OVERSEAS_OFW") {
     return effectiveSalary
   }
 

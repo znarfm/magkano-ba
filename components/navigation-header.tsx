@@ -139,7 +139,7 @@ export function NavigationHeader({
               }
             }}
             aria-current={activeTab === "curves" ? "page" : undefined}
-            className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-85"
+            className="flex shrink-0 items-center gap-2.5 rounded-md transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <AppIcon className="size-6 shrink-0 rounded-md" />
             <span className="font-heading text-sm font-semibold tracking-tight text-foreground sm:text-base">
@@ -169,7 +169,7 @@ export function NavigationHeader({
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onTabChange(view.tab)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                     isActive
                       ? "bg-background text-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -191,7 +191,7 @@ export function NavigationHeader({
                 id={`nav-tab-${view.tab}`}
                 href={getDashboardHref(view.tab)}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                   isActive
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
