@@ -27,8 +27,15 @@ import {
   Message,
   MessageAvatar,
   MessageContent,
+  MessageFooter,
+  MessageHeader,
 } from "@/components/ui/message"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -68,6 +75,8 @@ import {
   IconRefresh,
   IconRobot,
   IconUser,
+  IconCopy,
+  IconCheck,
 } from "@tabler/icons-react"
 
 interface OfferAuditorProps {
@@ -122,6 +131,19 @@ export function OfferAuditor({
     useState<AuditAttachment | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  const handleCopyMessage = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedId(id)
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev))
+      }, 2000)
+    } catch {
+      setError("Could not copy to clipboard.")
+    }
+  }
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -732,10 +754,16 @@ export function OfferAuditor({
                               </MessageAvatar>
 
                               <MessageContent>
+                                <MessageHeader>
+                                  {msg.role === "model"
+                                    ? "Offer Auditor"
+                                    : "You"}
+                                </MessageHeader>
+
                                 <Bubble
                                   align={msg.role === "user" ? "end" : "start"}
                                   variant={
-                                    msg.role === "user" ? "default" : "muted"
+                                    msg.role === "user" ? "default" : "ghost"
                                   }
                                 >
                                   <BubbleContent>
@@ -775,6 +803,40 @@ export function OfferAuditor({
                                     )}
                                   </BubbleContent>
                                 </Bubble>
+
+                                <MessageFooter>
+                                  <Tooltip>
+                                    <TooltipTrigger
+                                      render={
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon-xs"
+                                          onClick={() =>
+                                            void handleCopyMessage(
+                                              msg.id,
+                                              msg.displayText ?? msg.text
+                                            )
+                                          }
+                                          aria-label={
+                                            copiedId === msg.id
+                                              ? "Copied"
+                                              : "Copy message"
+                                          }
+                                        />
+                                      }
+                                    >
+                                      {copiedId === msg.id ? (
+                                        <IconCheck className="size-3.5 text-primary" />
+                                      ) : (
+                                        <IconCopy className="size-3.5" />
+                                      )}
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      {copiedId === msg.id ? "Copied" : "Copy"}
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </MessageFooter>
                               </MessageContent>
                             </Message>
                           </MessageScrollerItem>
