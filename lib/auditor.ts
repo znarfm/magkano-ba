@@ -87,11 +87,21 @@ export interface AuditChatMessage {
   text: string
   /** Optional display label when the underlying prompt is verbose (e.g. initial grounded audit). */
   displayText?: string
+  /** Optional model reasoning summary returned when includeThoughts is enabled. */
+  thoughts?: string
+  /** Elapsed generation time in milliseconds. */
+  durationMs?: number
   attachment?: {
     name: string
     mimeType: AllowedAttachmentMimeType
     sizeBytes: number
   }
+}
+
+export interface AuditorChatTurnResult {
+  text: string
+  thoughts?: string
+  durationMs: number
 }
 
 export interface GroundedPromptPayload {
@@ -291,6 +301,7 @@ Please generate an objective, grounded audit for this user.`
 
 /**
  * Executes a multi-turn Gemini request via @google/genai using the user's BYOK key.
+ * Requests thought summaries when supported by the selected model.
  */
 export async function sendAuditorChatTurn(params: {
   apiKey: string
@@ -299,7 +310,7 @@ export async function sendAuditorChatTurn(params: {
   userMessage: string
   attachment?: AuditAttachment | null
   model?: string
-}): Promise<string> {
+}): Promise<AuditorChatTurnResult> {
   const {
     apiKey,
     systemPrompt,
@@ -332,19 +343,55 @@ export async function sendAuditorChatTurn(params: {
     parts: currentParts,
   })
 
-  const response = await ai.models.generateContent({
-    model,
-    contents,
-    config: {
-      systemInstruction: systemPrompt,
-      temperature: 0.2,
-    },
-  })
+  const startedAt = Date.now()
+  let response
+  try {
+    response = await ai.models.generateContent({
+      model,
+      contents,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: 0.2,
+        thinkingConfig: {
+          includeThoughts: true,
+        },
+      },
+    })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : ""
+    if (/thinking|thought|budget/i.test(msg)) {
+      response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction: systemPrompt,
+          temperature: 0.2,
+        },
+      })
+    } else {
+      throw err
+    }
+  }
 
-  const candidateText = response.text?.trim()
+  const durationMs = Date.now() - startedAt
+  const parts = response.candidates?.[0]?.content?.parts ?? []
+  const thoughtChunks: string[] = []
+  const answerChunks: string[] = []
+
+  for (const part of parts) {
+    if (!part.text) continue
+    if (part.thought) {
+      thoughtChunks.push(part.text)
+    } else {
+      answerChunks.push(part.text)
+    }
+  }
+
+  const candidateText = (answerChunks.join("") || response.text || "").trim()
   if (!candidateText) {
     throw new Error("Gemini API returned an empty response.")
   }
 
-  return candidateText
+  const thoughts = thoughtChunks.join("\n").trim() || undefined
+  return { text: candidateText, thoughts, durationMs }
 }

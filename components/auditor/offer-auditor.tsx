@@ -58,6 +58,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -91,6 +101,7 @@ import {
   IconCopy,
   IconCheck,
   IconChevronDown,
+  IconBrain,
 } from "@tabler/icons-react"
 
 interface OfferAuditorProps {
@@ -303,7 +314,9 @@ export function OfferAuditor({
         {
           id: createMessageId(),
           role: "model",
-          text: result.replace(/[—–]/g, "-"),
+          text: result.text.replace(/[—–]/g, "-"),
+          thoughts: result.thoughts?.replace(/[—–]/g, "-"),
+          durationMs: result.durationMs,
         },
       ])
     } catch (err: unknown) {
@@ -381,7 +394,9 @@ export function OfferAuditor({
             {
               id: createMessageId(),
               role: "model",
-              text: result.replace(/[—–]/g, "-"),
+              text: result.text.replace(/[—–]/g, "-"),
+              thoughts: result.thoughts?.replace(/[—–]/g, "-"),
+              durationMs: result.durationMs,
             },
           ])
           return
@@ -425,7 +440,9 @@ export function OfferAuditor({
         {
           id: createMessageId(),
           role: "model",
-          text: result.replace(/[—–]/g, "-"),
+          text: result.text.replace(/[—–]/g, "-"),
+          thoughts: result.thoughts?.replace(/[—–]/g, "-"),
+          durationMs: result.durationMs,
         },
       ])
     } catch (err: unknown) {
@@ -852,6 +869,36 @@ export function OfferAuditor({
                                     : "You"}
                                 </MessageHeader>
 
+                                {msg.role === "model" && msg.thoughts && (
+                                  <Trace>
+                                    <TraceCollapsible>
+                                      <TraceCollapsibleTrigger>
+                                        <TraceLine>
+                                          <TraceIcon>
+                                            <IconBrain />
+                                          </TraceIcon>
+                                          <TraceTitle>
+                                            Thought process
+                                          </TraceTitle>
+                                          {msg.durationMs != null && (
+                                            <TraceDescription>
+                                              {(msg.durationMs / 1000).toFixed(
+                                                1
+                                              )}
+                                              s
+                                            </TraceDescription>
+                                          )}
+                                        </TraceLine>
+                                      </TraceCollapsibleTrigger>
+                                      <TraceCollapsibleContent>
+                                        <MarkdownMessage
+                                          content={msg.thoughts}
+                                        />
+                                      </TraceCollapsibleContent>
+                                    </TraceCollapsible>
+                                  </Trace>
+                                )}
+
                                 <Bubble
                                   align={msg.role === "user" ? "end" : "start"}
                                   variant={
@@ -942,13 +989,17 @@ export function OfferAuditor({
                               <IconRobot className="size-3.5 text-primary" />
                             </MessageAvatar>
                             <MessageContent>
-                              <Bubble variant="muted">
-                                <BubbleContent>
-                                  <span className="text-xs text-muted-foreground">
-                                    Analyzing against verified benchmarks...
-                                  </span>
-                                </BubbleContent>
-                              </Bubble>
+                              <MessageHeader>Offer Auditor</MessageHeader>
+                              <Trace>
+                                <TraceLine status="running">
+                                  <TraceIcon>
+                                    <IconBrain />
+                                  </TraceIcon>
+                                  <TraceTitle>
+                                    Thinking &amp; cross-checking benchmarks...
+                                  </TraceTitle>
+                                </TraceLine>
+                              </Trace>
                             </MessageContent>
                           </Message>
                         </MessageScrollerItem>
