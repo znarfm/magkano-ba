@@ -128,7 +128,8 @@ const WORK_SCOPES: { value: WorkScope; label: string }[] = [
   { value: "OVERSEAS_OFW", label: "Overseas (OFW)" },
 ]
 
-const ACCEPTED_FILE_TYPES = ".pdf,application/pdf,image/png,image/jpeg,image/webp"
+const ACCEPTED_FILE_TYPES =
+  ".pdf,application/pdf,image/png,image/jpeg,image/webp"
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -388,7 +389,8 @@ export function OfferAuditor({
             id: createMessageId(),
             role: "user",
             text: contextPrefix,
-            displayText: trimmed || `Uploaded ${attachment?.name ?? "document"}`,
+            displayText:
+              trimmed || `Uploaded ${attachment?.name ?? "document"}`,
             attachment: attachment
               ? {
                   name: attachment.name,
@@ -829,7 +831,7 @@ export function OfferAuditor({
           {/* Right Column: Expanded Interactive Chat Workspace */}
           <div className="flex flex-col lg:col-span-8">
             {/* Chat Thread (shadcn AI Elements) */}
-            <div className="flex min-h-[380px] max-h-[640px] flex-1 flex-col sm:min-h-[460px]">
+            <div className="flex max-h-[640px] min-h-[380px] flex-1 flex-col sm:min-h-[460px]">
               {messages.length === 0 && !loading ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-4 p-5 text-center">
                   <div className="space-y-1">
@@ -867,169 +869,173 @@ export function OfferAuditor({
                       <MessageScrollerContent>
                         <div className="flex flex-col gap-6 p-4 sm:p-5">
                           {messages.map((msg, idx) => (
-                          <MessageScrollerItem
-                            key={msg.id}
-                            scrollAnchor={idx === messages.length - 1}
-                          >
-                            <Message
-                              align={msg.role === "user" ? "end" : "start"}
+                            <MessageScrollerItem
+                              key={msg.id}
+                              scrollAnchor={idx === messages.length - 1}
                             >
-                              <MessageAvatar className="size-7">
-                                {msg.role === "model" ? (
-                                  <IconRobot className="size-3.5 text-primary" />
-                                ) : (
-                                  <IconUser className="size-3.5 text-muted-foreground" />
-                                )}
-                              </MessageAvatar>
+                              <Message
+                                align={msg.role === "user" ? "end" : "start"}
+                              >
+                                <MessageAvatar className="size-7">
+                                  {msg.role === "model" ? (
+                                    <IconRobot className="size-3.5 text-primary" />
+                                  ) : (
+                                    <IconUser className="size-3.5 text-muted-foreground" />
+                                  )}
+                                </MessageAvatar>
 
-                              <MessageContent>
-                                <MessageHeader>
-                                  {msg.role === "model"
-                                    ? "Offer Auditor"
-                                    : "You"}
-                                </MessageHeader>
+                                <MessageContent>
+                                  <MessageHeader>
+                                    {msg.role === "model"
+                                      ? "Offer Auditor"
+                                      : "You"}
+                                  </MessageHeader>
 
-                                {msg.role === "model" && msg.thoughts && (
-                                  <Trace>
-                                    <TraceCollapsible>
-                                      <TraceCollapsibleTrigger>
-                                        <TraceLine>
-                                          <TraceIcon>
-                                            <IconBrain />
-                                          </TraceIcon>
-                                          <TraceTitle>
-                                            Thought process
-                                          </TraceTitle>
-                                          {msg.durationMs != null && (
-                                            <TraceDescription>
-                                              {(msg.durationMs / 1000).toFixed(
-                                                1
-                                              )}
-                                              s
-                                            </TraceDescription>
+                                  {msg.role === "model" && msg.thoughts && (
+                                    <Trace>
+                                      <TraceCollapsible>
+                                        <TraceCollapsibleTrigger>
+                                          <TraceLine>
+                                            <TraceIcon>
+                                              <IconBrain />
+                                            </TraceIcon>
+                                            <TraceTitle>
+                                              Thought process
+                                            </TraceTitle>
+                                            {msg.durationMs != null && (
+                                              <TraceDescription>
+                                                {(
+                                                  msg.durationMs / 1000
+                                                ).toFixed(1)}
+                                                s
+                                              </TraceDescription>
+                                            )}
+                                          </TraceLine>
+                                        </TraceCollapsibleTrigger>
+                                        <TraceCollapsibleContent>
+                                          <MarkdownMessage
+                                            content={msg.thoughts}
+                                          />
+                                        </TraceCollapsibleContent>
+                                      </TraceCollapsible>
+                                    </Trace>
+                                  )}
+
+                                  <Bubble
+                                    align={
+                                      msg.role === "user" ? "end" : "start"
+                                    }
+                                    variant={
+                                      msg.role === "user" ? "default" : "ghost"
+                                    }
+                                  >
+                                    <BubbleContent>
+                                      {msg.attachment && (
+                                        <div
+                                          className={`mb-2 inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs ${
+                                            msg.role === "user"
+                                              ? "border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground"
+                                              : "border-border bg-background text-foreground"
+                                          }`}
+                                        >
+                                          {msg.attachment.mimeType ===
+                                          "application/pdf" ? (
+                                            <IconFileTypePdf className="size-3.5 shrink-0" />
+                                          ) : (
+                                            <IconPhoto className="size-3.5 shrink-0" />
                                           )}
-                                        </TraceLine>
-                                      </TraceCollapsibleTrigger>
-                                      <TraceCollapsibleContent>
-                                        <MarkdownMessage
-                                          content={msg.thoughts}
-                                        />
-                                      </TraceCollapsibleContent>
-                                    </TraceCollapsible>
-                                  </Trace>
-                                )}
-
-                                <Bubble
-                                  align={msg.role === "user" ? "end" : "start"}
-                                  variant={
-                                    msg.role === "user" ? "default" : "ghost"
-                                  }
-                                >
-                                  <BubbleContent>
-                                    {msg.attachment && (
-                                      <div
-                                        className={`mb-2 inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs ${
-                                          msg.role === "user"
-                                            ? "border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground"
-                                            : "border-border bg-background text-foreground"
-                                        }`}
-                                      >
-                                        {msg.attachment.mimeType ===
-                                        "application/pdf" ? (
-                                          <IconFileTypePdf className="size-3.5 shrink-0" />
-                                        ) : (
-                                          <IconPhoto className="size-3.5 shrink-0" />
-                                        )}
-                                        <span className="max-w-[180px] truncate font-medium">
-                                          {msg.attachment.name}
-                                        </span>
-                                        <span className="opacity-75">
-                                          (
-                                          {formatBytes(
-                                            msg.attachment.sizeBytes
-                                          )}
-                                          )
-                                        </span>
-                                      </div>
-                                    )}
-
-                                    {msg.role === "model" ? (
-                                      <MarkdownMessage content={msg.text} />
-                                    ) : (
-                                      <p className="text-xs leading-relaxed whitespace-pre-wrap">
-                                        {msg.displayText ?? msg.text}
-                                      </p>
-                                    )}
-                                  </BubbleContent>
-                                </Bubble>
-
-                                <MessageFooter>
-                                  <Tooltip>
-                                    <TooltipTrigger
-                                      render={
-                                        <Button
-                                          type="button"
-                                          variant="ghost"
-                                          size="icon-xs"
-                                          onClick={() =>
-                                            void handleCopyMessage(
-                                              msg.id,
-                                              msg.displayText ?? msg.text
+                                          <span className="max-w-[180px] truncate font-medium">
+                                            {msg.attachment.name}
+                                          </span>
+                                          <span className="opacity-75">
+                                            (
+                                            {formatBytes(
+                                              msg.attachment.sizeBytes
+                                            )}
                                             )
-                                          }
-                                          aria-label={
-                                            copiedId === msg.id
-                                              ? "Copied"
-                                              : "Copy message"
-                                          }
-                                        />
-                                      }
-                                    >
-                                      {copiedId === msg.id ? (
-                                        <IconCheck className="size-3.5 text-primary" />
-                                      ) : (
-                                        <IconCopy className="size-3.5" />
+                                          </span>
+                                        </div>
                                       )}
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                      {copiedId === msg.id ? "Copied" : "Copy"}
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </MessageFooter>
-                              </MessageContent>
-                            </Message>
-                          </MessageScrollerItem>
-                        ))}
 
-                        {loading && (
-                          <MessageScrollerItem scrollAnchor>
-                            <Message align="start">
-                              <MessageAvatar className="size-7">
-                                <IconRobot className="size-3.5 text-primary" />
-                              </MessageAvatar>
-                              <MessageContent>
-                                <MessageHeader>Offer Auditor</MessageHeader>
-                                <Trace>
-                                  <TraceLine status="running">
-                                    <TraceIcon>
-                                      <IconBrain />
-                                    </TraceIcon>
-                                    <TraceTitle>
-                                      Thinking &amp; cross-checking
-                                      benchmarks...
-                                    </TraceTitle>
-                                  </TraceLine>
-                                </Trace>
-                              </MessageContent>
-                            </Message>
-                          </MessageScrollerItem>
-                        )}
-                      </div>
-                    </MessageScrollerContent>
-                  </MessageScrollerViewport>
-                  <MessageScrollerButton />
-                </MessageScroller>
-              </MessageScrollerProvider>
+                                      {msg.role === "model" ? (
+                                        <MarkdownMessage content={msg.text} />
+                                      ) : (
+                                        <p className="text-xs leading-relaxed whitespace-pre-wrap">
+                                          {msg.displayText ?? msg.text}
+                                        </p>
+                                      )}
+                                    </BubbleContent>
+                                  </Bubble>
+
+                                  <MessageFooter>
+                                    <Tooltip>
+                                      <TooltipTrigger
+                                        render={
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon-xs"
+                                            onClick={() =>
+                                              void handleCopyMessage(
+                                                msg.id,
+                                                msg.displayText ?? msg.text
+                                              )
+                                            }
+                                            aria-label={
+                                              copiedId === msg.id
+                                                ? "Copied"
+                                                : "Copy message"
+                                            }
+                                          />
+                                        }
+                                      >
+                                        {copiedId === msg.id ? (
+                                          <IconCheck className="size-3.5 text-primary" />
+                                        ) : (
+                                          <IconCopy className="size-3.5" />
+                                        )}
+                                      </TooltipTrigger>
+                                      <TooltipContent>
+                                        {copiedId === msg.id
+                                          ? "Copied"
+                                          : "Copy"}
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  </MessageFooter>
+                                </MessageContent>
+                              </Message>
+                            </MessageScrollerItem>
+                          ))}
+
+                          {loading && (
+                            <MessageScrollerItem scrollAnchor>
+                              <Message align="start">
+                                <MessageAvatar className="size-7">
+                                  <IconRobot className="size-3.5 text-primary" />
+                                </MessageAvatar>
+                                <MessageContent>
+                                  <MessageHeader>Offer Auditor</MessageHeader>
+                                  <Trace>
+                                    <TraceLine status="running">
+                                      <TraceIcon>
+                                        <IconBrain />
+                                      </TraceIcon>
+                                      <TraceTitle>
+                                        Thinking &amp; cross-checking
+                                        benchmarks...
+                                      </TraceTitle>
+                                    </TraceLine>
+                                  </Trace>
+                                </MessageContent>
+                              </Message>
+                            </MessageScrollerItem>
+                          )}
+                        </div>
+                      </MessageScrollerContent>
+                    </MessageScrollerViewport>
+                    <MessageScrollerButton />
+                  </MessageScroller>
+                </MessageScrollerProvider>
               )}
 
               {/* Hidden Shared File Input */}
@@ -1086,7 +1092,7 @@ export function OfferAuditor({
                     placeholder="Ask a follow-up (e.g., how to counter-offer, HMO clauses, tax impact)..."
                     rows={1}
                     disabled={loading}
-                    className="min-h-9 max-h-28"
+                    className="max-h-28 min-h-9"
                   />
                   <InputGroupAddon
                     align="block-end"
