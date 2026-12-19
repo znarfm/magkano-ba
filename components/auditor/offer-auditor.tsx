@@ -18,6 +18,7 @@ import {
   sendAuditorChatTurn,
   type AuditAttachment,
   type AuditChatMessage,
+  type AuditTokenUsage,
   type GeminiModelOption,
 } from "@/lib/auditor"
 import { AuditProfileSchema } from "@/lib/types"
@@ -67,6 +68,12 @@ import {
   TraceLine,
   TraceTitle,
 } from "@/components/ui/trace"
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
+import { Progress } from "@/components/ui/progress"
 import {
   InputGroup,
   InputGroupAddon,
@@ -134,6 +141,12 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+function formatCompactTokens(tokens: number): string {
+  if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(1)}M`
+  if (tokens >= 1_000) return `${(tokens / 1_000).toFixed(1)}k`
+  return String(tokens)
+}
+
 function createMessageId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
@@ -170,6 +183,7 @@ export function OfferAuditor({
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [tokenUsage, setTokenUsage] = useState<AuditTokenUsage | null>(null)
 
   const handleCopyMessage = async (id: string, text: string) => {
     try {
@@ -215,8 +229,11 @@ export function OfferAuditor({
       ? fetchedModels
       : FALLBACK_GEMINI_MODELS
 
-  const activeModelLabel =
-    availableModels.find((m) => m.id === selectedModel)?.label ?? selectedModel
+  const activeModelOption = availableModels.find((m) => m.id === selectedModel)
+  const activeModelLabel = activeModelOption?.label ?? selectedModel
+  const contextWindow = activeModelOption?.inputTokenLimit ?? 1_048_576
+  const usedTokens = tokenUsage?.totalTokens ?? 0
+  const contextPercent = Math.min(100, (usedTokens / contextWindow) * 100)
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -309,6 +326,7 @@ export function OfferAuditor({
         model: selectedModel,
       })
 
+      if (result.usage) setTokenUsage(result.usage)
       setMessages([
         userMsg,
         {
@@ -389,6 +407,7 @@ export function OfferAuditor({
             model: selectedModel,
           })
 
+          if (result.usage) setTokenUsage(result.usage)
           setMessages([
             userMsg,
             {
@@ -435,6 +454,7 @@ export function OfferAuditor({
         model: selectedModel,
       })
 
+      if (result.usage) setTokenUsage(result.usage)
       setMessages([
         ...nextHistory,
         {
@@ -461,6 +481,7 @@ export function OfferAuditor({
     setSystemPrompt(null)
     setReplyInput("")
     setPendingAttachment(null)
+    setTokenUsage(null)
     setError(null)
   }
 
@@ -1125,17 +1146,117 @@ export function OfferAuditor({
                       </DropdownMenu>
                     </div>
 
-                    <InputGroupButton
-                      type="submit"
-                      variant="default"
-                      size="icon-xs"
-                      disabled={
-                        loading || (!replyInput.trim() && !pendingAttachment)
-                      }
-                      aria-label="Send message"
-                    >
-                      <IconSend2 className="size-3.5" />
-                    </InputGroupButton>
+                    <div className="flex items-center gap-1.5">
+                      <HoverCard>
+                        <HoverCardTrigger
+                          render={
+                            <InputGroupButton
+                              type="button"
+                              size="xs"
+                              aria-label="Context window usage"
+                            />
+                          }
+                        >
+                          <svg
+                            viewBox="0 0 16 16"
+                            className="size-3.5 -rotate-90"
+                            aria-hidden="true"
+                          >
+                            <circle
+                              cx="8"
+                              cy="8"
+                              r="6"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              className="opacity-20"
+                            />
+                            <circle
+                              cx="8"
+                              cy="8"
+                              r="6"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeDasharray={37.7}
+                              strokeDashoffset={
+                                37.7 - (37.7 * contextPercent) / 100
+                              }
+                              strokeLinecap="round"
+                              className="text-primary transition-all"
+                            />
+                          </svg>
+                          <span className="font-mono text-xs tabular-nums">
+                            {contextPercent < 0.1 && usedTokens > 0
+                              ? "<0.1%"
+                              : `${contextPercent.toFixed(1)}%`}
+                          </span>
+                        </HoverCardTrigger>
+                        <HoverCardContent align="end" className="w-64">
+                          <div className="space-y-3">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-medium text-foreground">
+                                Context Window
+                              </span>
+                              <span className="font-mono text-muted-foreground tabular-nums">
+                                {formatCompactTokens(usedTokens)} /{" "}
+                                {formatCompactTokens(contextWindow)}
+                              </span>
+                            </div>
+                            <Progress value={contextPercent} />
+                          </div>
+
+                          <div className="space-y-1 border-t border-border pt-2 text-xs">
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">
+                                Input
+                              </span>
+                              <span className="font-mono tabular-nums">
+                                {(
+                                  tokenUsage?.promptTokens ?? 0
+                                ).toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">
+                                Output
+                              </span>
+                              <span className="font-mono tabular-nums">
+                                {(
+                                  tokenUsage?.candidatesTokens ?? 0
+                                ).toLocaleString()}
+                              </span>
+                            </div>
+                            {(tokenUsage?.thoughtsTokens ?? 0) > 0 && (
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">
+                                  Reasoning
+                                </span>
+                                <span className="font-mono tabular-nums">
+                                  {(
+                                    tokenUsage?.thoughtsTokens ?? 0
+                                  ).toLocaleString()}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          </div>
+                        </HoverCardContent>
+                      </HoverCard>
+
+                      <InputGroupButton
+                        type="submit"
+                        variant="default"
+                        size="icon-xs"
+                        disabled={
+                          loading || (!replyInput.trim() && !pendingAttachment)
+                        }
+                        aria-label="Send message"
+                      >
+                        <IconSend2 className="size-3.5" />
+                      </InputGroupButton>
+                    </div>
                   </InputGroupAddon>
                 </InputGroup>
               </form>

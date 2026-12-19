@@ -13,11 +13,16 @@ export interface GeminiModelOption {
   id: string
   label: string
   description?: string
+  inputTokenLimit?: number
 }
 
 export const FALLBACK_GEMINI_MODELS: GeminiModelOption[] = [
-  { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
-  { id: "gemini-helium", label: "Gemini Helium" },
+  {
+    id: "gemini-4-hydrogen",
+    label: "Gemini 4 Hydrogen",
+    inputTokenLimit: 1_048_576,
+  },
+  { id: "gemini-helium", label: "Gemini Helium", inputTokenLimit: 1_048_576 },
 ]
 
 const EXCLUDED_MODEL_PATTERNS =
@@ -55,6 +60,7 @@ export async function listGeminiTextModels(
       id,
       label: displayName,
       description: m.description?.trim(),
+      inputTokenLimit: m.inputTokenLimit,
     })
   }
 
@@ -98,10 +104,18 @@ export interface AuditChatMessage {
   }
 }
 
+export interface AuditTokenUsage {
+  promptTokens: number
+  candidatesTokens: number
+  thoughtsTokens: number
+  totalTokens: number
+}
+
 export interface AuditorChatTurnResult {
   text: string
   thoughts?: string
   durationMs: number
+  usage?: AuditTokenUsage
 }
 
 export interface GroundedPromptPayload {
@@ -393,5 +407,15 @@ export async function sendAuditorChatTurn(params: {
   }
 
   const thoughts = thoughtChunks.join("\n").trim() || undefined
-  return { text: candidateText, thoughts, durationMs }
+  const meta = response.usageMetadata
+  const usage: AuditTokenUsage | undefined = meta
+    ? {
+        promptTokens: meta.promptTokenCount ?? 0,
+        candidatesTokens: meta.candidatesTokenCount ?? 0,
+        thoughtsTokens: meta.thoughtsTokenCount ?? 0,
+        totalTokens: meta.totalTokenCount ?? 0,
+      }
+    : undefined
+
+  return { text: candidateText, thoughts, durationMs, usage }
 }
