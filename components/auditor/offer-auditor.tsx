@@ -68,11 +68,6 @@ import {
   TraceLine,
   TraceTitle,
 } from "@/components/ui/trace"
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card"
 import { Progress } from "@/components/ui/progress"
 import {
   InputGroup,
@@ -631,37 +626,33 @@ export function OfferAuditor({
         {/* Full-Width Live Deterministic Standing Strip */}
         {currentStats.p50 > 0 && (
           <div className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            <div className="bg-accent/40 px-4 py-3">
+            <div className="bg-accent/40 px-3.5 py-3 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Cohort Standing
               </span>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="font-mono text-xl font-bold text-primary tabular-nums">
-                  P{percentileRank}
-                </span>
-                {tierLabel && (
-                  <span className="truncate text-xs font-medium text-foreground/80">
-                    {tierLabel}
-                  </span>
-                )}
+              <div className="mt-0.5 font-mono text-xl font-bold text-primary tabular-nums">
+                P{percentileRank}
               </div>
+              {tierLabel && (
+                <span className="mt-0.5 block text-xs font-medium text-foreground/80">
+                  {tierLabel}
+                </span>
+              )}
             </div>
 
-            <div className="border-l border-border px-4 py-3 sm:border-l-0">
+            <div className="border-l border-border px-3.5 py-3 sm:border-l-0 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Cohort Median (P50)
               </span>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="font-mono text-sm font-bold text-foreground tabular-nums">
-                  {formatPhp(currentStats.p50)}/mo
-                </span>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  P25: {formatPhp(currentStats.p25)}
-                </span>
+              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+                {formatPhp(currentStats.p50)}/mo
               </div>
+              <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
+                P25: {formatPhp(currentStats.p25)}
+              </span>
             </div>
 
-            <div className="px-4 py-3">
+            <div className="px-3.5 py-3 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Local Net Take-Home
               </span>
@@ -670,7 +661,7 @@ export function OfferAuditor({
               </div>
             </div>
 
-            <div className="border-l border-border px-4 py-3 sm:border-l-0">
+            <div className="border-l border-border px-3.5 py-3 sm:border-l-0 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Remote Break-Even
               </span>
@@ -838,45 +829,44 @@ export function OfferAuditor({
           {/* Right Column: Expanded Interactive Chat Workspace */}
           <div className="flex flex-col lg:col-span-8">
             {/* Chat Thread (shadcn AI Elements) */}
-            <div className="flex min-h-[460px] max-h-[640px] flex-1 flex-col">
-              <MessageScrollerProvider>
-                <MessageScroller className="flex-1">
-                  <MessageScrollerViewport role="log" aria-live="polite">
-                    <MessageScrollerContent className="m-5">
-                      {messages.length === 0 ? (
-                        <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-4 text-center">
-                          <div className="space-y-1">
-                            <p className="text-sm font-medium text-foreground">
-                              {hasSavedKey
-                                ? "Ready to audit your offer"
-                                : "Add a Gemini API key to start"}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              Grounded in {currentStats.count.toLocaleString()}{" "}
-                              verified submissions. Run a full audit, attach an
-                              offer PDF, or pick a prompt below.
-                            </p>
-                          </div>
+            <div className="flex min-h-[380px] max-h-[640px] flex-1 flex-col sm:min-h-[460px]">
+              {messages.length === 0 && !loading ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-4 p-5 text-center">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-foreground">
+                      {hasSavedKey
+                        ? "Ready to audit your offer"
+                        : "Add a Gemini API key to start"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Grounded in {currentStats.count.toLocaleString()} verified
+                      submissions. Run a full audit, attach an offer PDF, or
+                      pick a prompt below.
+                    </p>
+                  </div>
 
-                          <div className="flex max-w-lg flex-wrap justify-center gap-2">
-                            {STARTER_PROMPTS.map((prompt) => (
-                              <Button
-                                key={prompt}
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={loading}
-                                onClick={() =>
-                                  void handleSendReply(undefined, prompt)
-                                }
-                              >
-                                <span className="text-xs">{prompt}</span>
-                              </Button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        messages.map((msg, idx) => (
+                  <div className="flex max-w-lg flex-wrap justify-center gap-2">
+                    {STARTER_PROMPTS.map((prompt) => (
+                      <Button
+                        key={prompt}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={loading}
+                        onClick={() => void handleSendReply(undefined, prompt)}
+                      >
+                        <span className="text-xs">{prompt}</span>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <MessageScrollerProvider>
+                  <MessageScroller className="flex-1">
+                    <MessageScrollerViewport role="log" aria-live="polite">
+                      <MessageScrollerContent>
+                        <div className="flex flex-col gap-6 p-4 sm:p-5">
+                          {messages.map((msg, idx) => (
                           <MessageScrollerItem
                             key={msg.id}
                             scrollAnchor={idx === messages.length - 1}
@@ -1009,36 +999,38 @@ export function OfferAuditor({
                               </MessageContent>
                             </Message>
                           </MessageScrollerItem>
-                        ))
-                      )}
+                        ))}
 
-                      {loading && (
-                        <MessageScrollerItem scrollAnchor>
-                          <Message align="start">
-                            <MessageAvatar className="size-7">
-                              <IconRobot className="size-3.5 text-primary" />
-                            </MessageAvatar>
-                            <MessageContent>
-                              <MessageHeader>Offer Auditor</MessageHeader>
-                              <Trace>
-                                <TraceLine status="running">
-                                  <TraceIcon>
-                                    <IconBrain />
-                                  </TraceIcon>
-                                  <TraceTitle>
-                                    Thinking &amp; cross-checking benchmarks...
-                                  </TraceTitle>
-                                </TraceLine>
-                              </Trace>
-                            </MessageContent>
-                          </Message>
-                        </MessageScrollerItem>
-                      )}
+                        {loading && (
+                          <MessageScrollerItem scrollAnchor>
+                            <Message align="start">
+                              <MessageAvatar className="size-7">
+                                <IconRobot className="size-3.5 text-primary" />
+                              </MessageAvatar>
+                              <MessageContent>
+                                <MessageHeader>Offer Auditor</MessageHeader>
+                                <Trace>
+                                  <TraceLine status="running">
+                                    <TraceIcon>
+                                      <IconBrain />
+                                    </TraceIcon>
+                                    <TraceTitle>
+                                      Thinking &amp; cross-checking
+                                      benchmarks...
+                                    </TraceTitle>
+                                  </TraceLine>
+                                </Trace>
+                              </MessageContent>
+                            </Message>
+                          </MessageScrollerItem>
+                        )}
+                      </div>
                     </MessageScrollerContent>
                   </MessageScrollerViewport>
                   <MessageScrollerButton />
                 </MessageScroller>
               </MessageScrollerProvider>
+              )}
 
               {/* Hidden Shared File Input */}
               <input
@@ -1096,8 +1088,11 @@ export function OfferAuditor({
                     disabled={loading}
                     className="min-h-9 max-h-28"
                   />
-                  <InputGroupAddon align="block-end" className="justify-between">
-                    <div className="flex items-center gap-1">
+                  <InputGroupAddon
+                    align="block-end"
+                    className="justify-between"
+                  >
+                    <div className="flex min-w-0 items-center gap-1">
                       <InputGroupButton
                         type="button"
                         size="xs"
@@ -1107,7 +1102,7 @@ export function OfferAuditor({
                         title="Attach offer letter (PDF, PNG, JPG, WebP)"
                       >
                         <IconPaperclip className="size-3.5" />
-                        <span>Attach PDF</span>
+                        <span className="hidden sm:inline">Attach PDF</span>
                       </InputGroupButton>
 
                       <DropdownMenu>
@@ -1121,10 +1116,10 @@ export function OfferAuditor({
                             />
                           }
                         >
-                          <span className="max-w-[140px] truncate">
+                          <span className="max-w-[110px] truncate sm:max-w-[150px]">
                             {modelsLoading ? "Loading..." : activeModelLabel}
                           </span>
-                          <IconChevronDown className="size-3" />
+                          <IconChevronDown className="size-3 shrink-0" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="start"
@@ -1155,9 +1150,9 @@ export function OfferAuditor({
                       </DropdownMenu>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <HoverCard>
-                        <HoverCardTrigger
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Popover>
+                        <PopoverTrigger
                           render={
                             <InputGroupButton
                               type="button"
@@ -1200,59 +1195,59 @@ export function OfferAuditor({
                               ? "<0.1%"
                               : `${contextPercent.toFixed(1)}%`}
                           </span>
-                        </HoverCardTrigger>
-                        <HoverCardContent align="end" className="w-64">
+                        </PopoverTrigger>
+                        <PopoverContent align="end" className="w-64">
                           <div className="space-y-3">
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-medium text-foreground">
-                                Context Window
-                              </span>
-                              <span className="font-mono text-muted-foreground tabular-nums">
-                                {formatCompactTokens(usedTokens)} /{" "}
-                                {formatCompactTokens(contextWindow)}
-                              </span>
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="font-medium text-foreground">
+                                  Context Window
+                                </span>
+                                <span className="font-mono text-muted-foreground tabular-nums">
+                                  {formatCompactTokens(usedTokens)} /{" "}
+                                  {formatCompactTokens(contextWindow)}
+                                </span>
+                              </div>
+                              <Progress value={contextPercent} />
                             </div>
-                            <Progress value={contextPercent} />
-                          </div>
 
-                          <div className="space-y-1 border-t border-border pt-2 text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">
-                                Input
-                              </span>
-                              <span className="font-mono tabular-nums">
-                                {(
-                                  tokenUsage?.promptTokens ?? 0
-                                ).toLocaleString()}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">
-                                Output
-                              </span>
-                              <span className="font-mono tabular-nums">
-                                {(
-                                  tokenUsage?.candidatesTokens ?? 0
-                                ).toLocaleString()}
-                              </span>
-                            </div>
-                            {(tokenUsage?.thoughtsTokens ?? 0) > 0 && (
+                            <div className="space-y-1 border-t border-border pt-2 text-xs">
                               <div className="flex justify-between">
                                 <span className="text-muted-foreground">
-                                  Reasoning
+                                  Input
                                 </span>
                                 <span className="font-mono tabular-nums">
                                   {(
-                                    tokenUsage?.thoughtsTokens ?? 0
+                                    tokenUsage?.promptTokens ?? 0
                                   ).toLocaleString()}
                                 </span>
                               </div>
-                            )}
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">
+                                  Output
+                                </span>
+                                <span className="font-mono tabular-nums">
+                                  {(
+                                    tokenUsage?.candidatesTokens ?? 0
+                                  ).toLocaleString()}
+                                </span>
+                              </div>
+                              {(tokenUsage?.thoughtsTokens ?? 0) > 0 && (
+                                <div className="flex justify-between">
+                                  <span className="text-muted-foreground">
+                                    Reasoning
+                                  </span>
+                                  <span className="font-mono tabular-nums">
+                                    {(
+                                      tokenUsage?.thoughtsTokens ?? 0
+                                    ).toLocaleString()}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          </div>
-                        </HoverCardContent>
-                      </HoverCard>
+                        </PopoverContent>
+                      </Popover>
 
                       <InputGroupButton
                         type="submit"
