@@ -21,7 +21,7 @@ export const FALLBACK_GEMINI_MODELS: GeminiModelOption[] = [
 ]
 
 const EXCLUDED_MODEL_PATTERNS =
-  /embedding|imagen|veo|tts|audio|aqa|lyria|robotics|computer-use|bisociate/i
+  /embedding|imagen|image|nano[\s-]?banana|omni|video|live|deep[\s-]?research|veo|tts|audio|aqa|lyria|robotics|computer[\s-]?use|bisociate/i
 
 /**
  * Fetches text/multimodal Gemini models supporting generateContent via @google/genai.
@@ -39,15 +39,21 @@ export async function listGeminiTextModels(
   for await (const m of pager) {
     const rawName = m.name ?? ""
     const id = rawName.replace(/^models\//, "")
+    const displayName = m.displayName?.trim() || id
     if (!id || !id.startsWith("gemini-")) continue
-    if (EXCLUDED_MODEL_PATTERNS.test(id)) continue
+    if (
+      EXCLUDED_MODEL_PATTERNS.test(id) ||
+      EXCLUDED_MODEL_PATTERNS.test(displayName)
+    ) {
+      continue
+    }
     if (m.supportedActions && !m.supportedActions.includes("generateContent")) {
       continue
     }
 
     results.push({
       id,
-      label: m.displayName?.trim() || id,
+      label: displayName,
       description: m.description?.trim(),
     })
   }
