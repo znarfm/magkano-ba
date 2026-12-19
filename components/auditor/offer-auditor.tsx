@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useMemo, useRef, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import type {
   PercentileStats,
   CareerRecord,
@@ -11,10 +11,14 @@ import { calculateNetArbitrage, computeCompensationView } from "@/lib/economics"
 import { computePercentileRank } from "@/lib/analytics"
 import {
   buildGroundedAuditPrompt,
+  FALLBACK_GEMINI_MODELS,
+  GEMINI_MODEL,
+  listGeminiTextModels,
   readAttachmentFile,
   sendAuditorChatTurn,
   type AuditAttachment,
   type AuditChatMessage,
+  type GeminiModelOption,
 } from "@/lib/auditor"
 import { AuditProfileSchema } from "@/lib/types"
 import { useLocalStorage } from "@/hooks/use-local-storage"
@@ -44,6 +48,15 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   InputGroup,
   InputGroupAddon,
@@ -77,6 +90,7 @@ import {
   IconUser,
   IconCopy,
   IconCheck,
+  IconChevronDown,
 } from "@tabler/icons-react"
 
 interface OfferAuditorProps {
@@ -118,6 +132,12 @@ export function OfferAuditor({
     "ph_career_gemini_key",
     ""
   )
+  const [selectedModel, setSelectedModel] = useLocalStorage<string>(
+    "ph_career_gemini_model",
+    GEMINI_MODEL
+  )
+  const [fetchedModels, setFetchedModels] = useState<GeminiModelOption[]>([])
+  const [modelsLoadingKey, setModelsLoadingKey] = useState<string | null>(null)
   const [role, setRole] = useState<string>("Software Engineer")
   const [yoe, setYoe] = useState<number>(2)
   const [monthlyOffer, setMonthlyOffer] = useState<number>(50000)
@@ -147,7 +167,38 @@ export function OfferAuditor({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const hasSavedKey = Boolean(apiKey.trim())
+  const trimmedApiKey = apiKey.trim()
+  const hasSavedKey = Boolean(trimmedApiKey)
+
+  useEffect(() => {
+    if (!trimmedApiKey) return
+    let cancelled = false
+    listGeminiTextModels(trimmedApiKey)
+      .then((models) => {
+        if (!cancelled) {
+          setFetchedModels(models)
+          setModelsLoadingKey(trimmedApiKey)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFetchedModels([])
+          setModelsLoadingKey(trimmedApiKey)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [trimmedApiKey])
+
+  const modelsLoading = hasSavedKey && modelsLoadingKey !== trimmedApiKey
+  const availableModels =
+    hasSavedKey && fetchedModels.length > 0
+      ? fetchedModels
+      : FALLBACK_GEMINI_MODELS
+
+  const activeModelLabel =
+    availableModels.find((m) => m.id === selectedModel)?.label ?? selectedModel
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -237,6 +288,7 @@ export function OfferAuditor({
         history: [],
         userMessage: userPrompt,
         attachment,
+        model: selectedModel,
       })
 
       setMessages([
@@ -311,6 +363,7 @@ export function OfferAuditor({
             history: [],
             userMessage: contextPrefix,
             attachment,
+            model: selectedModel,
           })
 
           setMessages([
@@ -354,6 +407,7 @@ export function OfferAuditor({
         history: baseHistory,
         userMessage: outgoingText,
         attachment,
+        model: selectedModel,
       })
 
       setMessages([
@@ -924,17 +978,63 @@ export function OfferAuditor({
                     className="min-h-9 max-h-28"
                   />
                   <InputGroupAddon align="block-end" className="justify-between">
-                    <InputGroupButton
-                      type="button"
-                      size="xs"
-                      disabled={loading}
-                      onClick={() => fileInputRef.current?.click()}
-                      aria-label="Attach offer letter PDF or image"
-                      title="Attach offer letter (PDF, PNG, JPG, WebP)"
-                    >
-                      <IconPaperclip className="size-3.5" />
-                      <span>Attach PDF</span>
-                    </InputGroupButton>
+                    <div className="flex items-center gap-1">
+                      <InputGroupButton
+                        type="button"
+                        size="xs"
+                        disabled={loading}
+                        onClick={() => fileInputRef.current?.click()}
+                        aria-label="Attach offer letter PDF or image"
+                        title="Attach offer letter (PDF, PNG, JPG, WebP)"
+                      >
+                        <IconPaperclip className="size-3.5" />
+                        <span>Attach PDF</span>
+                      </InputGroupButton>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <InputGroupButton
+                              type="button"
+                              size="xs"
+                              disabled={loading}
+                              aria-label="Select Gemini model"
+                            />
+                          }
+                        >
+                          <span className="max-w-[140px] truncate">
+                            {modelsLoading ? "Loading..." : activeModelLabel}
+                          </span>
+                          <IconChevronDown className="size-3" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="start"
+                          className="max-h-64 w-64 overflow-y-auto"
+                        >
+                          <DropdownMenuRadioGroup
+                            value={selectedModel}
+                            onValueChange={(val) =>
+                              val && setSelectedModel(val)
+                            }
+                          >
+                            <DropdownMenuGroup>
+                              <DropdownMenuLabel>
+                                Gemini Text Models
+                              </DropdownMenuLabel>
+                              {availableModels.map((m) => (
+                                <DropdownMenuRadioItem
+                                  key={m.id}
+                                  value={m.id}
+                                  closeOnClick
+                                >
+                                  <span className="truncate">{m.label}</span>
+                                </DropdownMenuRadioItem>
+                              ))}
+                            </DropdownMenuGroup>
+                          </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
 
                     <InputGroupButton
                       type="submit"

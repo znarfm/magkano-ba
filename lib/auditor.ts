@@ -8,6 +8,54 @@ import {
 import { ArbitrageComparison } from "./economics"
 
 export const GEMINI_MODEL = "gemini-2.5-flash"
+
+export interface GeminiModelOption {
+  id: string
+  label: string
+  description?: string
+}
+
+export const FALLBACK_GEMINI_MODELS: GeminiModelOption[] = [
+  { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
+  { id: "gemini-helium", label: "Gemini Helium" },
+]
+
+const EXCLUDED_MODEL_PATTERNS =
+  /embedding|imagen|veo|tts|audio|aqa|lyria|robotics|computer-use|bisociate/i
+
+/**
+ * Fetches text/multimodal Gemini models supporting generateContent via @google/genai.
+ */
+export async function listGeminiTextModels(
+  apiKey: string
+): Promise<GeminiModelOption[]> {
+  const trimmed = apiKey.trim()
+  if (!trimmed) return FALLBACK_GEMINI_MODELS
+
+  const ai = new GoogleGenAI({ apiKey: trimmed })
+  const pager = await ai.models.list({ config: { pageSize: 100 } })
+  const results: GeminiModelOption[] = []
+
+  for await (const m of pager) {
+    const rawName = m.name ?? ""
+    const id = rawName.replace(/^models\//, "")
+    if (!id || !id.startsWith("gemini-")) continue
+    if (EXCLUDED_MODEL_PATTERNS.test(id)) continue
+    if (m.supportedActions && !m.supportedActions.includes("generateContent")) {
+      continue
+    }
+
+    results.push({
+      id,
+      label: m.displayName?.trim() || id,
+      description: m.description?.trim(),
+    })
+  }
+
+  if (results.length === 0) return FALLBACK_GEMINI_MODELS
+
+  return results.sort((a, b) => b.id.localeCompare(a.id))
+}
 export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024 // 5 MB
 
 export const ALLOWED_ATTACHMENT_MIME_TYPES = [
