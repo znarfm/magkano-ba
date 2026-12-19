@@ -175,15 +175,24 @@ export function OfferAuditor({
   const [workScope, setWorkScope] = useState<WorkScope>("PH_LOCAL")
   const [school, setSchool] = useState<string>("UP Diliman")
 
-  const [messages, setMessages] = useState<AuditChatMessage[]>([])
-  const [systemPrompt, setSystemPrompt] = useState<string | null>(null)
+  const [messages, setMessages] = useLocalStorage<AuditChatMessage[]>(
+    "ph_career_auditor_messages",
+    []
+  )
+  const [systemPrompt, setSystemPrompt] = useLocalStorage<string | null>(
+    "ph_career_auditor_system_prompt",
+    null
+  )
   const [replyInput, setReplyInput] = useState<string>("")
   const [pendingAttachment, setPendingAttachment] =
     useState<AuditAttachment | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const [tokenUsage, setTokenUsage] = useState<AuditTokenUsage | null>(null)
+  const [tokenUsage, setTokenUsage] = useLocalStorage<AuditTokenUsage | null>(
+    "ph_career_auditor_token_usage",
+    null
+  )
 
   const handleCopyMessage = async (id: string, text: string) => {
     try {
