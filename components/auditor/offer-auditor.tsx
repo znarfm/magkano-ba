@@ -102,6 +102,13 @@ interface OfferAuditorProps {
   takeHomeParity?: boolean
 }
 
+const STARTER_PROMPTS = [
+  "Run a full offer benchmark audit",
+  "Draft a counter-offer negotiation script",
+  "Compare PH local vs. 8% foreign remote net pay",
+  "What clauses or benefits should I negotiate?",
+] as const
+
 const WORK_SCOPES: { value: WorkScope; label: string }[] = [
   { value: "PH_LOCAL", label: "PH Local Corporate" },
   { value: "FOREIGN_REMOTE", label: "Foreign Remote Contractor" },
@@ -310,11 +317,14 @@ export function OfferAuditor({
     }
   }
 
-  const handleSendReply = async (e?: React.FormEvent) => {
+  const handleSendReply = async (
+    e?: React.FormEvent,
+    overridePrompt?: string
+  ) => {
     e?.preventDefault()
     setError(null)
 
-    const trimmed = replyInput.trim()
+    const trimmed = (overridePrompt ?? replyInput).trim()
     if (!trimmed && !pendingAttachment) return
 
     if (!apiKey.trim()) {
@@ -571,77 +581,139 @@ export function OfferAuditor({
       </CardHeader>
 
       <CardContent spacing="flush">
+        {/* Full-Width Live Deterministic Standing Strip */}
+        {currentStats.p50 > 0 && (
+          <div className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="bg-accent/40 px-4 py-3">
+              <span className="text-xs font-medium text-muted-foreground">
+                Cohort Standing
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-2">
+                <span className="font-mono text-xl font-bold text-primary tabular-nums">
+                  P{percentileRank}
+                </span>
+                {tierLabel && (
+                  <span className="truncate text-xs font-medium text-foreground/80">
+                    {tierLabel}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="border-l border-border px-4 py-3 sm:border-l-0">
+              <span className="text-xs font-medium text-muted-foreground">
+                Cohort Median (P50)
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-2">
+                <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+                  {formatPhp(currentStats.p50)}/mo
+                </span>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  P25: {formatPhp(currentStats.p25)}
+                </span>
+              </div>
+            </div>
+
+            <div className="px-4 py-3">
+              <span className="text-xs font-medium text-muted-foreground">
+                Local Net Take-Home
+              </span>
+              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+                {formatPhp(instantArbitrage.localMonthlyNetEquivalent)}/mo
+              </div>
+            </div>
+
+            <div className="border-l border-border px-4 py-3 sm:border-l-0">
+              <span className="text-xs font-medium text-muted-foreground">
+                Remote Break-Even
+              </span>
+              <div className="mt-0.5 font-mono text-sm font-bold text-foreground tabular-nums">
+                {formatPhp(instantArbitrage.remoteBreakEvenMonthlyGross)}/mo
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-          {/* Left Column: Offer Form */}
+          {/* Left Column: Compact Offer Profile Sidebar */}
           <form
             onSubmit={handleRunAudit}
-            className="space-y-4 p-5 lg:col-span-5"
+            className="flex flex-col justify-between gap-4 bg-muted/15 p-4 lg:col-span-4"
           >
-            <div className="space-y-1.5">
-              <label
-                htmlFor="audit-role"
-                className="block text-xs font-medium text-foreground"
-              >
-                Target Role / Job Title
-              </label>
-              <Input
-                id="audit-role"
-                type="text"
-                size="sm"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                maxLength={120}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="audit-yoe"
-                  className="block text-xs font-medium text-foreground"
-                >
-                  Experience (YOE)
-                </label>
-                <Input
-                  id="audit-yoe"
-                  type="number"
-                  size="sm"
-                  mono
-                  min="0"
-                  max="60"
-                  step="0.5"
-                  value={yoe}
-                  onChange={(e) => setYoe(parseFloat(e.target.value) || 0)}
-                  required
-                />
+            <div className="space-y-3.5">
+              <div className="space-y-0.5">
+                <h3 className="text-xs font-semibold text-foreground">
+                  Offer Profile
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Grounds the chat in your exact cohort benchmarks.
+                </p>
               </div>
 
               <div className="space-y-1.5">
                 <label
-                  htmlFor="audit-offer"
+                  htmlFor="audit-role"
                   className="block text-xs font-medium text-foreground"
                 >
-                  Monthly Gross (PHP)
+                  Target Role / Job Title
                 </label>
                 <Input
-                  id="audit-offer"
-                  type="number"
+                  id="audit-role"
+                  type="text"
                   size="sm"
-                  mono
-                  min="3000"
-                  max="5000000"
-                  step="1000"
-                  value={monthlyOffer}
-                  onChange={(e) =>
-                    setMonthlyOffer(parseFloat(e.target.value) || 0)
-                  }
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  maxLength={120}
                   required
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="audit-yoe"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    Experience (YOE)
+                  </label>
+                  <Input
+                    id="audit-yoe"
+                    type="number"
+                    size="sm"
+                    mono
+                    min="0"
+                    max="60"
+                    step="0.5"
+                    value={yoe}
+                    onChange={(e) => setYoe(parseFloat(e.target.value) || 0)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="audit-offer"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    Monthly Gross (PHP)
+                  </label>
+                  <Input
+                    id="audit-offer"
+                    type="number"
+                    size="sm"
+                    mono
+                    min="3000"
+                    max="5000000"
+                    step="1000"
+                    value={monthlyOffer}
+                    onChange={(e) =>
+                      setMonthlyOffer(parseFloat(e.target.value) || 0)
+                    }
+                    required
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <label
                   htmlFor="audit-work-scope"
@@ -689,106 +761,72 @@ export function OfferAuditor({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" disabled={loading} className="flex-1">
+            <div className="space-y-2.5 pt-2">
+              <Button type="submit" disabled={loading} className="w-full">
                 <IconSparkles className="size-3.5" />
                 <span className="text-xs font-semibold">
-                  {loading ? "Auditing Offer..." : "Audit Offer"}
+                  {loading ? "Auditing Offer..." : "Run Full Audit"}
                 </span>
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                disabled={loading}
-                onClick={() => fileInputRef.current?.click()}
-                aria-label="Attach offer letter PDF or image"
-              >
-                <IconPaperclip className="size-3.5" />
-                <span className="text-xs">Attach PDF</span>
-              </Button>
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Attach offer letters, contracts, or payslips in the chat
+                (PDF/PNG/JPG/WebP, max 5 MB). Unrelated files and off-topic
+                prompts are rejected.
+              </p>
+
+              {error && (
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+                >
+                  <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
             </div>
-
-            <p className="text-xs text-muted-foreground">
-              Accepts offer letters, contracts, or payslips (PDF/PNG/JPG/WebP,
-              max 5 MB). Unrelated files and off-topic prompts are rejected.
-            </p>
-
-            {error && (
-              <div
-                role="alert"
-                aria-live="polite"
-                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
-              >
-                <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
           </form>
 
-          {/* Right Column: Live Deterministic Standing & Interactive Chat */}
-          <div className="flex flex-col divide-y divide-border lg:col-span-7">
-            {currentStats.p50 > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 sm:divide-x sm:divide-border">
-                <div className="bg-accent/40 p-3.5">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Cohort Standing
-                  </span>
-                  <div className="mt-1 font-mono text-xl font-bold text-primary tabular-nums">
-                    P{percentileRank}
-                  </div>
-                  {tierLabel && (
-                    <span className="mt-0.5 block text-xs font-medium text-foreground/80">
-                      {tierLabel}
-                    </span>
-                  )}
-                </div>
-
-                <div className="border-l border-border p-3.5 sm:border-l-0">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Cohort Median (P50)
-                  </span>
-                  <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {formatPhp(currentStats.p50)}/mo
-                  </div>
-                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular-nums">
-                    P25: {formatPhp(currentStats.p25)}
-                  </span>
-                </div>
-
-                <div className="border-t border-border p-3.5 sm:border-t-0">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Local Net Take-Home
-                  </span>
-                  <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {formatPhp(instantArbitrage.localMonthlyNetEquivalent)}/mo
-                  </div>
-                </div>
-
-                <div className="border-t border-l border-border p-3.5 sm:border-t-0 sm:border-l-0">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Remote Break-Even
-                  </span>
-                  <div className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {formatPhp(instantArbitrage.remoteBreakEvenMonthlyGross)}/mo
-                  </div>
-                </div>
-              </div>
-            )}
-
+          {/* Right Column: Expanded Interactive Chat Workspace */}
+          <div className="flex flex-col lg:col-span-8">
             {/* Chat Thread (shadcn AI Elements) */}
-            <div className="flex min-h-[360px] max-h-[560px] flex-1 flex-col">
+            <div className="flex min-h-[460px] max-h-[640px] flex-1 flex-col">
               <MessageScrollerProvider>
                 <MessageScroller className="flex-1">
                   <MessageScrollerViewport role="log" aria-live="polite">
                     <MessageScrollerContent className="m-5">
                       {messages.length === 0 ? (
-                        <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-2 text-center">
-                          <p className="text-xs text-muted-foreground">
-                            {hasSavedKey
-                              ? `Run Audit Offer or ask a question (${currentStats.count.toLocaleString()} matching records).`
-                              : "Set a Gemini key, then run Audit Offer or upload your offer letter PDF."}
-                          </p>
+                        <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-4 text-center">
+                          <div className="space-y-1">
+                            <p className="text-sm font-medium text-foreground">
+                              {hasSavedKey
+                                ? "Ready to audit your offer"
+                                : "Add a Gemini API key to start"}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Grounded in {currentStats.count.toLocaleString()}{" "}
+                              verified submissions. Run a full audit, attach an
+                              offer PDF, or pick a prompt below.
+                            </p>
+                          </div>
+
+                          <div className="flex max-w-lg flex-wrap justify-center gap-2">
+                            {STARTER_PROMPTS.map((prompt) => (
+                              <Button
+                                key={prompt}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={loading}
+                                onClick={() =>
+                                  void handleSendReply(undefined, prompt)
+                                }
+                              >
+                                <span className="text-xs">{prompt}</span>
+                              </Button>
+                            ))}
+                          </div>
                         </div>
                       ) : (
                         messages.map((msg, idx) => (
