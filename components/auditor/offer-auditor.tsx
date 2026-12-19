@@ -744,7 +744,7 @@ export function OfferAuditor({
                     mono
                     min="3000"
                     max="5000000"
-                    step="1000"
+                    step="any"
                     value={monthlyOffer}
                     onChange={(e) =>
                       setMonthlyOffer(parseFloat(e.target.value) || 0)
