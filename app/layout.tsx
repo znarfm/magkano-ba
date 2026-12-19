@@ -103,7 +103,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-PH"
       suppressHydrationWarning
       className={cn(
         "antialiased",
