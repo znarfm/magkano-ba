@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useMemo, useState } from "react"
+import React, { useMemo, useRef, useState } from "react"
 import type {
   PercentileStats,
   CareerRecord,
@@ -9,7 +9,13 @@ import type {
 } from "@/lib/types"
 import { calculateNetArbitrage, computeCompensationView } from "@/lib/economics"
 import { computePercentileRank } from "@/lib/analytics"
-import { buildGroundedAuditPrompt, callGeminiAudit } from "@/lib/auditor"
+import {
+  buildGroundedAuditPrompt,
+  readAttachmentFile,
+  sendAuditorChatTurn,
+  type AuditAttachment,
+  type AuditChatMessage,
+} from "@/lib/auditor"
 import { AuditProfileSchema } from "@/lib/types"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 import { formatPhp } from "@/lib/utils"
@@ -17,6 +23,26 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+} from "@/components/ui/message"
+import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/components/ui/input-group"
 import {
   Select,
   SelectContent,
@@ -29,11 +55,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { MarkdownMessage } from "@/components/auditor/markdown-message"
 import {
   IconSparkles,
   IconKey,
-  IconCheck,
   IconAlertTriangle,
+  IconPaperclip,
+  IconSend2,
+  IconX,
+  IconFileTypePdf,
+  IconPhoto,
+  IconRefresh,
+  IconRobot,
+  IconUser,
 } from "@tabler/icons-react"
 
 interface OfferAuditorProps {
@@ -50,6 +84,18 @@ const WORK_SCOPES: { value: WorkScope; label: string }[] = [
   { value: "FOREIGN_REMOTE", label: "Foreign Remote Contractor" },
   { value: "OVERSEAS_OFW", label: "Overseas (OFW)" },
 ]
+
+const ACCEPTED_FILE_TYPES = ".pdf,application/pdf,image/png,image/jpeg,image/webp"
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function createMessageId(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
 
 export function OfferAuditor({
   currentStats,
@@ -69,16 +115,62 @@ export function OfferAuditor({
   const [workScope, setWorkScope] = useState<WorkScope>("PH_LOCAL")
   const [school, setSchool] = useState<string>("UP Diliman")
 
+  const [messages, setMessages] = useState<AuditChatMessage[]>([])
+  const [systemPrompt, setSystemPrompt] = useState<string | null>(null)
+  const [replyInput, setReplyInput] = useState<string>("")
+  const [pendingAttachment, setPendingAttachment] =
+    useState<AuditAttachment | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
-  const [auditResult, setAuditResult] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
   const hasSavedKey = Boolean(apiKey.trim())
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ""
+    if (!file) return
+
+    setError(null)
+    try {
+      const attachment = await readAttachmentFile(file)
+      setPendingAttachment(attachment)
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Unable to read uploaded file."
+      )
+    }
+  }
+
+  const buildCurrentPayload = () => {
+    const profileResult = AuditProfileSchema.safeParse({
+      role,
+      yoe,
+      monthlyOfferPhp: monthlyOffer,
+      workScope,
+      school,
+      macroIndustry: activeIndustry,
+    })
+    if (!profileResult.success) {
+      throw new Error(
+        profileResult.error.issues[0]?.message ?? "Invalid offer profile."
+      )
+    }
+
+    const arbitrage = calculateNetArbitrage(monthlyOffer)
+    return buildGroundedAuditPrompt(
+      profileResult.data,
+      currentStats,
+      arbitrage,
+      currentQuotes,
+      { cpiAdjusted, takeHomeParity }
+    )
+  }
 
   const handleRunAudit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    setAuditResult(null)
 
     if (!apiKey.trim()) {
       setError(
@@ -89,33 +181,50 @@ export function OfferAuditor({
 
     try {
       setLoading(true)
-      const profileResult = AuditProfileSchema.safeParse({
-        role,
-        yoe,
-        monthlyOfferPhp: monthlyOffer,
-        workScope,
-        school,
-        macroIndustry: activeIndustry,
-      })
-      if (!profileResult.success) {
-        setError(
-          profileResult.error.issues[0]?.message ?? "Invalid offer profile."
-        )
-        setLoading(false)
-        return
+      const payload = buildCurrentPayload()
+      const attachment = pendingAttachment
+      const userPrompt = attachment
+        ? `${payload.userPrompt}\n\nAn offer/career document ("${attachment.name}") is attached. Verify it is a career/compensation document first; if valid, cross-check its compensation, benefits, and clauses against the benchmarks above.`
+        : payload.userPrompt
+
+      const displaySummary = `Audit ${role} (${yoe} YOE, ${formatPhp(monthlyOffer)}/mo, ${
+        WORK_SCOPES.find((w) => w.value === workScope)?.label ?? workScope
+      })${attachment ? ` with ${attachment.name}` : ""}`
+
+      const userMsg: AuditChatMessage = {
+        id: createMessageId(),
+        role: "user",
+        text: userPrompt,
+        displayText: displaySummary,
+        attachment: attachment
+          ? {
+              name: attachment.name,
+              mimeType: attachment.mimeType,
+              sizeBytes: attachment.sizeBytes,
+            }
+          : undefined,
       }
 
-      const arbitrage = calculateNetArbitrage(monthlyOffer)
-      const payload = buildGroundedAuditPrompt(
-        profileResult.data,
-        currentStats,
-        arbitrage,
-        currentQuotes,
-        { cpiAdjusted, takeHomeParity }
-      )
+      setSystemPrompt(payload.systemPrompt)
+      setMessages([userMsg])
+      setPendingAttachment(null)
 
-      const result = await callGeminiAudit(apiKey.trim(), payload)
-      setAuditResult(result.replace(/[—–]/g, "-"))
+      const result = await sendAuditorChatTurn({
+        apiKey: apiKey.trim(),
+        systemPrompt: payload.systemPrompt,
+        history: [],
+        userMessage: userPrompt,
+        attachment,
+      })
+
+      setMessages([
+        userMsg,
+        {
+          id: createMessageId(),
+          role: "model",
+          text: result.replace(/[—–]/g, "-"),
+        },
+      ])
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -125,6 +234,131 @@ export function OfferAuditor({
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleSendReply = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    setError(null)
+
+    const trimmed = replyInput.trim()
+    if (!trimmed && !pendingAttachment) return
+
+    if (!apiKey.trim()) {
+      setError(
+        "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser)."
+      )
+      return
+    }
+
+    try {
+      setLoading(true)
+      let activeSystemPrompt = systemPrompt
+      let baseHistory = messages
+
+      // If user starts chatting directly without running the form first, seed grounded context.
+      if (!activeSystemPrompt) {
+        const payload = buildCurrentPayload()
+        activeSystemPrompt = payload.systemPrompt
+        setSystemPrompt(activeSystemPrompt)
+        if (baseHistory.length === 0) {
+          const contextPrefix = `${payload.userPrompt}\n\nUSER FOLLOW-UP QUESTION:\n${
+            trimmed || "Please review the attached offer document."
+          }`
+          const attachment = pendingAttachment
+          const userMsg: AuditChatMessage = {
+            id: createMessageId(),
+            role: "user",
+            text: contextPrefix,
+            displayText: trimmed || `Uploaded ${attachment?.name ?? "document"}`,
+            attachment: attachment
+              ? {
+                  name: attachment.name,
+                  mimeType: attachment.mimeType,
+                  sizeBytes: attachment.sizeBytes,
+                }
+              : undefined,
+          }
+
+          setMessages([userMsg])
+          setReplyInput("")
+          setPendingAttachment(null)
+
+          const result = await sendAuditorChatTurn({
+            apiKey: apiKey.trim(),
+            systemPrompt: activeSystemPrompt,
+            history: [],
+            userMessage: contextPrefix,
+            attachment,
+          })
+
+          setMessages([
+            userMsg,
+            {
+              id: createMessageId(),
+              role: "model",
+              text: result.replace(/[—–]/g, "-"),
+            },
+          ])
+          return
+        }
+      }
+
+      const attachment = pendingAttachment
+      const outgoingText =
+        trimmed ||
+        `Please review the attached document ("${attachment?.name ?? "file"}") against my offer benchmarks.`
+
+      const userMsg: AuditChatMessage = {
+        id: createMessageId(),
+        role: "user",
+        text: outgoingText,
+        attachment: attachment
+          ? {
+              name: attachment.name,
+              mimeType: attachment.mimeType,
+              sizeBytes: attachment.sizeBytes,
+            }
+          : undefined,
+      }
+
+      const nextHistory = [...baseHistory, userMsg]
+      setMessages(nextHistory)
+      setReplyInput("")
+      setPendingAttachment(null)
+
+      const result = await sendAuditorChatTurn({
+        apiKey: apiKey.trim(),
+        systemPrompt: activeSystemPrompt,
+        history: baseHistory,
+        userMessage: outgoingText,
+        attachment,
+      })
+
+      setMessages([
+        ...nextHistory,
+        {
+          id: createMessageId(),
+          role: "model",
+          text: result.replace(/[—–]/g, "-"),
+        },
+      ])
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Reply failed. Check your API key and network."
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleResetChat = () => {
+    setMessages([])
+    setSystemPrompt(null)
+    setReplyInput("")
+    setPendingAttachment(null)
+    setError(null)
   }
 
   const instantArbitrage = useMemo(
@@ -172,71 +406,91 @@ export function OfferAuditor({
     <Card variant="flat" className="overflow-hidden">
       <CardHeader bordered>
         <div className="flex flex-row flex-wrap items-center justify-between gap-3">
-          <CardTitle size="compact">Offer Auditor</CardTitle>
+          <div className="flex items-center gap-2">
+            <CardTitle size="compact">Offer Auditor</CardTitle>
+            <Badge variant="secondary" mono>
+              n={currentStats.count}
+            </Badge>
+          </div>
 
-          {/* Compact BYOK API Key Popover */}
-          <Popover modal>
-            <PopoverTrigger
-              render={
-                <Button
-                  variant="outline"
-                  size="default"
-                  aria-label={
-                    hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"
-                  }
+          <div className="flex items-center gap-2">
+            {messages.length > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleResetChat}
+                disabled={loading}
+              >
+                <IconRefresh className="size-3.5" />
+                <span className="text-xs">New Chat</span>
+              </Button>
+            )}
+
+            {/* Compact BYOK API Key Popover */}
+            <Popover modal>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="default"
+                    aria-label={
+                      hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"
+                    }
+                  />
+                }
+              >
+                <IconKey
+                  className={`size-3.5 ${
+                    hasSavedKey ? "text-primary" : "text-muted-foreground"
+                  }`}
                 />
-              }
-            >
-              <IconKey
-                className={`size-3.5 ${
-                  hasSavedKey ? "text-primary" : "text-muted-foreground"
-                }`}
-              />
-              <span className="text-xs">
-                {hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"}
-              </span>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-80">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="audit-gemini-key"
-                    className="text-xs font-semibold text-foreground"
-                  >
-                    Gemini API Key
-                  </label>
-                  {hasSavedKey && (
-                    <button
-                      type="button"
-                      onClick={() => setApiKey("")}
-                      className="rounded text-xs font-medium text-destructive hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                <span className="text-xs">
+                  {hasSavedKey ? "Gemini Key Saved" : "Set Gemini Key"}
+                </span>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="audit-gemini-key"
+                      className="text-xs font-semibold text-foreground"
                     >
-                      Clear key
-                    </button>
-                  )}
+                      Gemini API Key
+                    </label>
+                    {hasSavedKey && (
+                      <button
+                        type="button"
+                        onClick={() => setApiKey("")}
+                        className="rounded text-xs font-medium text-destructive hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        Clear key
+                      </button>
+                    )}
+                  </div>
+                  <Input
+                    id="audit-gemini-key"
+                    type="password"
+                    size="sm"
+                    mono
+                    placeholder="AIzaSy..."
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                  />
+                  <div className="flex items-center justify-between pt-1 text-xs">
+                    <a
+                      href="https://aistudio.google.com/app/apikey"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded font-medium text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      Get free key from Google AI Studio
+                    </a>
+                  </div>
                 </div>
-                <Input
-                  id="audit-gemini-key"
-                  type="password"
-                  size="sm"
-                  mono
-                  placeholder="AIzaSy..."
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                />
-                <div className="flex items-center justify-between pt-1 text-xs">
-                  <a
-                    href="https://aistudio.google.com/app/apikey"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded font-medium text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    Get free key from Google AI Studio
-                  </a>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
       </CardHeader>
 
@@ -359,12 +613,30 @@ export function OfferAuditor({
               </div>
             </div>
 
-            <Button type="submit" disabled={loading} className="w-full">
-              <IconSparkles className="size-3.5" />
-              <span className="text-xs font-semibold">
-                {loading ? "Auditing Offer..." : "Audit Offer"}
-              </span>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="submit" disabled={loading} className="flex-1">
+                <IconSparkles className="size-3.5" />
+                <span className="text-xs font-semibold">
+                  {loading ? "Auditing Offer..." : "Audit Offer"}
+                </span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                disabled={loading}
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Attach offer letter PDF or image"
+              >
+                <IconPaperclip className="size-3.5" />
+                <span className="text-xs">Attach PDF</span>
+              </Button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Accepts offer letters, contracts, or payslips (PDF/PNG/JPG/WebP,
+              max 5 MB). Unrelated files and off-topic prompts are rejected.
+            </p>
 
             {error && (
               <div
@@ -378,7 +650,7 @@ export function OfferAuditor({
             )}
           </form>
 
-          {/* Right Column: Live Deterministic Standing & Grounded Audit Output */}
+          {/* Right Column: Live Deterministic Standing & Interactive Chat */}
           <div className="flex flex-col divide-y divide-border lg:col-span-7">
             {currentStats.p50 > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 sm:divide-x sm:divide-border">
@@ -428,31 +700,194 @@ export function OfferAuditor({
               </div>
             )}
 
-            <div className="flex-1 p-5">
-              {auditResult ? (
-                <div className="space-y-2.5 text-xs leading-relaxed">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
-                      <IconCheck className="size-3.5" />
-                      Audit Memo
-                    </span>
-                    <Badge variant="secondary" mono>
-                      n={currentStats.count}
-                    </Badge>
+            {/* Chat Thread (shadcn AI Elements) */}
+            <div className="flex min-h-[360px] max-h-[560px] flex-1 flex-col">
+              <MessageScrollerProvider>
+                <MessageScroller className="flex-1">
+                  <MessageScrollerViewport role="log" aria-live="polite">
+                    <MessageScrollerContent className="m-5">
+                      {messages.length === 0 ? (
+                        <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-2 text-center">
+                          <p className="text-xs text-muted-foreground">
+                            {hasSavedKey
+                              ? `Run Audit Offer or ask a question (${currentStats.count.toLocaleString()} matching records).`
+                              : "Set a Gemini key, then run Audit Offer or upload your offer letter PDF."}
+                          </p>
+                        </div>
+                      ) : (
+                        messages.map((msg, idx) => (
+                          <MessageScrollerItem
+                            key={msg.id}
+                            scrollAnchor={idx === messages.length - 1}
+                          >
+                            <Message
+                              align={msg.role === "user" ? "end" : "start"}
+                            >
+                              <MessageAvatar className="size-7">
+                                {msg.role === "model" ? (
+                                  <IconRobot className="size-3.5 text-primary" />
+                                ) : (
+                                  <IconUser className="size-3.5 text-muted-foreground" />
+                                )}
+                              </MessageAvatar>
+
+                              <MessageContent>
+                                <Bubble
+                                  align={msg.role === "user" ? "end" : "start"}
+                                  variant={
+                                    msg.role === "user" ? "default" : "muted"
+                                  }
+                                >
+                                  <BubbleContent>
+                                    {msg.attachment && (
+                                      <div
+                                        className={`mb-2 inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs ${
+                                          msg.role === "user"
+                                            ? "border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground"
+                                            : "border-border bg-background text-foreground"
+                                        }`}
+                                      >
+                                        {msg.attachment.mimeType ===
+                                        "application/pdf" ? (
+                                          <IconFileTypePdf className="size-3.5 shrink-0" />
+                                        ) : (
+                                          <IconPhoto className="size-3.5 shrink-0" />
+                                        )}
+                                        <span className="max-w-[180px] truncate font-medium">
+                                          {msg.attachment.name}
+                                        </span>
+                                        <span className="opacity-75">
+                                          (
+                                          {formatBytes(
+                                            msg.attachment.sizeBytes
+                                          )}
+                                          )
+                                        </span>
+                                      </div>
+                                    )}
+
+                                    {msg.role === "model" ? (
+                                      <MarkdownMessage content={msg.text} />
+                                    ) : (
+                                      <p className="text-xs leading-relaxed whitespace-pre-wrap">
+                                        {msg.displayText ?? msg.text}
+                                      </p>
+                                    )}
+                                  </BubbleContent>
+                                </Bubble>
+                              </MessageContent>
+                            </Message>
+                          </MessageScrollerItem>
+                        ))
+                      )}
+
+                      {loading && (
+                        <MessageScrollerItem scrollAnchor>
+                          <Message align="start">
+                            <MessageAvatar className="size-7">
+                              <IconRobot className="size-3.5 text-primary" />
+                            </MessageAvatar>
+                            <MessageContent>
+                              <Bubble variant="muted">
+                                <BubbleContent>
+                                  <span className="text-xs text-muted-foreground">
+                                    Analyzing against verified benchmarks...
+                                  </span>
+                                </BubbleContent>
+                              </Bubble>
+                            </MessageContent>
+                          </Message>
+                        </MessageScrollerItem>
+                      )}
+                    </MessageScrollerContent>
+                  </MessageScrollerViewport>
+                  <MessageScrollerButton />
+                </MessageScroller>
+              </MessageScrollerProvider>
+
+              {/* Hidden Shared File Input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={ACCEPTED_FILE_TYPES}
+                onChange={handleFileChange}
+                className="hidden"
+                tabIndex={-1}
+              />
+
+              {/* Chat Composer (shadcn InputGroup) */}
+              <form
+                onSubmit={handleSendReply}
+                className="border-t border-border bg-background/60 p-3"
+              >
+                {pendingAttachment && (
+                  <div className="mb-2 flex items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      {pendingAttachment.mimeType === "application/pdf" ? (
+                        <IconFileTypePdf className="size-4 shrink-0 text-primary" />
+                      ) : (
+                        <IconPhoto className="size-4 shrink-0 text-primary" />
+                      )}
+                      <span className="truncate font-medium">
+                        {pendingAttachment.name}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        ({formatBytes(pendingAttachment.sizeBytes)})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPendingAttachment(null)}
+                      className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label="Remove attachment"
+                    >
+                      <IconX className="size-3.5" />
+                    </button>
                   </div>
-                  <div className="border-t border-border pt-2.5 font-sans whitespace-pre-wrap text-foreground/90">
-                    {auditResult}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex h-full min-h-[160px] flex-col items-center justify-center text-center">
-                  <p className="text-xs text-muted-foreground">
-                    {hasSavedKey
-                      ? `Run Audit Offer (${currentStats.count.toLocaleString()} matching records).`
-                      : "Set a Gemini key and run Audit Offer."}
-                  </p>
-                </div>
-              )}
+                )}
+
+                <InputGroup>
+                  <InputGroupTextarea
+                    value={replyInput}
+                    onChange={(e) => setReplyInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault()
+                        void handleSendReply()
+                      }
+                    }}
+                    placeholder="Ask a follow-up (e.g., how to counter-offer, HMO clauses, tax impact)..."
+                    rows={1}
+                    disabled={loading}
+                    className="min-h-9 max-h-28"
+                  />
+                  <InputGroupAddon align="block-end" className="justify-between">
+                    <InputGroupButton
+                      type="button"
+                      size="xs"
+                      disabled={loading}
+                      onClick={() => fileInputRef.current?.click()}
+                      aria-label="Attach offer letter PDF or image"
+                      title="Attach offer letter (PDF, PNG, JPG, WebP)"
+                    >
+                      <IconPaperclip className="size-3.5" />
+                      <span>Attach PDF</span>
+                    </InputGroupButton>
+
+                    <InputGroupButton
+                      type="submit"
+                      variant="default"
+                      size="icon-xs"
+                      disabled={
+                        loading || (!replyInput.trim() && !pendingAttachment)
+                      }
+                      aria-label="Send message"
+                    >
+                      <IconSend2 className="size-3.5" />
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
+              </form>
             </div>
           </div>
         </div>
