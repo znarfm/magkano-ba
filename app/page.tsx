@@ -68,10 +68,19 @@ function DashboardShellFallback() {
             convergence benchmarks, and negotiation lift.
           </p>
         </div>
-        <Skeleton rounded="xl" className="h-24 w-full" />
+        <Skeleton
+          rounded="xl"
+          className="h-[445px] w-full sm:h-[228px] lg:h-[116px]"
+        />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <Skeleton rounded="xl" className="h-[340px] w-full lg:col-span-2" />
-          <Skeleton rounded="xl" className="h-[340px] w-full lg:col-span-1" />
+          <Skeleton
+            rounded="xl"
+            className="h-[410px] w-full lg:col-span-2 lg:h-[395px]"
+          />
+          <Skeleton
+            rounded="xl"
+            className="h-[410px] w-full lg:col-span-1 lg:h-[395px]"
+          />
         </div>
       </main>
     </>

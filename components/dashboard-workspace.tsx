@@ -29,7 +29,9 @@ const PercentileExplorer = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[410px] w-full lg:h-[395px]" />
+    ),
   }
 )
 const NegotiationLift = dynamic(
@@ -37,7 +39,9 @@ const NegotiationLift = dynamic(
     import("@/components/negotiation-lift").then((mod) => mod.NegotiationLift),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[410px] w-full lg:h-[395px]" />
+    ),
   }
 )
 const NetArbitrageSimulator = dynamic(
@@ -47,7 +51,9 @@ const NetArbitrageSimulator = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[1010px] w-full lg:h-[423px]" />
+    ),
   }
 )
 const SchoolConvergence = dynamic(
@@ -57,7 +63,9 @@ const SchoolConvergence = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[653px] w-full lg:h-[597px]" />
+    ),
   }
 )
 const BenefitsMatrix = dynamic(
@@ -65,7 +73,9 @@ const BenefitsMatrix = dynamic(
     import("@/components/benefits-matrix").then((mod) => mod.BenefitsMatrix),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[641px] w-full lg:h-[590px]" />
+    ),
   }
 )
 const OfferAuditor = dynamic(
@@ -75,14 +85,18 @@ const OfferAuditor = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[340px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[1104px] w-full lg:h-[655px]" />
+    ),
   }
 )
 const RecordsTable = dynamic(
   () => import("@/components/records-table").then((mod) => mod.RecordsTable),
   {
     ssr: false,
-    loading: () => <Skeleton rounded="xl" className="h-[480px] w-full" />,
+    loading: () => (
+      <Skeleton rounded="xl" className="h-[1472px] w-full lg:h-[1396px]" />
+    ),
   }
 )
 
@@ -243,15 +257,18 @@ export function DashboardWorkspace() {
         </h1>
         {loading ? (
           <div className="space-y-6">
-            <Skeleton rounded="xl" className="h-24 w-full" />
+            <Skeleton
+              rounded="xl"
+              className="h-[445px] w-full sm:h-[228px] lg:h-[116px]"
+            />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <Skeleton
                 rounded="xl"
-                className="h-[340px] w-full lg:col-span-2"
+                className="h-[410px] w-full lg:col-span-2 lg:h-[395px]"
               />
               <Skeleton
                 rounded="xl"
-                className="h-[340px] w-full lg:col-span-1"
+                className="h-[410px] w-full lg:col-span-1 lg:h-[395px]"
               />
             </div>
           </div>
