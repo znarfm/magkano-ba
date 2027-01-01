@@ -357,9 +357,11 @@ export function FilterBar({
               <IconAdjustmentsHorizontal className="size-3.5 text-muted-foreground" />
               <span className="text-xs">More Filters</span>
               {extraFilterCount > 0 && (
-                <Badge variant="default" size="count" mono className="ml-0.5">
-                  {extraFilterCount}
-                </Badge>
+                <span className="ml-0.5 inline-flex animate-in duration-160 ease-(--ease-ledger) fade-in-0 zoom-in-75">
+                  <Badge variant="default" size="count" mono>
+                    {extraFilterCount}
+                  </Badge>
+                </span>
               )}
             </PopoverTrigger>
             <PopoverContent align="start" className="w-76">
@@ -511,17 +513,19 @@ export function FilterBar({
           </Popover>
 
           {isFiltered && (
-            <Button
-              id="filter-reset-btn"
-              type="button"
-              variant="ghost"
-              size="sm"
-              tone="muted"
-              onClick={resetFilters}
-            >
+            <span className="inline-flex animate-in duration-160 ease-(--ease-ledger) fade-in-0 zoom-in-95">
+              <Button
+                id="filter-reset-btn"
+                type="button"
+                variant="ghost"
+                size="sm"
+                tone="muted"
+                onClick={resetFilters}
+              >
               <IconRotateClockwise className="size-3" />
               <span>Reset</span>
             </Button>
+            </span>
           )}
         </div>
 
@@ -539,7 +543,7 @@ export function FilterBar({
                     onClick={() =>
                       onChange({ ...filter, cpiAdjusted: !filter.cpiAdjusted })
                     }
-                    className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
+                    className={`transition-press inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
                       filter.cpiAdjusted
                         ? "bg-accent text-accent-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground"
@@ -569,7 +573,7 @@ export function FilterBar({
                         takeHomeParity: !filter.takeHomeParity,
                       })
                     }
-                    className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
+                    className={`transition-press inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
                       filter.takeHomeParity
                         ? "bg-accent text-accent-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground"

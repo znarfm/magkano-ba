@@ -15,6 +15,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
+import { SlidingIndicator } from "@/components/ui/sliding-indicator"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
 import { IconSearch } from "@tabler/icons-react"
 
@@ -40,6 +42,7 @@ export function SchoolConvergence({
   takeHomeParity,
   maxDisplay = 15,
 }: SchoolConvergenceProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const [viewMode, setViewMode] = useState<"granular" | "tiers">(
     granularSchools.length > 0 ? "granular" : "tiers"
   )
@@ -119,16 +122,17 @@ export function SchoolConvergence({
 
             <fieldset
               aria-label="Alma mater benchmark view mode"
-              className="m-0 flex min-w-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
+              className="relative m-0 flex min-w-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
             >
+              <SlidingIndicator activeKey={viewMode} variant="bordered" />
               <button
                 type="button"
                 aria-pressed={viewMode === "granular"}
                 onClick={() => setViewMode("granular")}
-                className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+                className={`transition-press relative z-10 min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                   viewMode === "granular"
-                    ? "border border-border bg-background text-foreground"
-                    : "border border-transparent text-muted-foreground hover:text-foreground"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Universities ({granularSchools.length})
@@ -137,10 +141,10 @@ export function SchoolConvergence({
                 type="button"
                 aria-pressed={viewMode === "tiers"}
                 onClick={() => setViewMode("tiers")}
-                className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+                className={`transition-press relative z-10 min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                   viewMode === "tiers"
-                    ? "border border-border bg-background text-foreground"
-                    : "border border-transparent text-muted-foreground hover:text-foreground"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Tiers
@@ -235,6 +239,9 @@ export function SchoolConvergence({
                 fill="var(--color-median)"
                 radius={[0, 4, 4, 0]}
                 maxBarSize={18}
+                isAnimationActive={!prefersReducedMotion}
+                animationDuration={300}
+                animationEasing="ease-out"
               />
             </BarChart>
           </ChartContainer>

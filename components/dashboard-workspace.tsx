@@ -304,65 +304,70 @@ export function DashboardWorkspace() {
               />
             )}
 
-            {activeTab === "curves" && analytics && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                  <div className="lg:col-span-2">
-                    <PercentileExplorer
-                      bySeniority={analytics.bySeniority}
-                      cpiAdjusted={filter.cpiAdjusted}
-                      takeHomeParity={filter.takeHomeParity}
-                    />
+            <div
+              key={activeTab}
+              className="animate-in duration-180 ease-(--ease-ledger) fade-in-0 slide-in-from-bottom-1"
+            >
+              {activeTab === "curves" && analytics && (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    <div className="lg:col-span-2">
+                      <PercentileExplorer
+                        bySeniority={analytics.bySeniority}
+                        cpiAdjusted={filter.cpiAdjusted}
+                        takeHomeParity={filter.takeHomeParity}
+                      />
+                    </div>
+                    <div className="lg:col-span-1">
+                      <NegotiationLift lift={analytics.negotiationLift} />
+                    </div>
                   </div>
-                  <div className="lg:col-span-1">
-                    <NegotiationLift lift={analytics.negotiationLift} />
-                  </div>
+                  <MentorQuotesFeed
+                    quotes={analytics.mentorQuotes}
+                    cpiAdjusted={filter.cpiAdjusted}
+                    takeHomeParity={filter.takeHomeParity}
+                    onSelectQuote={handleSelectQuote}
+                  />
                 </div>
-                <MentorQuotesFeed
-                  quotes={analytics.mentorQuotes}
+              )}
+
+              {activeTab === "schools" && analytics && (
+                <div className="space-y-6">
+                  <SchoolConvergence
+                    bySchoolTier={analytics.bySchoolTier}
+                    granularSchools={granularSchools}
+                    cpiAdjusted={filter.cpiAdjusted}
+                    takeHomeParity={filter.takeHomeParity}
+                  />
+                  <BenefitsMatrix matrix={analytics.benefitsMatrix} />
+                </div>
+              )}
+
+              {activeTab === "arbitrage" && <NetArbitrageSimulator />}
+
+              {activeTab === "auditor" && analytics && (
+                <OfferAuditor
+                  currentStats={analytics.salaryStats}
+                  salaryValues={analytics.salaryValues}
+                  currentQuotes={analytics.mentorQuotes}
+                  activeIndustry={filter.macroIndustry}
                   cpiAdjusted={filter.cpiAdjusted}
                   takeHomeParity={filter.takeHomeParity}
-                  onSelectQuote={handleSelectQuote}
                 />
-              </div>
-            )}
+              )}
 
-            {activeTab === "schools" && analytics && (
-              <div className="space-y-6">
-                <SchoolConvergence
-                  bySchoolTier={analytics.bySchoolTier}
-                  granularSchools={granularSchools}
-                  cpiAdjusted={filter.cpiAdjusted}
-                  takeHomeParity={filter.takeHomeParity}
+              {activeTab === "table" && (
+                <RecordsTable
+                  records={tableRecords}
+                  totalCount={records.length}
+                  filter={filter}
+                  tableParams={tableParams}
+                  onTableParamsChange={setTableParams}
+                  selectedRecordId={selectedRecordId}
+                  onSelectedRecordIdChange={setSelectedRecordId}
                 />
-                <BenefitsMatrix matrix={analytics.benefitsMatrix} />
-              </div>
-            )}
-
-            {activeTab === "arbitrage" && <NetArbitrageSimulator />}
-
-            {activeTab === "auditor" && analytics && (
-              <OfferAuditor
-                currentStats={analytics.salaryStats}
-                salaryValues={analytics.salaryValues}
-                currentQuotes={analytics.mentorQuotes}
-                activeIndustry={filter.macroIndustry}
-                cpiAdjusted={filter.cpiAdjusted}
-                takeHomeParity={filter.takeHomeParity}
-              />
-            )}
-
-            {activeTab === "table" && (
-              <RecordsTable
-                records={tableRecords}
-                totalCount={records.length}
-                filter={filter}
-                tableParams={tableParams}
-                onTableParamsChange={setTableParams}
-                selectedRecordId={selectedRecordId}
-                onSelectedRecordIdChange={setSelectedRecordId}
-              />
-            )}
+              )}
+            </div>
           </>
         )}
       </main>

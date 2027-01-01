@@ -14,6 +14,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import {
   ComposedChart,
   Area,
@@ -50,6 +51,7 @@ export function PercentileExplorer({
   cpiAdjusted,
   takeHomeParity,
 }: PercentileExplorerProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const chartData = prepareSeniorityCurveData(bySeniority).map((d) => ({
     ...d,
     iqrRange: [d.p25, d.p75] as [number, number],
@@ -217,6 +219,9 @@ export function PercentileExplorer({
                   stroke="none"
                   fill={`url(#${gradientId})`}
                   activeDot={false}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={300}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -225,6 +230,9 @@ export function PercentileExplorer({
                   strokeWidth={1.5}
                   strokeDasharray="4 4"
                   dot={{ r: 2.5, fill: "var(--color-p25)" }}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={300}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -233,6 +241,9 @@ export function PercentileExplorer({
                   strokeWidth={2.5}
                   dot={{ r: 3.5, fill: "var(--color-p50)" }}
                   activeDot={{ r: 5 }}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={300}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -241,6 +252,9 @@ export function PercentileExplorer({
                   strokeWidth={1.5}
                   strokeDasharray="4 4"
                   dot={{ r: 2.5, fill: "var(--color-p75)" }}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={300}
+                  animationEasing="ease-out"
                 />
               </ComposedChart>
             </ChartContainer>

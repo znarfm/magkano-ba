@@ -20,6 +20,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
 
 const GUARANTEED_MONTHS_OPTIONS = [
@@ -63,6 +64,7 @@ const LEGEND_ITEMS = Object.entries(chartConfig).map(([key, item]) => ({
 }))
 
 export function NetArbitrageSimulator() {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const [localGross, setLocalGross] = useState<number>(60000)
   const [guaranteedMonths, setGuaranteedMonths] = useState<number>(
     DEFAULT_LOCAL_BENEFITS.guaranteedMonths
@@ -361,18 +363,27 @@ export function NetArbitrageSimulator() {
                     name={chartConfig.netTakeHome.label}
                     stackId="a"
                     fill="var(--color-netTakeHome)"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={250}
+                    animationEasing="ease-out"
                   />
                   <Bar
                     dataKey="benefits"
                     name={chartConfig.benefits.label}
                     stackId="a"
                     fill="var(--color-benefits)"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={250}
+                    animationEasing="ease-out"
                   />
                   <Bar
                     dataKey="statutory"
                     name={chartConfig.statutory.label}
                     stackId="a"
                     fill="var(--color-statutory)"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={250}
+                    animationEasing="ease-out"
                   />
                   <Bar
                     dataKey="tax"
@@ -380,6 +391,9 @@ export function NetArbitrageSimulator() {
                     stackId="a"
                     fill="var(--color-tax)"
                     radius={[0, 4, 4, 0]}
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={250}
+                    animationEasing="ease-out"
                   />
                 </BarChart>
               </ChartContainer>

@@ -83,8 +83,8 @@ function TableRow({
       data-slot="table-row"
       data-selected={selected || undefined}
       className={cn(
-        "group/row border-b border-border/50 transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
-        clickable && "cursor-pointer",
+        "group/row border-b border-border/50 transition-colors duration-100 ease-(--ease-ledger) has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        clickable && "cursor-pointer active:bg-muted/70",
         selected
           ? "border-l-2 border-l-primary bg-primary/12 hover:bg-primary/15"
           : "hover:bg-muted/40",

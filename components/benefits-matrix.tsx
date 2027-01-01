@@ -22,6 +22,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
+import { SlidingIndicator } from "@/components/ui/sliding-indicator"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
 import { IconAlertCircle } from "@tabler/icons-react"
 
@@ -49,6 +51,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const chartData = prepareBenefitsMatrixData(matrix)
   const plotData = chartData.map((d) => ({
     ...d,
@@ -69,16 +72,17 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
           </CardTitle>
             <fieldset
               aria-label="Industry benefits view mode"
-              className="m-0 flex min-w-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
+              className="relative m-0 flex min-w-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
             >
+            <SlidingIndicator activeKey={viewMode} variant="bordered" />
             <button
               type="button"
               aria-pressed={viewMode === "table"}
               onClick={() => setViewMode("table")}
-              className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+              className={`transition-press relative z-10 min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                 viewMode === "table"
-                  ? "border border-border bg-background text-foreground"
-                  : "border border-transparent text-muted-foreground hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Ledger Table
@@ -87,10 +91,10 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               type="button"
               aria-pressed={viewMode === "chart"}
               onClick={() => setViewMode("chart")}
-              className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+              className={`transition-press relative z-10 min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                 viewMode === "chart"
-                  ? "border border-border bg-background text-foreground"
-                  : "border border-transparent text-muted-foreground hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Visual Chart
@@ -199,6 +203,9 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                   fill="var(--color-guaranteedMonths)"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={26}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={300}
+                  animationEasing="ease-out"
                 />
                 <Bar
                   yAxisId="right"
@@ -207,6 +214,9 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                   fill="var(--color-allowancePhp)"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={26}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={300}
+                  animationEasing="ease-out"
                 />
               </BarChart>
             </ChartContainer>

@@ -301,14 +301,39 @@
     ],
     "motion": [
       {
-        "name": "transition-standard",
-        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Button, hover, and focus transitions."
+        "name": "ease-ledger",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared exponential deceleration for entrances and tactile control feedback."
+      },
+      {
+        "name": "ease-ledger-exit",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Faster exit curve for overlays, popovers, dialogs, and sheets."
+      },
+      {
+        "name": "transition-press",
+        "value": "150ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Reusable non-layout press utility for buttons, nav tabs, and toggles."
+      },
+      {
+        "name": "sliding-indicator",
+        "value": "420ms cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Symmetric WAAPI liquid stretch pill for workspace nav and segmented toggles."
       },
       {
         "name": "transition-sheet",
-        "value": "200ms ease-in-out",
-        "purpose": "Sheet slide-over enter and exit."
+        "value": "280ms in / 180ms out",
+        "purpose": "Sheet slide-over enter and exit (backdrop 220ms / 150ms)."
+      },
+      {
+        "name": "transition-dialog",
+        "value": "200ms in / 130ms out",
+        "purpose": "Dialog zoom-fade enter and exit (backdrop 180ms / 120ms)."
+      },
+      {
+        "name": "transition-popup",
+        "value": "220ms in / 150ms out",
+        "purpose": "Popover, DropdownMenu, Select, and HoverCard slide+zoom enter and exit."
       }
     ],
     "breakpoints": [
@@ -421,6 +446,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "da0d08a786a6bbd6198000c8796b99bb0a912efa9537833c9c24f62d4d73b54e"
+    "digest": "3acb373afabcdc53dcf64de8a7ac6cc550e126449894d1f9d7f3049e41381c5a"
   }
 }

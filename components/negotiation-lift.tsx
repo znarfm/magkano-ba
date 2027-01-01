@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/chart"
 import { prepareNegotiationChartData } from "@/lib/chart-adapters"
 import { formatPhp, formatPhpK } from "@/lib/utils"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from "recharts"
 import { IconAlertCircle } from "@tabler/icons-react"
 
@@ -34,6 +35,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function NegotiationLift({ lift }: NegotiationLiftProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
   const chartData = prepareNegotiationChartData(lift)
   const hasData = lift.negotiatedCount > 0 && lift.nonNegotiatedCount > 0
   const isLowSample =
@@ -137,7 +139,14 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
                       )
                     }}
                   />
-                  <Bar dataKey="median" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                  <Bar
+                    dataKey="median"
+                    radius={[6, 6, 0, 0]}
+                    maxBarSize={48}
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={300}
+                    animationEasing="ease-out"
+                  >
                     <Cell fill="var(--chart-1)" />
                     <Cell fill="var(--chart-4)" />
                   </Bar>
