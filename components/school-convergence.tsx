@@ -125,7 +125,7 @@ export function SchoolConvergence({
                 type="button"
                 aria-pressed={viewMode === "granular"}
                 onClick={() => setViewMode("granular")}
-                className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+                className={`transition-press min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                   viewMode === "granular"
                     ? "border border-border bg-background text-foreground"
                     : "border border-transparent text-muted-foreground hover:text-foreground"
@@ -137,7 +137,7 @@ export function SchoolConvergence({
                 type="button"
                 aria-pressed={viewMode === "tiers"}
                 onClick={() => setViewMode("tiers")}
-                className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+                className={`transition-press min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                   viewMode === "tiers"
                     ? "border border-border bg-background text-foreground"
                     : "border border-transparent text-muted-foreground hover:text-foreground"

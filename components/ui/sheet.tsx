@@ -27,7 +27,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/25 duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/25 ease-(--ease-ledger) supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:duration-220 data-open:fade-in-0 data-closed:animate-out data-closed:duration-150 data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -52,7 +52,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background p-6 text-sm text-foreground shadow-2xl ring-1 ring-foreground/10 transition duration-200 ease-in-out outline-none data-open:animate-in data-closed:animate-out",
+          "fixed z-50 flex flex-col gap-4 bg-background p-6 text-sm text-foreground shadow-2xl ring-1 ring-foreground/10 ease-(--ease-ledger) outline-none data-open:animate-in data-open:duration-280 data-closed:animate-out data-closed:duration-180 data-closed:ease-(--ease-ledger-exit)",
           side === "right" &&
             "inset-y-0 right-0 h-full w-full max-w-md border-l border-border data-open:slide-in-from-right data-closed:slide-out-to-right",
           side === "left" &&
