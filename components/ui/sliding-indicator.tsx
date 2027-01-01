@@ -8,7 +8,7 @@ const TRAIL_EASE = "cubic-bezier(0.32, 0.72, 0, 1)"
 
 interface IndicatorState {
   left: number
-  right: number
+  width: number
   direction: "left" | "right" | null
   animate: boolean
   moving: boolean
@@ -17,8 +17,8 @@ interface IndicatorState {
 /**
  * Positions a liquid-style sliding highlight pill behind the active child
  * matching `[aria-current="page"]` or `[aria-pressed="true"]` inside a
- * `relative` flex container. Leading and trailing edges travel on staggered
- * curves so the pill stretches smoothly across tabs and settles like a droplet.
+ * `relative` flex container. Uses `left` + `width` (safe inside scrollable
+ * containers) with staggered curves so the pill stretches smoothly across tabs.
  */
 export function SlidingIndicator({
   activeKey,
@@ -47,14 +47,13 @@ export function SlidingIndicator({
         return
       }
       const nextLeft = active.offsetLeft
-      const nextRight =
-        container.scrollWidth - (active.offsetLeft + active.offsetWidth)
+      const nextWidth = active.offsetWidth
 
       setState((prev) => {
         if (!prev) {
           return {
             left: nextLeft,
-            right: nextRight,
+            width: nextWidth,
             direction: null,
             animate: false,
             moving: false,
@@ -62,7 +61,7 @@ export function SlidingIndicator({
         }
         const changed =
           Math.abs(prev.left - nextLeft) > 1 ||
-          Math.abs(prev.right - nextRight) > 1
+          Math.abs(prev.width - nextWidth) > 1
         if (!changed) return prev
 
         const direction = nextLeft > prev.left ? "right" : "left"
@@ -75,7 +74,7 @@ export function SlidingIndicator({
 
         return {
           left: nextLeft,
-          right: nextRight,
+          width: nextWidth,
           direction,
           animate: true,
           moving: true,
@@ -108,9 +107,9 @@ export function SlidingIndicator({
   const leftTransition = movingRight
     ? `left 460ms ${TRAIL_EASE}`
     : `left 320ms ${LEAD_EASE}`
-  const rightTransition = movingRight
-    ? `right 320ms ${LEAD_EASE}`
-    : `right 460ms ${TRAIL_EASE}`
+  const widthTransition = movingRight
+    ? `width 320ms ${LEAD_EASE}`
+    : `width 460ms ${TRAIL_EASE}`
 
   return (
     <span
@@ -118,9 +117,9 @@ export function SlidingIndicator({
       aria-hidden="true"
       style={{
         left: `${state.left}px`,
-        right: `${state.right}px`,
+        width: `${state.width}px`,
         transition: state.animate
-          ? `${leftTransition}, ${rightTransition}, transform 220ms ${TRAIL_EASE}, box-shadow 260ms ${TRAIL_EASE}`
+          ? `${leftTransition}, ${widthTransition}, transform 220ms ${TRAIL_EASE}, box-shadow 260ms ${TRAIL_EASE}`
           : undefined,
       }}
       className={cn(
