@@ -3,22 +3,19 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { cn } from "cn"
 
-const LEAD_EASE = "cubic-bezier(0.22, 1.08, 0.36, 1)"
-const TRAIL_EASE = "cubic-bezier(0.32, 0.72, 0, 1)"
+const LIQUID_EASE = "cubic-bezier(0.32, 0.72, 0, 1)"
+const LIQUID_DURATION_MS = 420
 
-interface IndicatorState {
+interface IndicatorRect {
   left: number
   width: number
-  direction: "left" | "right" | null
-  animate: boolean
-  moving: boolean
 }
 
 /**
  * Positions a liquid-style sliding highlight pill behind the active child
  * matching `[aria-current="page"]` or `[aria-pressed="true"]` inside a
- * `relative` flex container. Uses `left` + `width` (safe inside scrollable
- * containers) with staggered curves so the pill stretches smoothly across tabs.
+ * `relative` flex container. Uses the Web Animations API with a symmetric
+ * mid-flight stretch keyframe so left and right travel feel identical.
  */
 export function SlidingIndicator({
   activeKey,
@@ -30,70 +27,82 @@ export function SlidingIndicator({
   className?: string
 }) {
   const pillRef = useRef<HTMLSpanElement>(null)
-  const settleTimerRef = useRef<number | null>(null)
-  const [state, setState] = useState<IndicatorState | null>(null)
+  const animRef = useRef<Animation | null>(null)
+  const prevRectRef = useRef<IndicatorRect | null>(null)
+  const [rect, setRect] = useState<IndicatorRect | null>(null)
 
   useLayoutEffect(() => {
     const pill = pillRef.current
     const container = pill?.parentElement
     if (!container) return
 
-    const measure = () => {
+    const measure = (allowAnimate: boolean) => {
       const active = container.querySelector<HTMLElement>(
         '[aria-current="page"], [aria-pressed="true"]'
       )
       if (!active) {
-        setState(null)
+        prevRectRef.current = null
+        setRect(null)
         return
       }
-      const nextLeft = active.offsetLeft
-      const nextWidth = active.offsetWidth
-
-      setState((prev) => {
-        if (!prev) {
-          return {
-            left: nextLeft,
-            width: nextWidth,
-            direction: null,
-            animate: false,
-            moving: false,
-          }
-        }
-        const changed =
-          Math.abs(prev.left - nextLeft) > 1 ||
-          Math.abs(prev.width - nextWidth) > 1
-        if (!changed) return prev
-
-        const direction = nextLeft > prev.left ? "right" : "left"
-        if (settleTimerRef.current !== null) {
-          window.clearTimeout(settleTimerRef.current)
-        }
-        settleTimerRef.current = window.setTimeout(() => {
-          setState((curr) => (curr ? { ...curr, moving: false } : null))
-        }, 440)
-
-        return {
-          left: nextLeft,
-          width: nextWidth,
-          direction,
-          animate: true,
-          moving: true,
-        }
-      })
-    }
-
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(container)
-    return () => {
-      observer.disconnect()
-      if (settleTimerRef.current !== null) {
-        window.clearTimeout(settleTimerRef.current)
+      const next: IndicatorRect = {
+        left: active.offsetLeft,
+        width: active.offsetWidth,
       }
+      const prev = prevRectRef.current
+      prevRectRef.current = next
+      setRect(next)
+
+      if (!allowAnimate || !prev || !pill) return
+      const delta = next.left - prev.left
+      if (Math.abs(delta) <= 1 && Math.abs(next.width - prev.width) <= 1) return
+
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+      animRef.current?.cancel()
+      if (reduced) return
+
+      const stretch = Math.min(Math.abs(delta) * 0.28, 72)
+      const peakWidth = Math.max(prev.width, next.width) + stretch
+      const midLeft =
+        delta > 0
+          ? prev.left + delta * 0.35
+          : next.left + Math.abs(delta) * 0.65 - stretch
+
+      animRef.current = pill.animate(
+        [
+          {
+            left: `${prev.left}px`,
+            width: `${prev.width}px`,
+            transform: "scaleY(1)",
+          },
+          {
+            left: `${midLeft}px`,
+            width: `${peakWidth}px`,
+            transform: "scaleY(0.93)",
+            offset: 0.38,
+          },
+          {
+            left: `${next.left}px`,
+            width: `${next.width}px`,
+            transform: "scaleY(1)",
+          },
+        ],
+        {
+          duration: LIQUID_DURATION_MS,
+          easing: LIQUID_EASE,
+        }
+      )
     }
+
+    measure(true)
+    const observer = new ResizeObserver(() => measure(false))
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [activeKey])
 
-  if (!state) {
+  if (!rect) {
     return (
       <span
         ref={pillRef}
@@ -103,29 +112,17 @@ export function SlidingIndicator({
     )
   }
 
-  const movingRight = state.direction === "right"
-  const leftTransition = movingRight
-    ? `left 460ms ${TRAIL_EASE}`
-    : `left 320ms ${LEAD_EASE}`
-  const widthTransition = movingRight
-    ? `width 320ms ${LEAD_EASE}`
-    : `width 460ms ${TRAIL_EASE}`
-
   return (
     <span
       ref={pillRef}
       aria-hidden="true"
       style={{
-        left: `${state.left}px`,
-        width: `${state.width}px`,
-        transition: state.animate
-          ? `${leftTransition}, ${widthTransition}, transform 220ms ${TRAIL_EASE}, box-shadow 260ms ${TRAIL_EASE}`
-          : undefined,
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
       }}
       className={cn(
         "pointer-events-none absolute top-0.5 bottom-0.5 rounded-md bg-background/95",
         variant === "elevated" ? "shadow-xs" : "border border-border",
-        state.moving && "scale-y-95 shadow-sm",
         className
       )}
     />
