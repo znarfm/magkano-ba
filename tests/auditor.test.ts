@@ -73,4 +73,33 @@ describe("buildGroundedAuditPrompt guardrails", () => {
     expect(payload.systemPrompt).toContain("Document Relevance Gate")
     expect(payload.systemPrompt).toContain("Prompt Injection Defense")
   })
+
+  test("includes converted monthly net when takeHomeParity is enabled", () => {
+    const payload = buildGroundedAuditPrompt(
+      {
+        role: "Software Engineer",
+        yoe: 2,
+        monthlyOfferPhp: 60000,
+        workScope: "PH_LOCAL",
+        school: "UP Diliman",
+        macroIndustry: "TECH_IT",
+      },
+      {
+        p25: 45000,
+        p50: 65000,
+        p75: 90000,
+        mean: 66000,
+        count: 120,
+        min: 20000,
+        max: 150000,
+      },
+      calculateNetArbitrage(60000, 13, 2000, 24000),
+      [],
+      { cpiAdjusted: true, takeHomeParity: true, comparableOfferPhp: 50532 }
+    )
+
+    expect(payload.userPrompt).toContain(
+      "Equivalent Monthly Net (for benchmark comparison): ₱50,532/mo"
+    )
+  })
 })

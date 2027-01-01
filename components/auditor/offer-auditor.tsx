@@ -271,13 +271,13 @@ export function OfferAuditor({
       )
     }
 
-    const arbitrage = calculateNetArbitrage(monthlyOffer)
+    const arbitrage = calculateNetArbitrage(monthlyOffer, 13, 2000, 24000)
     return buildGroundedAuditPrompt(
       profileResult.data,
       currentStats,
       arbitrage,
       currentQuotes,
-      { cpiAdjusted, takeHomeParity }
+      { cpiAdjusted, takeHomeParity, comparableOfferPhp: comparableOffer }
     )
   }
 
@@ -492,7 +492,7 @@ export function OfferAuditor({
   }
 
   const instantArbitrage = useMemo(
-    () => calculateNetArbitrage(monthlyOffer),
+    () => calculateNetArbitrage(monthlyOffer, 13, 2000, 24000),
     [monthlyOffer]
   )
   const comparableOffer = useMemo(

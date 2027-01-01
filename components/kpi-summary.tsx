@@ -34,6 +34,12 @@ export function KpiSummary({
   takeHomeParity,
 }: KpiSummaryProps) {
   const arbitrage = calculateNetArbitrage(grossMedian || 0, 13, 2000, 24000)
+  const hasNegotiationData =
+    negotiationLift.negotiatedCount > 0 &&
+    negotiationLift.nonNegotiatedCount > 0
+  const negotiationSign =
+    negotiationLift.liftPhp > 0 ? "+" : negotiationLift.liftPhp < 0 ? "-" : ""
+  const negotiationPercentSign = negotiationLift.liftPercent > 0 ? "+" : ""
 
   const metrics = [
     {
@@ -61,15 +67,13 @@ export function KpiSummary({
     },
     {
       title: "Negotiation Premium",
-      value:
-        negotiationLift.liftPercent > 0
-          ? `+${negotiationLift.liftPercent}%`
-          : "N/A",
+      value: hasNegotiationData
+        ? `${negotiationPercentSign}${negotiationLift.liftPercent}%`
+        : "N/A",
       tag: `n=${negotiationLift.negotiatedCount}`,
-      detail:
-        negotiationLift.liftPhp > 0
-          ? `+${formatPhp(negotiationLift.liftPhp)}/mo`
-          : "Insufficient sample",
+      detail: hasNegotiationData
+        ? `${negotiationSign}${formatPhp(Math.abs(negotiationLift.liftPhp))}/mo`
+        : "Insufficient sample",
       tooltip:
         "Empirical median advantage earned by candidates who negotiated their initial offer versus those who accepted as-is.",
     },

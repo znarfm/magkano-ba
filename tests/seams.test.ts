@@ -88,6 +88,13 @@ describe("Seam 1: Offline ETL Normalization Boundary", () => {
         "PH_LOCAL"
       ).monthlyAllowancePhp
     ).toBe(8000)
+    expect(
+      parseBenefits(
+        "",
+        "P38k Rice, Clothes, Transpo Allowance (every Jan)",
+        "PH_LOCAL"
+      ).monthlyAllowancePhp
+    ).toBe(0)
   })
 
   it("normalizes university variants and assigns schoolTierGroup", () => {
@@ -126,6 +133,9 @@ describe("Seam 1: Offline ETL Normalization Boundary", () => {
     ).toBe("OVERSEAS_OFW")
     expect(classifyWorkScope("Lead Architect in Manila", 350000)).toBe(
       "LIKELY_REMOTE_INTL"
+    )
+    expect(classifyWorkScope("Dentist (us based) 401k", 1600000)).toBe(
+      "OVERSEAS_OFW"
     )
     expect(classifyWorkScope("HR Associate at BDO Makati", 25000)).toBe(
       "PH_LOCAL"
@@ -221,9 +231,9 @@ describe("Seam 1: Offline ETL Normalization Boundary", () => {
       },
     ]
     const tagged = tagCohortOutliers(records)
-    expect(tagged.find((r) => r.id === "outlier")?.workScope).toBe(
-      "LIKELY_REMOTE_INTL"
-    )
+    const outlier = tagged.find((r) => r.id === "outlier")
+    expect(outlier?.workScope).toBe("LIKELY_REMOTE_INTL")
+    expect(outlier?.benefits.guaranteedMonths).toBe(12)
     expect(tagged.find((r) => r.id === "n-0")?.workScope).toBe("PH_LOCAL")
   })
 })
@@ -250,6 +260,8 @@ describe("Seam 2: Economic & Tax Math Engine", () => {
     // Pag-IBIG: min(200, 30000 * 0.02 = 600) = 200
     expect(stat.pagIbig).toBe(200)
     expect(stat.total).toBe(2450)
+    // Uses ₱500 MSC brackets (30,200 rounds to 30,000 MSC -> ₱1,500 SSS)
+    expect(computeEmployeeStatutory(30200).sss).toBe(1500)
   })
 
   it("computes 2026 self-employed/contractor statutory contributions", () => {
@@ -365,6 +377,18 @@ describe("Seam 2: Economic & Tax Math Engine", () => {
     // Remote break-even should yield equivalent net
     expect(
       Math.abs(arb.remoteMonthlyNetEquivalent - arb.localMonthlyNetEquivalent)
+    ).toBeLessThanOrEqual(50)
+
+    // High-benefit low-base package must expand upper bound past 2.5x gross
+    const highBenefitArb = calculateNetArbitrage(15000, 16, 10000, 50000)
+    expect(highBenefitArb.remoteBreakEvenMonthlyGross).toBeGreaterThan(
+      15000 * 2.5
+    )
+    expect(
+      Math.abs(
+        highBenefitArb.remoteMonthlyNetEquivalent -
+          highBenefitArb.localMonthlyNetEquivalent
+      )
     ).toBeLessThanOrEqual(50)
   })
 })

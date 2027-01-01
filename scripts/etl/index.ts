@@ -355,10 +355,10 @@ export function classifyWorkScope(
 
   // Overseas OFW
   if (
-    /\b(ofw|overseas|singapore|dubai|uae|japan|qatar|saudi|canada|australia|kuwait|taiwan|expat)\b/i.test(
+    /\b(ofw|overseas|singapore|dubai|uae|japan|qatar|saudi|canada|australia|kuwait|taiwan|expat|us[- ]based|uk[- ]based|based in (?:the )?(?:us|usa|uk))\b/i.test(
       s
     ) ||
-    /\b(sgd|aed|jpy|cad|aud|eur|gbp)\b/i.test(s)
+    /\b(sgd|aed|jpy|cad|aud|eur|gbp|401k)\b/i.test(s)
   ) {
     return "OVERSEAS_OFW"
   }
@@ -398,8 +398,8 @@ function getP75(values: number[]): number {
  * when even the broader cohort has < 5 records.
  */
 export function tagCohortOutliers(records: CareerRecord[]): CareerRecord[] {
-  const yearGroups = new Map<string, number[]>()
-  const broadGroups = new Map<string, number[]>()
+  const yearGroups = new Map<string, { id: string; salary: number }[]>()
+  const broadGroups = new Map<string, { id: string; salary: number }[]>()
 
   for (const r of records) {
     if (r.workScope !== "PH_LOCAL" || r.nominalMonthlyGrossPhp.median <= 0) {
@@ -407,22 +407,23 @@ export function tagCohortOutliers(records: CareerRecord[]): CareerRecord[] {
     }
     const yearKey = `${r.macroIndustry}|${r.seniorityBand}|${r.cohortYear}`
     const broadKey = `${r.macroIndustry}|${r.seniorityBand}`
+    const entry = { id: r.id, salary: r.nominalMonthlyGrossPhp.median }
     const yArr = yearGroups.get(yearKey)
-    if (yArr) yArr.push(r.nominalMonthlyGrossPhp.median)
-    else yearGroups.set(yearKey, [r.nominalMonthlyGrossPhp.median])
+    if (yArr) yArr.push(entry)
+    else yearGroups.set(yearKey, [entry])
 
     const bArr = broadGroups.get(broadKey)
-    if (bArr) bArr.push(r.nominalMonthlyGrossPhp.median)
-    else broadGroups.set(broadKey, [r.nominalMonthlyGrossPhp.median])
+    if (bArr) bArr.push(entry)
+    else broadGroups.set(broadKey, [entry])
   }
 
-  const yearP75 = new Map<string, number>()
-  for (const [k, vals] of yearGroups.entries()) {
-    if (vals.length >= 5) yearP75.set(k, getP75(vals))
-  }
-  const broadP75 = new Map<string, number>()
-  for (const [k, vals] of broadGroups.entries()) {
-    if (vals.length >= 5) broadP75.set(k, getP75(vals))
+  const getLeaveOneOutP75 = (
+    entries: { id: string; salary: number }[] | undefined,
+    excludeId: string
+  ): number | undefined => {
+    if (!entries) return undefined
+    const peers = entries.filter((e) => e.id !== excludeId).map((e) => e.salary)
+    return peers.length >= 5 ? getP75(peers) : undefined
   }
 
   return records.map((r) => {
@@ -431,13 +432,22 @@ export function tagCohortOutliers(records: CareerRecord[]): CareerRecord[] {
     }
     const yearKey = `${r.macroIndustry}|${r.seniorityBand}|${r.cohortYear}`
     const broadKey = `${r.macroIndustry}|${r.seniorityBand}`
-    const p75 = yearP75.get(yearKey) ?? broadP75.get(broadKey)
+    const p75 =
+      getLeaveOneOutP75(yearGroups.get(yearKey), r.id) ??
+      getLeaveOneOutP75(broadGroups.get(broadKey), r.id)
     const isOutlier =
       p75 !== undefined
         ? r.nominalMonthlyGrossPhp.median > 3.0 * p75
         : r.nominalMonthlyGrossPhp.median >= 300000
     if (isOutlier) {
-      return { ...r, workScope: "LIKELY_REMOTE_INTL" as const }
+      return {
+        ...r,
+        workScope: "LIKELY_REMOTE_INTL" as const,
+        benefits:
+          r.benefits.guaranteedMonths === 13
+            ? { ...r.benefits, guaranteedMonths: 12 }
+            : r.benefits,
+      }
     }
     return r
   })
@@ -781,23 +791,29 @@ export function parseBenefits(
     }
   }
 
-  // Allowance (monthly). Keep matches local to the phrase so a percentage or
-  // unrelated number on another line is not treated as an allowance.
+  // Allowance (monthly). Evaluate line-by-line so annual lump sums (e.g. "every Jan",
+  // "annual", "per year") are skipped and unrelated percentages are never captured.
+  const annualAllowancePattern =
+    /\b(every\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|year)|annual|annually|yearly|per\s+year|\/\s*(?:yr|year)|sign[- ]?on|one[- ]?time)\b/i
   let monthlyAllowancePhp = 0
-  const allowAfterMatch = combined.match(
-    /(?:allowance|rice|meal|de minimis)(?:\s+of)?[^\d%\n,;]{0,24}(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.]|\s*%)/i
-  )
-  const allowBeforeMatch = combined.match(
-    /(?:₱|php\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.])\s*(?:\/\s*(?:mo|month)\s+)?(?:peso\s+)?(?:monthly\s+)?(?:allowance|rice|meal|de minimis)/i
-  )
-  for (const allowMatch of [allowBeforeMatch, allowAfterMatch]) {
-    if (!allowMatch) continue
-    let val = parseFloat(allowMatch[1].replace(/,/g, ""))
-    if (allowMatch[2]?.toLowerCase() === "k") val *= 1000
-    if (val > 0 && val < 50000) {
-      monthlyAllowancePhp = val
-      break
+  for (const line of `${monthlyStr || ""}\n${annualStr || ""}`.split(/\r?\n/)) {
+    if (annualAllowancePattern.test(line)) continue
+    const allowAfterMatch = line.match(
+      /(?:allowance|alowance|rice|meal|de minimis)(?:\s+of)?[^\d%\n,;]{0,24}(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.]|\s*%)/i
+    )
+    const allowBeforeMatch = line.match(
+      /(?:₱|php\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![\d,.])\s*(?:\/\s*(?:mo|month)\s+)?(?:peso\s+)?(?:monthly\s+)?(?:allowance|alowance|rice|meal|de minimis)/i
+    )
+    for (const allowMatch of [allowBeforeMatch, allowAfterMatch]) {
+      if (!allowMatch) continue
+      let val = parseFloat(allowMatch[1].replace(/,/g, ""))
+      if (allowMatch[2]?.toLowerCase() === "k") val *= 1000
+      if (val > 0 && val < 50000) {
+        monthlyAllowancePhp = val
+        break
+      }
     }
+    if (monthlyAllowancePhp > 0) break
   }
 
   // HMO Coverage
@@ -904,7 +920,12 @@ export function runETL() {
         { useFlatOutlierFallback: false }
       )
       const gender = normalizeGender(rawGender)
-      const negotiatedOffer = /^yes/i.test(rawNegotiated?.trim())
+      const rawNegTrimmed = rawNegotiated?.trim() ?? ""
+      const negotiatedOffer = /^yes/i.test(rawNegTrimmed)
+        ? true
+        : /^no\b/i.test(rawNegTrimmed)
+          ? false
+          : null
 
       const benefits: BenefitBreakdown = {
         guaranteedMonths: workScope === "FOREIGN_REMOTE" ? 12 : 13,

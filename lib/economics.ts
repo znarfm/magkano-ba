@@ -28,8 +28,8 @@ export interface ArbitrageComparison {
 export function computeEmployeeStatutory(
   monthlyGross: number
 ): StatutoryContributions {
-  // SSS: 5% employee share (2025-2026 RA 11199 schedule) up to ₱35,000 MSC ceiling
-  const sssMsc = Math.max(5000, Math.min(35000, monthlyGross))
+  // SSS: 5% employee share (2025-2026 RA 11199 schedule) using ₱500 MSC brackets up to ₱35,000 ceiling
+  const sssMsc = Math.max(5000, Math.min(35000, Math.round(monthlyGross / 500) * 500))
   const sss = Math.round(sssMsc * 0.05)
 
   // PhilHealth: 5% premium split equally (2.5% employee share), capped at ₱100k, floor ₱10k
@@ -53,7 +53,7 @@ export function computeEmployeeStatutory(
 export function computeContractorStatutory(
   monthlyGross: number
 ): StatutoryContributions {
-  const sssMsc = Math.max(5000, Math.min(35000, monthlyGross))
+  const sssMsc = Math.max(5000, Math.min(35000, Math.round(monthlyGross / 500) * 500))
   // Full 15% self-employed contribution (2025-2026 RA 11199 schedule)
   const sss = Math.round(sssMsc * 0.15)
   // Full 5% PhilHealth premium
@@ -180,16 +180,21 @@ export function calculateNetArbitrage(
   const localMonthlyNetEquivalent = localAnnualNet / 12
 
   // Binary search for matching remote gross rate that yields localMonthlyNetEquivalent
-  let low = 0
-  let high = localMonthlyGross * 2.5
-  for (let i = 0; i < 40; i++) {
-    const mid = (low + high) / 2
-    const remoteAnnualGross = mid * 12
+  const getRemoteNet = (gross: number) => {
+    const remoteAnnualGross = gross * 12
     const remoteTax = computeContractorAnnualTax(remoteAnnualGross)
-    const remoteStat = computeContractorStatutory(mid).total * 12
-    const remoteNet = (remoteAnnualGross - remoteTax - remoteStat) / 12
+    const remoteStat = computeContractorStatutory(gross).total * 12
+    return (remoteAnnualGross - remoteTax - remoteStat) / 12
+  }
 
-    if (remoteNet < localMonthlyNetEquivalent) {
+  let low = 0
+  let high = Math.max(localMonthlyGross * 2.5, localMonthlyNetEquivalent * 1.5, 10000)
+  while (getRemoteNet(high) < localMonthlyNetEquivalent && high < 10_000_000) {
+    high *= 2
+  }
+  for (let i = 0; i < 48; i++) {
+    const mid = (low + high) / 2
+    if (getRemoteNet(mid) < localMonthlyNetEquivalent) {
       low = mid
     } else {
       high = mid

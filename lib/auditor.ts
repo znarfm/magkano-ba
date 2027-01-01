@@ -243,11 +243,16 @@ export function buildGroundedAuditPrompt(
   percentiles: PercentileStats,
   arbitrage: ArbitrageComparison,
   matchedQuotes: CareerRecord[],
-  benchmarkContext?: { cpiAdjusted?: boolean; takeHomeParity?: boolean }
+  benchmarkContext?: {
+    cpiAdjusted?: boolean
+    takeHomeParity?: boolean
+    comparableOfferPhp?: number
+  }
 ): GroundedPromptPayload {
   const validProfile = AuditProfileSchema.parse(profile)
   const cpiAdjusted = benchmarkContext?.cpiAdjusted ?? true
   const takeHomeParity = benchmarkContext?.takeHomeParity ?? false
+  const comparableOfferPhp = benchmarkContext?.comparableOfferPhp
   const cpiLabel = cpiAdjusted ? "2026 CPI-Adjusted" : "Nominal"
   const payBasisLabel = takeHomeParity ? "Monthly Net Pay" : "Monthly Gross"
   const industryLabel =
@@ -288,7 +293,11 @@ EVALUATION RULES:
 USER PROFILE:
 - Target Role: ${validProfile.role}
 - Experience: ${validProfile.yoe} YOE
-- Offered / Current Monthly Gross: ₱${validProfile.monthlyOfferPhp.toLocaleString()}
+- Offered / Current Monthly Gross: ₱${validProfile.monthlyOfferPhp.toLocaleString()}${
+    takeHomeParity && comparableOfferPhp !== undefined
+      ? `\n- Equivalent Monthly Net (for benchmark comparison): ₱${Math.round(comparableOfferPhp).toLocaleString()}/mo`
+      : ""
+  }
 - Work Scope: ${validProfile.workScope}
 - School: ${validProfile.school || "Not specified"}
 - Macro Industry: ${industryLabel}
