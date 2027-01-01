@@ -107,7 +107,7 @@ export function NavigationHeader({
             <Button
               id={`nav-theme-toggle-${suffix}`}
               variant="ghost"
-              size="icon-sm"
+              size={suffix === "mobile" ? "icon" : "icon-sm"}
               tone="muted"
               aria-label="Toggle color theme"
               onClick={() =>
@@ -125,7 +125,7 @@ export function NavigationHeader({
   )
 
   return (
-    <header className="border-b border-border bg-background/95 px-4 backdrop-blur-md">
+    <header className="border-b border-border bg-background px-4">
       <div className="mx-auto flex max-w-7xl flex-col pb-2.5 md:h-14 md:flex-row md:items-center md:justify-between md:gap-4 md:pb-0">
         {/* Top row: Brand + Mobile Actions */}
         <div className="flex h-14 items-center justify-between gap-2 md:h-auto">
@@ -153,10 +153,11 @@ export function NavigationHeader({
         </div>
 
         {/* Unified Workspace Navigation */}
-        <nav
-          aria-label="Primary workspace navigation"
-          className="flex w-full [scrollbar-width:none] items-center gap-0.5 overflow-x-auto rounded-lg border border-border/80 bg-muted/50 p-0.5 md:w-auto [&::-webkit-scrollbar]:hidden"
-        >
+        <div className="relative w-full md:w-auto">
+          <nav
+            aria-label="Primary workspace navigation"
+            className="flex w-full [scrollbar-width:none] items-center gap-0.5 overflow-x-auto rounded-lg border border-border/80 bg-muted/50 p-0.5 pr-6 md:w-auto md:pr-0.5 [&::-webkit-scrollbar]:hidden"
+          >
           {DASHBOARD_VIEWS.map((view) => {
             const Icon = view.icon
             const isActive = activeTab === view.tab
@@ -206,7 +207,12 @@ export function NavigationHeader({
               </Link>
             )
           })}
-        </nav>
+          </nav>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-px right-px w-8 rounded-r-md bg-linear-to-l from-muted via-muted/60 to-transparent md:hidden"
+          />
+        </div>
 
         {/* Desktop Right Actions */}
         <div className="hidden shrink-0 items-center gap-1 md:flex">

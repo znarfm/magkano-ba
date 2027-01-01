@@ -23,13 +23,10 @@ export default function GlobalError({
       : null
 
   return (
-    <html lang="en-PH">
+    <html lang="en-PH" data-global-error="">
       <body className="bg-background font-sans text-foreground antialiased">
         <main className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col items-center justify-center px-4 py-12 text-center">
           <div className="w-full space-y-4 rounded-xl border border-border bg-card p-6 text-card-foreground">
-            <p className="font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              Critical error
-            </p>
             <h1 className="text-xl font-semibold tracking-tight text-foreground">
               Application failed to load
             </h1>

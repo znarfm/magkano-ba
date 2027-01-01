@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Magkano Ba? | Philippine Compensation & Career Ledger",
     short_name: "Magkano Ba?",
     description:
-      "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,000+ verified submissions.",
+      "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,010+ verified submissions.",
     start_url: "/",
     display: "standalone",
     background_color: "#171816",

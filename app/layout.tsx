@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     template: "%s | Magkano Ba?",
   },
   description:
-    "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,000+ verified submissions indexed to 2026 PSA CPI.",
+    "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,010+ verified submissions indexed to 2026 PSA CPI.",
   keywords: [
     "Philippine salary",
     "compensation dashboard",
@@ -73,13 +73,13 @@ export const metadata: Metadata = {
     siteName: "Magkano Ba?",
     title: "Magkano Ba? | Philippine Compensation & Career Ledger",
     description:
-      "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,000+ verified submissions indexed to 2026 PSA CPI.",
+      "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,010+ verified submissions indexed to 2026 PSA CPI.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Magkano Ba? | Philippine Compensation & Career Ledger",
     description:
-      "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,000+ verified submissions indexed to 2026 PSA CPI.",
+      "Community-grounded Philippine salary, tax arbitrage, and career intelligence across 4,010+ verified submissions indexed to 2026 PSA CPI.",
   },
   robots: {
     index: true,

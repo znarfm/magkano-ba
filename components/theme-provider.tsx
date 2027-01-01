@@ -55,6 +55,15 @@ function ThemeHotkey() {
         return
       }
 
+      const hasOpenOverlay = Boolean(
+        document.querySelector(
+          '[role="dialog"], [role="alertdialog"], [data-slot="popover-content"][data-open], [data-slot="dialog-content"][data-open], [data-slot="sheet-content"][data-open]'
+        )
+      )
+      if (hasOpenOverlay) {
+        return
+      }
+
       setTheme(resolvedTheme === "dark" ? "light" : "dark")
     }
 
