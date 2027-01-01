@@ -41,3 +41,10 @@ next-env.d.ts
 # AI agent configs
 .agents/
 .claude/
+
+# Impeccable local/runtime state (keep PRODUCT.md, DESIGN.md, .impeccable/design.json committed)
+.impeccable/config.local.json
+.impeccable/runs/
+.impeccable/shots/
+.impeccable/cache/
+.impeccable/tmp/
