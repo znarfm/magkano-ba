@@ -63,7 +63,7 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               type="button"
               aria-pressed={viewMode === "table"}
               onClick={() => setViewMode("table")}
-              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+              className={`min-h-8 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                 viewMode === "table"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -75,7 +75,7 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               type="button"
               aria-pressed={viewMode === "chart"}
               onClick={() => setViewMode("chart")}
-              className={`rounded-md px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+              className={`min-h-8 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                 viewMode === "chart"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"

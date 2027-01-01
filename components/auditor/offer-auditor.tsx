@@ -1103,7 +1103,7 @@ export function OfferAuditor({
                     <button
                       type="button"
                       onClick={() => setPendingAttachment(null)}
-                      className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       aria-label="Remove attachment"
                     >
                       <IconX className="size-3.5" />
@@ -1121,6 +1121,7 @@ export function OfferAuditor({
                         void handleSendReply()
                       }
                     }}
+                    aria-label="Follow-up message"
                     placeholder="Ask a follow-up (e.g., how to counter-offer, HMO clauses, tax impact)..."
                     rows={1}
                     disabled={loading}

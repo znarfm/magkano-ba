@@ -524,7 +524,7 @@ export function FilterBar({
               onClick={() =>
                 onChange({ ...filter, cpiAdjusted: !filter.cpiAdjusted })
               }
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+              className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
                 filter.cpiAdjusted
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -542,7 +542,7 @@ export function FilterBar({
               onClick={() =>
                 onChange({ ...filter, takeHomeParity: !filter.takeHomeParity })
               }
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+              className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
                 filter.takeHomeParity
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"

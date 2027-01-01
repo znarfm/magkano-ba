@@ -279,19 +279,46 @@ export function NetArbitrageSimulator() {
                     width={125}
                   />
                   <ChartTooltip
-                    formatter={(val: unknown) =>
-                      typeof val === "number"
-                        ? formatPhp(val)
-                        : String(val ?? 0)
-                    }
-                    contentStyle={{
-                      backgroundColor: "var(--popover)",
-                      borderColor: "var(--border)",
-                      fontSize: "11px",
-                      borderRadius: "12px",
+                    content={({ active, payload, label }) => {
+                      if (!active || !payload || !payload.length) return null
+                      return (
+                        <div className="space-y-1.5 rounded-xl border border-border bg-popover p-3 text-xs shadow-lg">
+                          <div className="font-semibold text-foreground">
+                            {String(label ?? "")}
+                          </div>
+                          <div className="space-y-1">
+                            {payload.map((entry) => (
+                              <div
+                                key={String(entry.dataKey)}
+                                className="flex items-center justify-between gap-4 font-mono tabular-nums"
+                              >
+                                <span className="flex items-center gap-1.5 text-muted-foreground">
+                                  <span
+                                    className={`size-2 shrink-0 rounded-full ${
+                                      entry.dataKey === "netTakeHome"
+                                        ? "bg-(--chart-1)"
+                                        : entry.dataKey === "benefits"
+                                          ? "bg-(--chart-3)"
+                                          : entry.dataKey === "statutory"
+                                            ? "bg-(--chart-2)"
+                                            : "bg-(--chart-4)"
+                                    }`}
+                                  />
+                                  {entry.name}
+                                </span>
+                                <span className="font-medium text-foreground">
+                                  {typeof entry.value === "number"
+                                    ? formatPhp(entry.value)
+                                    : String(entry.value ?? 0)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )
                     }}
                   />
-                  <Legend iconSize={8} wrapperStyle={{ fontSize: "11px" }} />
+                  <Legend iconSize={8} wrapperStyle={{ fontSize: "12px" }} />
                   <Bar
                     dataKey="netTakeHome"
                     name="Net Take-Home"

@@ -95,10 +95,16 @@ export function KpiSummary({
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               {item.title}
               <Tooltip>
-                <TooltipTrigger aria-label={`${item.title} information`}>
-                  <span className="inline-flex cursor-help text-muted-foreground/60 hover:text-foreground">
-                    <IconInfoCircle className="size-3.5" />
-                  </span>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      aria-label={`${item.title} information`}
+                      className="-m-1 inline-flex min-h-6 min-w-6 cursor-help items-center justify-center rounded-sm p-1 text-muted-foreground/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    />
+                  }
+                >
+                  <IconInfoCircle className="size-3.5" />
                 </TooltipTrigger>
                 <TooltipContent side="top">
                   <span className="block max-w-xs">{item.tooltip}</span>
