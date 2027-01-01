@@ -3,10 +3,22 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { cn } from "cn"
 
+const LEAD_EASE = "cubic-bezier(0.22, 1.08, 0.36, 1)"
+const TRAIL_EASE = "cubic-bezier(0.32, 0.72, 0, 1)"
+
+interface IndicatorState {
+  left: number
+  right: number
+  direction: "left" | "right" | null
+  animate: boolean
+  moving: boolean
+}
+
 /**
- * Positions a sliding highlight pill behind the active child matching
- * `[aria-current="page"]` or `[aria-pressed="true"]` inside a `relative`
- * flex container.
+ * Positions a liquid-style sliding highlight pill behind the active child
+ * matching `[aria-current="page"]` or `[aria-pressed="true"]` inside a
+ * `relative` flex container. Leading and trailing edges travel on staggered
+ * curves so the pill stretches smoothly across tabs and settles like a droplet.
  */
 export function SlidingIndicator({
   activeKey,
@@ -18,11 +30,8 @@ export function SlidingIndicator({
   className?: string
 }) {
   const pillRef = useRef<HTMLSpanElement>(null)
-  const [state, setState] = useState<{
-    left: number
-    width: number
-    animate: boolean
-  } | null>(null)
+  const settleTimerRef = useRef<number | null>(null)
+  const [state, setState] = useState<IndicatorState | null>(null)
 
   useLayoutEffect(() => {
     const pill = pillRef.current
@@ -37,17 +46,52 @@ export function SlidingIndicator({
         setState(null)
         return
       }
-      setState((prev) => ({
-        left: active.offsetLeft,
-        width: active.offsetWidth,
-        animate: prev !== null,
-      }))
+      const nextLeft = active.offsetLeft
+      const nextRight =
+        container.scrollWidth - (active.offsetLeft + active.offsetWidth)
+
+      setState((prev) => {
+        if (!prev) {
+          return {
+            left: nextLeft,
+            right: nextRight,
+            direction: null,
+            animate: false,
+            moving: false,
+          }
+        }
+        const changed =
+          Math.abs(prev.left - nextLeft) > 1 ||
+          Math.abs(prev.right - nextRight) > 1
+        if (!changed) return prev
+
+        const direction = nextLeft > prev.left ? "right" : "left"
+        if (settleTimerRef.current !== null) {
+          window.clearTimeout(settleTimerRef.current)
+        }
+        settleTimerRef.current = window.setTimeout(() => {
+          setState((curr) => (curr ? { ...curr, moving: false } : null))
+        }, 440)
+
+        return {
+          left: nextLeft,
+          right: nextRight,
+          direction,
+          animate: true,
+          moving: true,
+        }
+      })
     }
 
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(container)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current)
+      }
+    }
   }, [activeKey])
 
   if (!state) {
@@ -60,19 +104,29 @@ export function SlidingIndicator({
     )
   }
 
+  const movingRight = state.direction === "right"
+  const leftTransition = movingRight
+    ? `left 460ms ${TRAIL_EASE}`
+    : `left 320ms ${LEAD_EASE}`
+  const rightTransition = movingRight
+    ? `right 320ms ${LEAD_EASE}`
+    : `right 460ms ${TRAIL_EASE}`
+
   return (
     <span
       ref={pillRef}
       aria-hidden="true"
       style={{
-        transform: `translateX(${state.left}px)`,
-        width: `${state.width}px`,
+        left: `${state.left}px`,
+        right: `${state.right}px`,
+        transition: state.animate
+          ? `${leftTransition}, ${rightTransition}, transform 220ms ${TRAIL_EASE}, box-shadow 260ms ${TRAIL_EASE}`
+          : undefined,
       }}
       className={cn(
-        "pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-md bg-background",
+        "pointer-events-none absolute top-0.5 bottom-0.5 rounded-md bg-background/95",
         variant === "elevated" ? "shadow-xs" : "border border-border",
-        state.animate &&
-          "transition-[transform,width] duration-200 ease-(--ease-ledger)",
+        state.moving && "scale-y-95 shadow-sm",
         className
       )}
     />
