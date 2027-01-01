@@ -83,7 +83,7 @@ function TableRow({
       data-slot="table-row"
       data-selected={selected || undefined}
       className={cn(
-        "border-b border-border/50 transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "group/row border-b border-border/50 transition-colors has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         clickable && "cursor-pointer",
         selected
           ? "border-l-2 border-l-primary bg-primary/12 hover:bg-primary/15"
@@ -101,12 +101,14 @@ function TableHead({
   size = "default",
   mono = false,
   tone = "default",
+  sticky = false,
   ...props
 }: React.ComponentProps<"th"> & {
   align?: "left" | "center" | "right"
   size?: "default" | "xs"
   mono?: boolean
   tone?: "default" | "muted"
+  sticky?: boolean
 }) {
   return (
     <th
@@ -119,6 +121,7 @@ function TableHead({
         size === "xs" && "h-9 text-xs",
         mono && "font-mono tabular-nums",
         tone === "muted" ? "text-muted-foreground" : "text-foreground",
+        sticky && "sticky left-0 z-10 border-r border-border/60 bg-card",
         className
       )}
       {...props}
@@ -133,6 +136,8 @@ function TableCell({
   mono = false,
   tone = "default",
   weight = "normal",
+  sticky = false,
+  selected = false,
   ...props
 }: React.ComponentProps<"td"> & {
   align?: "left" | "center" | "right"
@@ -140,6 +145,8 @@ function TableCell({
   mono?: boolean
   tone?: "default" | "muted" | "primary"
   weight?: "normal" | "medium" | "semibold" | "bold"
+  sticky?: boolean
+  selected?: boolean
 }) {
   return (
     <td
@@ -156,6 +163,10 @@ function TableCell({
         weight === "medium" && "font-medium",
         weight === "semibold" && "font-semibold",
         weight === "bold" && "font-bold",
+        sticky &&
+          (selected
+            ? "sticky left-0 z-10 border-r border-border/60 bg-card bg-linear-to-r from-primary/12 to-primary/12 group-hover/row:from-primary/15 group-hover/row:to-primary/15"
+            : "sticky left-0 z-10 border-r border-border/60 bg-card group-hover/row:bg-muted"),
         className
       )}
       {...props}
