@@ -86,16 +86,29 @@ const RecordsTable = dynamic(
   }
 )
 
+const EMPTY_RECORDS: CareerRecord[] = []
+
+type DatasetLoadState =
+  | { status: "loading" }
+  | { status: "ready"; records: CareerRecord[] }
+  | { status: "error"; message: string }
+
 /**
  * Primary interactive workspace component orchestrating dataset loading,
  * multi-dimensional filtering, analytics generation, and active tab rendering.
  */
 export function DashboardWorkspace() {
-  const [records, setRecords] = useState<CareerRecord[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const [datasetState, setDatasetState] = useState<DatasetLoadState>({
+    status: "loading",
+  })
   const [reloadToken, setReloadToken] = useState(0)
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null)
+
+  const records =
+    datasetState.status === "ready" ? datasetState.records : EMPTY_RECORDS
+  const loading = datasetState.status === "loading"
+  const loadError =
+    datasetState.status === "error" ? datasetState.message : null
 
   const [
     filter,
@@ -112,18 +125,18 @@ export function DashboardWorkspace() {
     loadCareerRecords()
       .then((data) => {
         if (cancelled) return
-        setRecords(data)
-        setLoading(false)
+        setDatasetState({ status: "ready", records: data })
       })
       .catch((err) => {
         if (cancelled) return
         console.error("Failed to load dataset:", err)
-        setLoadError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load compensation records."
-        )
-        setLoading(false)
+        setDatasetState({
+          status: "error",
+          message:
+            err instanceof Error
+              ? err.message
+              : "Unable to load compensation records.",
+        })
       })
     return () => {
       cancelled = true
@@ -253,8 +266,7 @@ export function DashboardWorkspace() {
               variant="outline"
               size="sm"
               onClick={() => {
-                setLoading(true)
-                setLoadError(null)
+                setDatasetState({ status: "loading" })
                 setReloadToken((token) => token + 1)
               }}
             >

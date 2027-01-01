@@ -120,14 +120,12 @@ export function FilterBar({
   )
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   const [searchInput, setSearchInput] = React.useState(filter.searchQuery || "")
-  const pendingQueriesRef = React.useRef<Set<string>>(new Set())
+  const lastEmittedQueryRef = React.useRef(filter.searchQuery || "")
 
   React.useEffect(() => {
     const incoming = filter.searchQuery || ""
-    if (pendingQueriesRef.current.has(incoming)) {
-      pendingQueriesRef.current.delete(incoming)
-      return
-    }
+    if (incoming === lastEmittedQueryRef.current) return
+    lastEmittedQueryRef.current = incoming
     setSearchInput(incoming)
   }, [filter.searchQuery])
 
@@ -168,7 +166,7 @@ export function FilterBar({
     const timer = setTimeout(() => {
       const trimmed = searchInput.trim()
       if (trimmed !== (filterRef.current.searchQuery || "").trim()) {
-        pendingQueriesRef.current.add(trimmed)
+        lastEmittedQueryRef.current = trimmed
         onChange({ ...filterRef.current, searchQuery: trimmed })
       }
     }, 150)
@@ -212,7 +210,7 @@ export function FilterBar({
   const resetFilters = () => {
     setSearchInput("")
     if (filter.searchQuery) {
-      pendingQueriesRef.current.add("")
+      lastEmittedQueryRef.current = ""
     }
     onChange({
       ...filter,
@@ -255,7 +253,7 @@ export function FilterBar({
                 onClick={() => {
                   setSearchInput("")
                   if (filterRef.current.searchQuery) {
-                    pendingQueriesRef.current.add("")
+                    lastEmittedQueryRef.current = ""
                   }
                   onChange({ ...filterRef.current, searchQuery: "" })
                   searchInputRef.current?.focus()

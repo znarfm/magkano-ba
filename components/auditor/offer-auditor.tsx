@@ -147,6 +147,16 @@ function createMessageId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+type ModelListState =
+  | { status: "idle" }
+  | { status: "ready"; key: string; models: GeminiModelOption[] }
+  | { status: "error"; key: string }
+
+type AuditorTurnState =
+  | { status: "idle" }
+  | { status: "submitting"; kind: "audit" | "reply" }
+  | { status: "error"; message: string }
+
 export function OfferAuditor({
   currentStats,
   salaryValues = [],
@@ -163,8 +173,9 @@ export function OfferAuditor({
     "ph_career_gemini_model",
     GEMINI_MODEL
   )
-  const [fetchedModels, setFetchedModels] = useState<GeminiModelOption[]>([])
-  const [modelsLoadingKey, setModelsLoadingKey] = useState<string | null>(null)
+  const [modelState, setModelState] = useState<ModelListState>({
+    status: "idle",
+  })
   const [role, setRole] = useState<string>("Software Engineer")
   const [yoe, setYoe] = useState<number>(2)
   const [monthlyOffer, setMonthlyOffer] = useState<number>(50000)
@@ -182,13 +193,18 @@ export function OfferAuditor({
   const [replyInput, setReplyInput] = useState<string>("")
   const [pendingAttachment, setPendingAttachment] =
     useState<AuditAttachment | null>(null)
-  const [loading, setLoading] = useState<boolean>(false)
-  const [error, setError] = useState<string | null>(null)
+  const [turnState, setTurnState] = useState<AuditorTurnState>({
+    status: "idle",
+  })
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [tokenUsage, setTokenUsage] = useLocalStorage<AuditTokenUsage | null>(
     "ph_career_auditor_token_usage",
     null
   )
+  const turnRequestIdRef = useRef(0)
+
+  const loading = turnState.status === "submitting"
+  const error = turnState.status === "error" ? turnState.message : null
 
   const handleCopyMessage = async (id: string, text: string) => {
     try {
@@ -198,7 +214,10 @@ export function OfferAuditor({
         setCopiedId((prev) => (prev === id ? null : prev))
       }, 2000)
     } catch {
-      setError("Could not copy to clipboard.")
+      setTurnState({
+        status: "error",
+        message: "Could not copy to clipboard.",
+      })
     }
   }
 
@@ -213,14 +232,12 @@ export function OfferAuditor({
     listGeminiTextModels(trimmedApiKey)
       .then((models) => {
         if (!cancelled) {
-          setFetchedModels(models)
-          setModelsLoadingKey(trimmedApiKey)
+          setModelState({ status: "ready", key: trimmedApiKey, models })
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setFetchedModels([])
-          setModelsLoadingKey(trimmedApiKey)
+          setModelState({ status: "error", key: trimmedApiKey })
         }
       })
     return () => {
@@ -228,10 +245,15 @@ export function OfferAuditor({
     }
   }, [trimmedApiKey])
 
-  const modelsLoading = hasSavedKey && modelsLoadingKey !== trimmedApiKey
+  const modelsLoading =
+    hasSavedKey &&
+    (modelState.status === "idle" || modelState.key !== trimmedApiKey)
   const availableModels =
-    hasSavedKey && fetchedModels.length > 0
-      ? fetchedModels
+    hasSavedKey &&
+    modelState.status === "ready" &&
+    modelState.key === trimmedApiKey &&
+    modelState.models.length > 0
+      ? modelState.models
       : FALLBACK_GEMINI_MODELS
 
   const activeModelOption = availableModels.find((m) => m.id === selectedModel)
@@ -245,14 +267,16 @@ export function OfferAuditor({
     e.target.value = ""
     if (!file) return
 
-    setError(null)
+    setTurnState({ status: "idle" })
     try {
       const attachment = await readAttachmentFile(file)
       setPendingAttachment(attachment)
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Unable to read uploaded file."
-      )
+      setTurnState({
+        status: "error",
+        message:
+          err instanceof Error ? err.message : "Unable to read uploaded file.",
+      })
     }
   }
 
@@ -283,17 +307,20 @@ export function OfferAuditor({
 
   const handleRunAudit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
+    if (turnState.status === "submitting") return
 
     if (!apiKey.trim()) {
-      setError(
-        "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser)."
-      )
+      setTurnState({
+        status: "error",
+        message:
+          "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser).",
+      })
       return
     }
 
+    const requestId = ++turnRequestIdRef.current
     try {
-      setLoading(true)
+      setTurnState({ status: "submitting", kind: "audit" })
       const payload = buildCurrentPayload()
       const attachment = pendingAttachment
       const userPrompt = attachment
@@ -331,6 +358,7 @@ export function OfferAuditor({
         model: selectedModel,
       })
 
+      if (requestId !== turnRequestIdRef.current) return
       if (result.usage) setTokenUsage(result.usage)
       setMessages([
         userMsg,
@@ -342,14 +370,16 @@ export function OfferAuditor({
           durationMs: result.durationMs,
         },
       ])
+      setTurnState({ status: "idle" })
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Audit failed. Check your API key and network."
-      )
-    } finally {
-      setLoading(false)
+      if (requestId !== turnRequestIdRef.current) return
+      setTurnState({
+        status: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Audit failed. Check your API key and network.",
+      })
     }
   }
 
@@ -358,22 +388,25 @@ export function OfferAuditor({
     overridePrompt?: string
   ) => {
     e?.preventDefault()
-    setError(null)
+    if (turnState.status === "submitting") return
 
     const trimmed = (overridePrompt ?? replyInput).trim()
     if (!trimmed && !pendingAttachment) return
 
     if (!apiKey.trim()) {
-      setError(
-        "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser)."
-      )
+      setTurnState({
+        status: "error",
+        message:
+          "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser).",
+      })
       return
     }
 
+    const requestId = ++turnRequestIdRef.current
     try {
-      setLoading(true)
+      setTurnState({ status: "submitting", kind: "reply" })
       let activeSystemPrompt = systemPrompt
-      let baseHistory = messages
+      const baseHistory = messages
 
       // If user starts chatting directly without running the form first, seed grounded context.
       if (!activeSystemPrompt) {
@@ -413,6 +446,7 @@ export function OfferAuditor({
             model: selectedModel,
           })
 
+          if (requestId !== turnRequestIdRef.current) return
           if (result.usage) setTokenUsage(result.usage)
           setMessages([
             userMsg,
@@ -424,6 +458,7 @@ export function OfferAuditor({
               durationMs: result.durationMs,
             },
           ])
+          setTurnState({ status: "idle" })
           return
         }
       }
@@ -460,6 +495,7 @@ export function OfferAuditor({
         model: selectedModel,
       })
 
+      if (requestId !== turnRequestIdRef.current) return
       if (result.usage) setTokenUsage(result.usage)
       setMessages([
         ...nextHistory,
@@ -471,24 +507,27 @@ export function OfferAuditor({
           durationMs: result.durationMs,
         },
       ])
+      setTurnState({ status: "idle" })
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Reply failed. Check your API key and network."
-      )
-    } finally {
-      setLoading(false)
+      if (requestId !== turnRequestIdRef.current) return
+      setTurnState({
+        status: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Reply failed. Check your API key and network.",
+      })
     }
   }
 
   const handleResetChat = () => {
+    turnRequestIdRef.current += 1
     setMessages([])
     setSystemPrompt(null)
     setReplyInput("")
     setPendingAttachment(null)
     setTokenUsage(null)
-    setError(null)
+    setTurnState({ status: "idle" })
   }
 
   const instantArbitrage = useMemo(
