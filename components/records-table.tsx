@@ -40,7 +40,6 @@ import {
   IconChevronRight,
   IconChevronLeft,
   IconArrowUp,
-  IconArrowDown,
 } from "@tabler/icons-react"
 
 interface RecordsTableProps {
@@ -274,18 +273,14 @@ export function RecordsTable({
                   className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span>Role Title</span>
-                  {sortBy === "rawTitle" &&
-                    (sortOrder === "asc" ? (
-                      <IconArrowUp
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <IconArrowDown
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ))}
+                  {sortBy === "rawTitle" && (
+                    <IconArrowUp
+                      className={`size-3 text-primary transition-transform duration-150 ease-(--ease-ledger) ${
+                        sortOrder === "desc" ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </TableHead>
 
@@ -311,18 +306,14 @@ export function RecordsTable({
                   className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span>Experience</span>
-                  {sortBy === "yoeYears" &&
-                    (sortOrder === "asc" ? (
-                      <IconArrowUp
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <IconArrowDown
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ))}
+                  {sortBy === "yoeYears" && (
+                    <IconArrowUp
+                      className={`size-3 text-primary transition-transform duration-150 ease-(--ease-ledger) ${
+                        sortOrder === "desc" ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </TableHead>
 
@@ -345,18 +336,14 @@ export function RecordsTable({
                   className="ml-auto flex min-h-6 items-center justify-end gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span>{salaryHeaderLabel}</span>
-                  {sortBy === "salary" &&
-                    (sortOrder === "asc" ? (
-                      <IconArrowUp
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <IconArrowDown
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ))}
+                  {sortBy === "salary" && (
+                    <IconArrowUp
+                      className={`size-3 text-primary transition-transform duration-150 ease-(--ease-ledger) ${
+                        sortOrder === "desc" ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </TableHead>
 
@@ -378,18 +365,14 @@ export function RecordsTable({
                   className="flex min-h-6 items-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span>University</span>
-                  {sortBy === "schoolCanonical" &&
-                    (sortOrder === "asc" ? (
-                      <IconArrowUp
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <IconArrowDown
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ))}
+                  {sortBy === "schoolCanonical" && (
+                    <IconArrowUp
+                      className={`size-3 text-primary transition-transform duration-150 ease-(--ease-ledger) ${
+                        sortOrder === "desc" ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </TableHead>
 
@@ -412,18 +395,14 @@ export function RecordsTable({
                   className="mx-auto flex min-h-6 items-center justify-center gap-1 rounded transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span>Year</span>
-                  {sortBy === "cohortYear" &&
-                    (sortOrder === "asc" ? (
-                      <IconArrowUp
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <IconArrowDown
-                        className="size-3 text-primary"
-                        aria-hidden="true"
-                      />
-                    ))}
+                  {sortBy === "cohortYear" && (
+                    <IconArrowUp
+                      className={`size-3 text-primary transition-transform duration-150 ease-(--ease-ledger) ${
+                        sortOrder === "desc" ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </TableHead>
 

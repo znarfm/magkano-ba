@@ -357,9 +357,11 @@ export function FilterBar({
               <IconAdjustmentsHorizontal className="size-3.5 text-muted-foreground" />
               <span className="text-xs">More Filters</span>
               {extraFilterCount > 0 && (
-                <Badge variant="default" size="count" mono className="ml-0.5">
-                  {extraFilterCount}
-                </Badge>
+                <span className="ml-0.5 inline-flex animate-in duration-160 ease-(--ease-ledger) fade-in-0 zoom-in-75">
+                  <Badge variant="default" size="count" mono>
+                    {extraFilterCount}
+                  </Badge>
+                </span>
               )}
             </PopoverTrigger>
             <PopoverContent align="start" className="w-76">
@@ -511,17 +513,19 @@ export function FilterBar({
           </Popover>
 
           {isFiltered && (
-            <Button
-              id="filter-reset-btn"
-              type="button"
-              variant="ghost"
-              size="sm"
-              tone="muted"
-              onClick={resetFilters}
-            >
+            <span className="inline-flex animate-in duration-160 ease-(--ease-ledger) fade-in-0 zoom-in-95">
+              <Button
+                id="filter-reset-btn"
+                type="button"
+                variant="ghost"
+                size="sm"
+                tone="muted"
+                onClick={resetFilters}
+              >
               <IconRotateClockwise className="size-3" />
               <span>Reset</span>
             </Button>
+            </span>
           )}
         </div>
 

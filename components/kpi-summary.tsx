@@ -118,7 +118,8 @@ export function KpiSummary({
           </div>
 
           <div
-            className={`mt-2 font-mono font-bold tracking-tight text-foreground tabular-nums ${
+            key={item.value}
+            className={`mt-2 animate-in font-mono font-bold tracking-tight text-foreground tabular-nums duration-180 fade-in-0 ${
               item.isRange
                 ? "text-lg xl:text-2xl"
                 : "text-xl sm:text-2xl"

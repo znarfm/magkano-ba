@@ -953,9 +953,10 @@ export function OfferAuditor({
                               key={msg.id}
                               scrollAnchor={idx === messages.length - 1}
                             >
-                              <Message
-                                align={msg.role === "user" ? "end" : "start"}
-                              >
+                              <div className="animate-in duration-200 ease-(--ease-ledger) fade-in-0 slide-in-from-bottom-2">
+                                <Message
+                                  align={msg.role === "user" ? "end" : "start"}
+                                >
                                 <MessageAvatar className="size-7">
                                   {msg.role === "model" ? (
                                     <IconRobot className="size-3.5 text-primary" />
@@ -1084,6 +1085,7 @@ export function OfferAuditor({
                                   </MessageFooter>
                                 </MessageContent>
                               </Message>
+                              </div>
                             </MessageScrollerItem>
                           ))}
 
@@ -1144,7 +1146,7 @@ export function OfferAuditor({
                 )}
 
                 {pendingAttachment && (
-                  <div className="mb-2 flex items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs">
+                  <div className="mb-2 flex animate-in items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs duration-180 ease-(--ease-ledger) fade-in-0 zoom-in-95">
                     <div className="flex min-w-0 items-center gap-1.5">
                       {pendingAttachment.mimeType === "application/pdf" ? (
                         <IconFileTypePdf className="size-4 shrink-0 text-primary" />

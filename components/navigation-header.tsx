@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { MethodologyModal } from "@/components/methodology-modal"
+import { SlidingIndicator } from "@/components/ui/sliding-indicator"
 import {
   IconChartLine,
   IconBuildingArch,
@@ -156,8 +157,9 @@ export function NavigationHeader({
         <div className="relative w-full md:w-auto">
           <nav
             aria-label="Primary workspace navigation"
-            className="flex w-full [scrollbar-width:none] items-center gap-0.5 overflow-x-auto rounded-lg border border-border/80 bg-muted/50 p-0.5 pr-6 md:w-auto md:pr-0.5 [&::-webkit-scrollbar]:hidden"
+            className="relative flex w-full [scrollbar-width:none] items-center gap-0.5 overflow-x-auto rounded-lg border border-border/80 bg-muted/50 p-0.5 pr-6 md:w-auto md:pr-0.5 [&::-webkit-scrollbar]:hidden"
           >
+          <SlidingIndicator activeKey={activeTab} variant="elevated" />
           {DASHBOARD_VIEWS.map((view) => {
             const Icon = view.icon
             const isActive = activeTab === view.tab
@@ -170,9 +172,9 @@ export function NavigationHeader({
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onTabChange(view.tab)}
-                  className={`transition-press inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
+                  className={`transition-press relative z-10 inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
                     isActive
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -192,9 +194,9 @@ export function NavigationHeader({
                 id={`nav-tab-${view.tab}`}
                 href={getDashboardHref(view.tab)}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
+                className={`transition-press relative z-10 inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
                   isActive
-                    ? "bg-background text-foreground shadow-xs"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
