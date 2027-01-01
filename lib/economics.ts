@@ -156,14 +156,20 @@ export function computeCompensationView(
   return Math.max(0, annualNet / 12)
 }
 
+export const DEFAULT_LOCAL_BENEFITS = {
+  guaranteedMonths: 13,
+  monthlyAllowancePhp: 2000,
+  hmoValueAnnualPhp: 24000,
+} as const
+
 /**
  * Calculates net arbitrage parity between PH Local and Foreign Remote.
  */
 export function calculateNetArbitrage(
   localMonthlyGross: number,
-  localGuaranteedMonths = 13,
-  localMonthlyAllowance = 0,
-  localHmoValueAnnual = 24000
+  localGuaranteedMonths: number = DEFAULT_LOCAL_BENEFITS.guaranteedMonths,
+  localMonthlyAllowance: number = DEFAULT_LOCAL_BENEFITS.monthlyAllowancePhp,
+  localHmoValueAnnual: number = DEFAULT_LOCAL_BENEFITS.hmoValueAnnualPhp
 ): ArbitrageComparison {
   const bonusMonths = Math.max(0, localGuaranteedMonths - 12)
   const bonusPay = bonusMonths * localMonthlyGross
@@ -194,13 +200,17 @@ export function calculateNetArbitrage(
   }
 
   let low = 0
-  let high = Math.max(
-    localMonthlyGross * 2.5,
-    localMonthlyNetEquivalent * 1.5,
-    10000
-  )
-  while (getRemoteNet(high) < localMonthlyNetEquivalent && high < 10_000_000) {
-    high *= 2
+  let high = Math.max(localMonthlyGross, localMonthlyNetEquivalent, 10000)
+  if (localMonthlyNetEquivalent <= 0) {
+    high = 0
+  } else {
+    while (
+      getRemoteNet(high) < localMonthlyNetEquivalent &&
+      Number.isFinite(high) &&
+      high < 1e12
+    ) {
+      high *= 2
+    }
   }
   for (let i = 0; i < 48; i++) {
     const mid = (low + high) / 2

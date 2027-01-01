@@ -391,6 +391,47 @@ describe("Seam 2: Economic & Tax Math Engine", () => {
       )
     ).toBeLessThanOrEqual(50)
   })
+
+  it("preserves solver convergence and statutory monotonicity invariants", () => {
+    let prevEmp = 0
+    let prevCon = 0
+    for (let gross = 0; gross <= 500000; gross += 5000) {
+      const emp = computeEmployeeStatutory(gross).total
+      const con = computeContractorStatutory(gross).total
+      expect(emp).toBeGreaterThanOrEqual(prevEmp)
+      expect(con).toBeGreaterThanOrEqual(prevCon)
+      prevEmp = emp
+      prevCon = con
+    }
+
+    const grosses = [12000, 25000, 50000, 120000, 350000, 900000]
+    const monthsList = [12, 13, 15, 18]
+    const allowances = [0, 2000, 15000]
+    const hmos = [0, 24000, 100000]
+    for (const gross of grosses) {
+      for (const months of monthsList) {
+        for (const allowance of allowances) {
+          for (const hmo of hmos) {
+            const arb = calculateNetArbitrage(gross, months, allowance, hmo)
+            expect(
+              Math.abs(
+                arb.remoteMonthlyNetEquivalent - arb.localMonthlyNetEquivalent
+              )
+            ).toBeLessThanOrEqual(50)
+          }
+        }
+      }
+    }
+
+    // Zero-gross with benefits still converges cleanly
+    const zeroGrossWithBenefits = calculateNetArbitrage(0, 13, 2000, 24000)
+    expect(
+      Math.abs(
+        zeroGrossWithBenefits.remoteMonthlyNetEquivalent -
+          zeroGrossWithBenefits.localMonthlyNetEquivalent
+      )
+    ).toBeLessThanOrEqual(50)
+  })
 })
 
 describe("Seam 3: Client Analytical Query & Percentile Engine", () => {

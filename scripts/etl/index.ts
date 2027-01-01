@@ -391,6 +391,23 @@ function getP75(values: number[]): number {
   return sorted[low] * (1 - weight) + sorted[high] * weight
 }
 
+function isRemoteScope(scope: WorkScope): boolean {
+  return scope === "FOREIGN_REMOTE" || scope === "LIKELY_REMOTE_INTL"
+}
+
+function applyScopeDefaults(record: CareerRecord): CareerRecord {
+  if (
+    isRemoteScope(record.workScope) &&
+    record.benefits.guaranteedMonths === 13
+  ) {
+    return {
+      ...record,
+      benefits: { ...record.benefits, guaranteedMonths: 12 },
+    }
+  }
+  return record
+}
+
 /**
  * Re-tags PH_LOCAL records as LIKELY_REMOTE_INTL when their median monthly gross exceeds
  * 3.0 * P75 of their (macroIndustry, seniorityBand, cohortYear) cohort, falling back to
@@ -440,14 +457,10 @@ export function tagCohortOutliers(records: CareerRecord[]): CareerRecord[] {
         ? r.nominalMonthlyGrossPhp.median > 3.0 * p75
         : r.nominalMonthlyGrossPhp.median >= 300000
     if (isOutlier) {
-      return {
+      return applyScopeDefaults({
         ...r,
         workScope: "LIKELY_REMOTE_INTL" as const,
-        benefits:
-          r.benefits.guaranteedMonths === 13
-            ? { ...r.benefits, guaranteedMonths: 12 }
-            : r.benefits,
-      }
+      })
     }
     return r
   })
@@ -1048,8 +1061,8 @@ export function runETL() {
     console.log(`Ingested ${cpiCount} records from Career Path Info.`)
   }
 
-  // 3. Tag high-earner PH_LOCAL cohort outliers as LIKELY_REMOTE_INTL
-  const taggedRecords = tagCohortOutliers(records)
+  // 3. Tag high-earner PH_LOCAL cohort outliers as LIKELY_REMOTE_INTL and normalize scope defaults
+  const taggedRecords = tagCohortOutliers(records).map(applyScopeDefaults)
 
   // 4. Write compiled records to public/data/records.json
   const outDir = path.resolve("public/data")

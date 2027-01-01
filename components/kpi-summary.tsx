@@ -33,7 +33,7 @@ export function KpiSummary({
   cpiAdjusted,
   takeHomeParity,
 }: KpiSummaryProps) {
-  const arbitrage = calculateNetArbitrage(grossMedian || 0, 13, 2000, 24000)
+  const arbitrage = calculateNetArbitrage(grossMedian || 0)
   const hasNegotiationData =
     negotiationLift.negotiatedCount > 0 &&
     negotiationLift.nonNegotiatedCount > 0

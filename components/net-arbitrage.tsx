@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { calculateNetArbitrage } from "@/lib/economics"
+import { DEFAULT_LOCAL_BENEFITS, calculateNetArbitrage } from "@/lib/economics"
 import { prepareStackedArbitrageData } from "@/lib/chart-adapters"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Slider } from "@/components/ui/slider"
@@ -51,9 +51,15 @@ const chartConfig = {
 
 export function NetArbitrageSimulator() {
   const [localGross, setLocalGross] = useState<number>(60000)
-  const [guaranteedMonths, setGuaranteedMonths] = useState<number>(13)
-  const [allowance, setAllowance] = useState<number>(2000)
-  const [hmoAnnual, setHmoAnnual] = useState<number>(24000)
+  const [guaranteedMonths, setGuaranteedMonths] = useState<number>(
+    DEFAULT_LOCAL_BENEFITS.guaranteedMonths
+  )
+  const [allowance, setAllowance] = useState<number>(
+    DEFAULT_LOCAL_BENEFITS.monthlyAllowancePhp
+  )
+  const [hmoAnnual, setHmoAnnual] = useState<number>(
+    DEFAULT_LOCAL_BENEFITS.hmoValueAnnualPhp
+  )
 
   const result = calculateNetArbitrage(
     localGross || 0,

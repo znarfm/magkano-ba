@@ -271,7 +271,7 @@ export function OfferAuditor({
       )
     }
 
-    const arbitrage = calculateNetArbitrage(monthlyOffer, 13, 2000, 24000)
+    const arbitrage = calculateNetArbitrage(monthlyOffer)
     return buildGroundedAuditPrompt(
       profileResult.data,
       currentStats,
@@ -492,7 +492,7 @@ export function OfferAuditor({
   }
 
   const instantArbitrage = useMemo(
-    () => calculateNetArbitrage(monthlyOffer, 13, 2000, 24000),
+    () => calculateNetArbitrage(monthlyOffer),
     [monthlyOffer]
   )
   const comparableOffer = computeCompensationView(
