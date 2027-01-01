@@ -495,28 +495,24 @@ export function OfferAuditor({
     () => calculateNetArbitrage(monthlyOffer, 13, 2000, 24000),
     [monthlyOffer]
   )
-  const comparableOffer = useMemo(
-    () =>
-      computeCompensationView(
-        {
-          cohortYear: 2026,
-          workScope,
-          nominalMonthlyGrossPhp: {
-            min: monthlyOffer,
-            median: monthlyOffer,
-            max: monthlyOffer,
-          },
-          benefits: {
-            guaranteedMonths: workScope === "FOREIGN_REMOTE" ? 12 : 13,
-            monthlyAllowancePhp: 0,
-            hmoCoveragePhp: null,
-            vacationLeaveDays: null,
-            rawBenefitsSummary: null,
-          },
-        },
-        { cpiAdjusted: false, takeHomeParity }
-      ),
-    [takeHomeParity, monthlyOffer, workScope]
+  const comparableOffer = computeCompensationView(
+    {
+      cohortYear: 2026,
+      workScope,
+      nominalMonthlyGrossPhp: {
+        min: monthlyOffer,
+        median: monthlyOffer,
+        max: monthlyOffer,
+      },
+      benefits: {
+        guaranteedMonths: workScope === "FOREIGN_REMOTE" ? 12 : 13,
+        monthlyAllowancePhp: 0,
+        hmoCoveragePhp: null,
+        vacationLeaveDays: null,
+        rawBenefitsSummary: null,
+      },
+    },
+    { cpiAdjusted: false, takeHomeParity }
   )
 
   const getOfferTierLabel = () => {
@@ -527,10 +523,7 @@ export function OfferAuditor({
   }
 
   const tierLabel = getOfferTierLabel()
-  const percentileRank = useMemo(
-    () => computePercentileRank(salaryValues, comparableOffer),
-    [salaryValues, comparableOffer]
-  )
+  const percentileRank = computePercentileRank(salaryValues, comparableOffer)
 
   return (
     <Card variant="flat" className="overflow-hidden">

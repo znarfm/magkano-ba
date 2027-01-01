@@ -16,7 +16,9 @@ export default function Error({
   }, [error])
 
   const digest =
-    error instanceof Error && "digest" in error && typeof error.digest === "string"
+    error instanceof Error &&
+    "digest" in error &&
+    typeof error.digest === "string"
       ? error.digest
       : null
 
