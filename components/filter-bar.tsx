@@ -26,6 +26,11 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
   IconSearch,
   IconX,
   IconBuilding,
@@ -228,9 +233,9 @@ export function FilterBar({
 
   return (
     <div className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 py-2 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 lg:flex-nowrap">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 xl:flex-nowrap">
         {/* Primary Inline Filters */}
-        <div className="flex flex-1 flex-wrap items-center gap-2 lg:flex-nowrap">
+        <div className="flex flex-1 flex-wrap items-center gap-2 xl:flex-nowrap">
           <div className="relative min-w-[170px] flex-1 sm:max-w-56">
             <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -241,12 +246,20 @@ export function FilterBar({
               surface="card"
               hasLeadingIcon
               hasTrailingAction
+              aria-keyshortcuts="/"
               aria-label="Search job title, university, or skill"
               placeholder="Search role, school, skill..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
             />
-            {searchInput && (
+            {!searchInput ? (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-border bg-muted px-1 py-0.5 font-mono text-xs leading-none text-muted-foreground sm:inline-block"
+              >
+                /
+              </kbd>
+            ) : (
               <button
                 id="filter-search-clear"
                 type="button"
@@ -259,7 +272,7 @@ export function FilterBar({
                   searchInputRef.current?.focus()
                 }}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:right-2 md:size-5"
               >
                 <IconX className="size-3.5" />
               </button>
@@ -502,7 +515,7 @@ export function FilterBar({
               id="filter-reset-btn"
               type="button"
               variant="ghost"
-              size="xs"
+              size="sm"
               tone="muted"
               onClick={resetFilters}
             >
@@ -515,49 +528,70 @@ export function FilterBar({
         {/* Economic Toggles & Sample Count */}
         <div className="flex shrink-0 items-center gap-2">
           <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
-            <button
-              id="filter-toggle-cpi"
-              type="button"
-              title="Adjust compensation to 2026 purchasing power using PSA CPI (134.5)"
-              aria-label="Adjust compensation to 2026 purchasing power using PSA CPI"
-              aria-pressed={filter.cpiAdjusted}
-              onClick={() =>
-                onChange({ ...filter, cpiAdjusted: !filter.cpiAdjusted })
-              }
-              className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
-                filter.cpiAdjusted
-                  ? "bg-accent text-accent-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <IconTrendingUp className="size-3" />
-              <span>{filter.cpiAdjusted ? "2026 CPI" : "Nominal"}</span>
-            </button>
-            <button
-              id="filter-toggle-parity"
-              type="button"
-              title="Estimate monthly net take-home pay after TRAIN tax and statutory deductions"
-              aria-label="Estimate monthly net take-home pay after TRAIN tax and statutory deductions"
-              aria-pressed={filter.takeHomeParity}
-              onClick={() =>
-                onChange({ ...filter, takeHomeParity: !filter.takeHomeParity })
-              }
-              className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
-                filter.takeHomeParity
-                  ? "bg-accent text-accent-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <IconReceipt2 className="size-3" />
-              <span>{filter.takeHomeParity ? "Net Pay" : "Gross"}</span>
-            </button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    id="filter-toggle-cpi"
+                    type="button"
+                    aria-label="Adjust compensation to 2026 purchasing power using PSA CPI"
+                    aria-pressed={filter.cpiAdjusted}
+                    onClick={() =>
+                      onChange({ ...filter, cpiAdjusted: !filter.cpiAdjusted })
+                    }
+                    className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
+                      filter.cpiAdjusted
+                        ? "bg-accent text-accent-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  />
+                }
+              >
+                <IconTrendingUp className="size-3" />
+                <span>{filter.cpiAdjusted ? "2026 CPI" : "Nominal"}</span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                Adjust compensation to 2026 purchasing power using PSA CPI
+                (134.5)
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    id="filter-toggle-parity"
+                    type="button"
+                    aria-label="Estimate monthly net take-home pay after TRAIN tax and statutory deductions"
+                    aria-pressed={filter.takeHomeParity}
+                    onClick={() =>
+                      onChange({
+                        ...filter,
+                        takeHomeParity: !filter.takeHomeParity,
+                      })
+                    }
+                    className={`inline-flex min-h-9 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-0 md:py-1 ${
+                      filter.takeHomeParity
+                        ? "bg-accent text-accent-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  />
+                }
+              >
+                <IconReceipt2 className="size-3" />
+                <span>{filter.takeHomeParity ? "Net Pay" : "Gross"}</span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                Estimate monthly net take-home pay after TRAIN tax and statutory
+                deductions
+              </TooltipContent>
+            </Tooltip>
           </div>
 
           <div className="rounded-lg border border-border/80 bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground tabular-nums">
             <span className="font-semibold text-foreground">
               {filteredCount.toLocaleString()}
             </span>
-            <span className="text-muted-foreground/70">
+            <span className="text-muted-foreground">
               {" / "}
               {totalCount.toLocaleString()}
             </span>

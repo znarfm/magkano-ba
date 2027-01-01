@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useId } from "react"
 import type { PercentileStats, SeniorityBand } from "@/lib/types"
 import {
   prepareSeniorityCurveData,
@@ -50,9 +50,14 @@ export function PercentileExplorer({
   cpiAdjusted,
   takeHomeParity,
 }: PercentileExplorerProps) {
-  const chartData = prepareSeniorityCurveData(bySeniority)
+  const chartData = prepareSeniorityCurveData(bySeniority).map((d) => ({
+    ...d,
+    iqrRange: [d.p25, d.p75] as [number, number],
+  }))
+  const gradientId = `iqr-gradient-${useId().replace(/:/g, "")}`
   const lowSampleBands = chartData.filter((d) => d.isLowSample)
   const isEmpty = chartData.every((d) => d.count === 0)
+  const activeBands = chartData.filter((d) => d.count > 0).length
 
   return (
     <Card variant="flat">
@@ -112,13 +117,19 @@ export function PercentileExplorer({
               </div>
             )}
 
-            <ChartContainer config={chartConfig} className="h-[290px] w-full">
+            <ChartContainer
+              config={chartConfig}
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- composite SVG chart container
+              role="img"
+              aria-label={`Career compensation progression curve (${cpiAdjusted ? "2026 CPI" : "Nominal"}, ${takeHomeParity ? "Net" : "Gross"}) showing P25, median P50, and P75 across ${activeBands} seniority bands`}
+              className="h-[290px] w-full"
+            >
               <ComposedChart
                 data={chartData}
                 margin={{ top: 10, right: 12, left: 4, bottom: 0 }}
               >
                 <defs>
-                  <linearGradient id="iqrGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="5%"
                       stopColor="var(--color-p50)"
@@ -143,6 +154,7 @@ export function PercentileExplorer({
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
+                  tickFormatter={(val: string) => val.replace(/ \(.+\)$/, "")}
                 />
                 <YAxis
                   stroke="var(--muted-foreground)"
@@ -201,15 +213,10 @@ export function PercentileExplorer({
                 />
                 <Area
                   type="monotone"
-                  dataKey="p75"
-                  stroke="transparent"
-                  fill="url(#iqrGradient)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="p25"
-                  stroke="transparent"
-                  fill="var(--card)"
+                  dataKey="iqrRange"
+                  stroke="none"
+                  fill={`url(#${gradientId})`}
+                  activeDot={false}
                 />
                 <Line
                   type="monotone"

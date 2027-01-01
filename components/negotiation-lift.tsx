@@ -11,6 +11,7 @@ import {
 import { prepareNegotiationChartData } from "@/lib/chart-adapters"
 import { formatPhp, formatPhpK } from "@/lib/utils"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from "recharts"
+import { IconAlertCircle } from "@tabler/icons-react"
 
 interface NegotiationLiftProps {
   lift: {
@@ -35,6 +36,8 @@ const chartConfig = {
 export function NegotiationLift({ lift }: NegotiationLiftProps) {
   const chartData = prepareNegotiationChartData(lift)
   const hasData = lift.negotiatedCount > 0 && lift.nonNegotiatedCount > 0
+  const isLowSample =
+    hasData && (lift.negotiatedCount < 5 || lift.nonNegotiatedCount < 5)
 
   return (
     <Card variant="flat" className="flex h-full flex-col justify-between">
@@ -56,12 +59,38 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
       >
         <div className="flex flex-1 flex-col justify-between space-y-4">
           {!hasData ? (
-            <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
-              Insufficient negotiation records in current filter slice.
+            <div className="flex h-[195px] flex-col items-center justify-center space-y-2 rounded-xl border border-dashed border-border p-6 text-center">
+              <IconAlertCircle className="size-6 text-muted-foreground" />
+              <div className="text-xs font-medium text-foreground">
+                Insufficient negotiation records in current filter slice
+              </div>
             </div>
           ) : (
             <>
-              <ChartContainer config={chartConfig} className="h-[195px] w-full">
+              {isLowSample && (
+                <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+                  <IconAlertCircle className="size-3.5 shrink-0 text-primary" />
+                  <span>Low sample size (&lt;5 records):</span>
+                  {lift.negotiatedCount < 5 && (
+                    <Badge variant="secondary" size="compact" mono>
+                      Negotiated (n={lift.negotiatedCount})
+                    </Badge>
+                  )}
+                  {lift.nonNegotiatedCount < 5 && (
+                    <Badge variant="secondary" size="compact" mono>
+                      Initial (n={lift.nonNegotiatedCount})
+                    </Badge>
+                  )}
+                </div>
+              )}
+
+              <ChartContainer
+                config={chartConfig}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- composite SVG chart container
+                role="img"
+                aria-label={`Negotiation lift bar chart: negotiated median ${formatPhp(lift.negotiatedMedian)} per month (n=${lift.negotiatedCount}) vs accepted initial offer ${formatPhp(lift.nonNegotiatedMedian)} per month (n=${lift.nonNegotiatedCount})`}
+                className="h-[195px] w-full"
+              >
                 <BarChart
                   data={chartData}
                   margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
@@ -101,7 +130,7 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
                           <div className="font-mono text-xs text-muted-foreground tabular-nums">
                             P25-P75: {formatPhp(pt.p25)} - {formatPhp(pt.p75)}
                           </div>
-                          <div className="border-t border-border pt-1 font-mono text-xs text-muted-foreground">
+                          <div className="border-t border-border pt-1 font-mono text-xs text-muted-foreground tabular-nums">
                             Sample: n = {pt.count.toLocaleString()} offers
                           </div>
                         </div>
@@ -118,7 +147,7 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
               <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
                 <div>
                   <div className="font-medium text-foreground">
-                    Expected Monthly Advantage
+                    Observed Median Gap
                   </div>
                   <div className="font-mono text-xs text-muted-foreground tabular-nums">
                     {lift.liftPhp > 0 ? "+" : lift.liftPhp < 0 ? "-" : ""}
@@ -130,7 +159,7 @@ export function NegotiationLift({ lift }: NegotiationLiftProps) {
                     {lift.liftPhp > 0 ? "+" : lift.liftPhp < 0 ? "-" : ""}
                     {formatPhp(Math.abs(lift.liftPhp))}/mo
                   </div>
-                  <div className="font-mono text-xs text-muted-foreground">
+                  <div className="font-mono text-xs text-muted-foreground tabular-nums">
                     n={lift.negotiatedCount + lift.nonNegotiatedCount}
                   </div>
                 </div>

@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
+import { IconAlertCircle } from "@tabler/icons-react"
 
 interface BenefitsMatrixProps {
   matrix: Record<
@@ -49,6 +50,14 @@ const chartConfig = {
 
 export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
   const chartData = prepareBenefitsMatrixData(matrix)
+  const plotData = chartData.map((d) => ({
+    ...d,
+    guaranteedMonthsPlot: d.guaranteedMonths >= 12 ? d.guaranteedMonths : null,
+  }))
+  const maxGuaranteedMonths = Math.max(
+    16,
+    ...chartData.map((d) => d.guaranteedMonths)
+  )
   const [viewMode, setViewMode] = useState<"chart" | "table">("table")
 
   return (
@@ -58,15 +67,18 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
           <CardTitle size="compact">
             Total Compensation & Perks by Industry
           </CardTitle>
-          <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+            <fieldset
+              aria-label="Industry benefits view mode"
+              className="m-0 flex min-w-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
+            >
             <button
               type="button"
               aria-pressed={viewMode === "table"}
               onClick={() => setViewMode("table")}
-              className={`min-h-8 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+              className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                 viewMode === "table"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border border-border bg-background text-foreground"
+                  : "border border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               Ledger Table
@@ -75,110 +87,130 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
               type="button"
               aria-pressed={viewMode === "chart"}
               onClick={() => setViewMode("chart")}
-              className={`min-h-8 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+              className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                 viewMode === "chart"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border border-border bg-background text-foreground"
+                  : "border border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               Visual Chart
             </button>
-          </div>
+          </fieldset>
         </div>
       </CardHeader>
 
       <CardContent spacing="top">
         {viewMode === "chart" ? (
-          <ChartContainer config={chartConfig} className="h-[290px] w-full">
-            <BarChart
-              data={chartData}
-              margin={{ top: 10, right: 16, left: 0, bottom: 28 }}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-xs bg-(--chart-1)" />
+                Guaranteed Months (left axis)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-xs bg-(--chart-3)" />
+                Monthly Allowance (right axis)
+              </span>
+            </div>
+
+            <ChartContainer
+              config={chartConfig}
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- composite SVG chart container
+              role="img"
+              aria-label={`Total compensation and perks chart across ${chartData.length} industries comparing guaranteed months and median monthly allowance`}
+              className="h-[320px] w-full"
             >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="var(--border)"
-                strokeOpacity={0.6}
-              />
-              <XAxis
-                dataKey="industry"
-                stroke="var(--muted-foreground)"
-                fontSize={10}
-                tickLine={false}
-                axisLine={false}
-                angle={-25}
-                textAnchor="end"
-                interval={0}
-              />
-              <YAxis
-                yAxisId="left"
-                domain={[
-                  12,
-                  Math.max(16, ...chartData.map((d) => d.guaranteedMonths)),
-                ]}
-                stroke="var(--muted-foreground)"
-                fontSize={10}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(val: number) => `${val} mos`}
-              />
-              <YAxis
-                yAxisId="right"
-                orientation="right"
-                stroke="var(--muted-foreground)"
-                fontSize={10}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={formatPhpK}
-              />
-              <ChartTooltip
-                content={({ active, payload }) => {
-                  if (!active || !payload || !payload.length) return null
-                  const pt = payload[0].payload as IndustryBenefitsPoint
-                  return (
-                    <div className="space-y-1.5 rounded-xl border border-border bg-popover p-3 text-xs shadow-lg">
-                      <div className="font-semibold text-foreground">
-                        {pt.industry}
+              <BarChart
+                data={plotData}
+                margin={{ top: 10, right: 12, left: 0, bottom: 52 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--border)"
+                  strokeOpacity={0.6}
+                />
+                <XAxis
+                  dataKey="industry"
+                  stroke="var(--muted-foreground)"
+                  fontSize={10}
+                  tickLine={false}
+                  axisLine={false}
+                  angle={-35}
+                  textAnchor="end"
+                  interval={0}
+                  tickFormatter={(val: string) =>
+                    val.length > 14 ? `${val.slice(0, 13)}…` : val
+                  }
+                />
+                <YAxis
+                  yAxisId="left"
+                  domain={[12, maxGuaranteedMonths]}
+                  stroke="var(--muted-foreground)"
+                  fontSize={10}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(val: number) => `${val} mos`}
+                />
+                <YAxis
+                  yAxisId="right"
+                  orientation="right"
+                  stroke="var(--muted-foreground)"
+                  fontSize={10}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={formatPhpK}
+                />
+                <ChartTooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload || !payload.length) return null
+                    const pt = payload[0].payload as IndustryBenefitsPoint
+                    return (
+                      <div className="space-y-1.5 rounded-xl border border-border bg-popover p-3 text-xs shadow-lg">
+                        <div className="font-semibold text-foreground">
+                          {pt.industry}
+                        </div>
+                        <div className="font-mono font-bold text-primary tabular-nums">
+                          Guaranteed:{" "}
+                          {pt.guaranteedMonths > 0
+                            ? `${pt.guaranteedMonths} Months Pay`
+                            : "N/A"}
+                        </div>
+                        <div className="font-mono font-medium text-foreground tabular-nums">
+                          Allowance:{" "}
+                          {pt.allowancePhp > 0
+                            ? `${formatPhp(pt.allowancePhp)}/mo`
+                            : "None"}
+                        </div>
+                        <div className="font-mono text-xs text-muted-foreground tabular-nums">
+                          Vacation Leaves:{" "}
+                          {pt.leaveDays > 0 ? `${pt.leaveDays} days` : "N/A"} /
+                          Sample: n={pt.sampleCount}
+                          {pt.sampleCount < 5 ? " (low sample)" : ""}
+                        </div>
                       </div>
-                      <div className="font-mono font-bold text-primary tabular-nums">
-                        Guaranteed:{" "}
-                        {pt.guaranteedMonths > 0
-                          ? `${pt.guaranteedMonths} Months Pay`
-                          : "N/A"}
-                      </div>
-                      <div className="font-mono font-medium text-foreground tabular-nums">
-                        Allowance:{" "}
-                        {pt.allowancePhp > 0
-                          ? `${formatPhp(pt.allowancePhp)}/mo`
-                          : "None"}
-                      </div>
-                      <div className="font-mono text-xs text-muted-foreground">
-                        Vacation Leaves:{" "}
-                        {pt.leaveDays > 0 ? `${pt.leaveDays} days` : "N/A"} /
-                        Sample: n={pt.sampleCount}
-                      </div>
-                    </div>
-                  )
-                }}
-              />
-              <Bar
-                yAxisId="left"
-                dataKey="guaranteedMonths"
-                name="Guaranteed Months"
-                fill="var(--color-guaranteedMonths)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={26}
-              />
-              <Bar
-                yAxisId="right"
-                dataKey="allowancePhp"
-                name="Monthly Allowance"
-                fill="var(--color-allowancePhp)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={26}
-              />
-            </BarChart>
-          </ChartContainer>
+                    )
+                  }}
+                />
+                <Bar
+                  yAxisId="left"
+                  dataKey="guaranteedMonthsPlot"
+                  name="Guaranteed Months"
+                  fill="var(--color-guaranteedMonths)"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={26}
+                />
+                <Bar
+                  yAxisId="right"
+                  dataKey="allowancePhp"
+                  name="Monthly Allowance"
+                  fill="var(--color-allowancePhp)"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={26}
+                />
+              </BarChart>
+            </ChartContainer>
+          </div>
         ) : (
           <Table>
             <TableHeader>
@@ -227,7 +259,15 @@ export function BenefitsMatrix({ matrix }: BenefitsMatrixProps) {
                     {row.leaveDays > 0 ? `${row.leaveDays} days` : "N/A"}
                   </TableCell>
                   <TableCell align="right" size="xs" mono tone="muted">
-                    {row.sampleCount}
+                    <span className="inline-flex items-center justify-end gap-1">
+                      {row.sampleCount < 5 && (
+                        <IconAlertCircle
+                          className="size-3 text-primary"
+                          aria-label="Low sample size (fewer than 5 records)"
+                        />
+                      )}
+                      {row.sampleCount}
+                    </span>
                   </TableCell>
                 </TableRow>
               ))}

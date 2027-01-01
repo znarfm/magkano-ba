@@ -249,14 +249,16 @@ export function DashboardWorkspace() {
 
       <main
         id="main-content"
-        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 focus:outline-none"
       >
         <h1 className="sr-only">
           Magkano Ba? Philippine Compensation &amp; Career Intelligence
           Dashboard
         </h1>
         {loading ? (
-          <div className="space-y-6">
+          <div className="space-y-6" aria-busy="true">
+            <output className="sr-only">Loading compensation data</output>
             <Skeleton
               rounded="xl"
               className="h-[445px] w-full sm:h-[228px] lg:h-[116px]"
@@ -275,7 +277,7 @@ export function DashboardWorkspace() {
         ) : loadError ? (
           <div
             role="alert"
-            className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center text-sm text-destructive"
+            className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center text-sm text-foreground"
           >
             <p>{loadError}</p>
             <Button

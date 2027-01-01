@@ -155,7 +155,7 @@ type ModelListState =
 type AuditorTurnState =
   | { status: "idle" }
   | { status: "submitting"; kind: "audit" | "reply" }
-  | { status: "error"; message: string }
+  | { status: "error"; scope: "form" | "chat"; message: string }
 
 export function OfferAuditor({
   currentStats,
@@ -204,7 +204,14 @@ export function OfferAuditor({
   const turnRequestIdRef = useRef(0)
 
   const loading = turnState.status === "submitting"
-  const error = turnState.status === "error" ? turnState.message : null
+  const formError =
+    turnState.status === "error" && turnState.scope === "form"
+      ? turnState.message
+      : null
+  const chatError =
+    turnState.status === "error" && turnState.scope === "chat"
+      ? turnState.message
+      : null
 
   const handleCopyMessage = async (id: string, text: string) => {
     try {
@@ -216,6 +223,7 @@ export function OfferAuditor({
     } catch {
       setTurnState({
         status: "error",
+        scope: "chat",
         message: "Could not copy to clipboard.",
       })
     }
@@ -274,6 +282,7 @@ export function OfferAuditor({
     } catch (err: unknown) {
       setTurnState({
         status: "error",
+        scope: "chat",
         message:
           err instanceof Error ? err.message : "Unable to read uploaded file.",
       })
@@ -312,6 +321,7 @@ export function OfferAuditor({
     if (!apiKey.trim()) {
       setTurnState({
         status: "error",
+        scope: "form",
         message:
           "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser).",
       })
@@ -319,6 +329,9 @@ export function OfferAuditor({
     }
 
     const requestId = ++turnRequestIdRef.current
+    const previousMessages = messages
+    const previousSystemPrompt = systemPrompt
+    const previousAttachment = pendingAttachment
     try {
       setTurnState({ status: "submitting", kind: "audit" })
       const payload = buildCurrentPayload()
@@ -373,8 +386,12 @@ export function OfferAuditor({
       setTurnState({ status: "idle" })
     } catch (err: unknown) {
       if (requestId !== turnRequestIdRef.current) return
+      setMessages(previousMessages)
+      setSystemPrompt(previousSystemPrompt)
+      setPendingAttachment(previousAttachment)
       setTurnState({
         status: "error",
+        scope: "form",
         message:
           err instanceof Error
             ? err.message
@@ -396,6 +413,7 @@ export function OfferAuditor({
     if (!apiKey.trim()) {
       setTurnState({
         status: "error",
+        scope: "chat",
         message:
           "Open the Gemini Key menu in the top-right corner of this panel to add your API key (stored locally in your browser).",
       })
@@ -403,6 +421,10 @@ export function OfferAuditor({
     }
 
     const requestId = ++turnRequestIdRef.current
+    const previousMessages = messages
+    const previousSystemPrompt = systemPrompt
+    const previousReplyInput = overridePrompt ? trimmed : replyInput
+    const previousAttachment = pendingAttachment
     try {
       setTurnState({ status: "submitting", kind: "reply" })
       let activeSystemPrompt = systemPrompt
@@ -510,8 +532,13 @@ export function OfferAuditor({
       setTurnState({ status: "idle" })
     } catch (err: unknown) {
       if (requestId !== turnRequestIdRef.current) return
+      setMessages(previousMessages)
+      setSystemPrompt(previousSystemPrompt)
+      setReplyInput(previousReplyInput)
+      setPendingAttachment(previousAttachment)
       setTurnState({
         status: "error",
+        scope: "chat",
         message:
           err instanceof Error
             ? err.message
@@ -534,25 +561,31 @@ export function OfferAuditor({
     () => calculateNetArbitrage(monthlyOffer),
     [monthlyOffer]
   )
-  const comparableOffer = computeCompensationView(
-    {
-      cohortYear: 2026,
-      workScope,
-      nominalMonthlyGrossPhp: {
-        min: monthlyOffer,
-        median: monthlyOffer,
-        max: monthlyOffer,
+  const { comparableOffer, percentileRank } = useMemo(() => {
+    const comparable = computeCompensationView(
+      {
+        cohortYear: 2026,
+        workScope,
+        nominalMonthlyGrossPhp: {
+          min: monthlyOffer,
+          median: monthlyOffer,
+          max: monthlyOffer,
+        },
+        benefits: {
+          guaranteedMonths: workScope === "FOREIGN_REMOTE" ? 12 : 13,
+          monthlyAllowancePhp: 0,
+          hmoCoveragePhp: null,
+          vacationLeaveDays: null,
+          rawBenefitsSummary: null,
+        },
       },
-      benefits: {
-        guaranteedMonths: workScope === "FOREIGN_REMOTE" ? 12 : 13,
-        monthlyAllowancePhp: 0,
-        hmoCoveragePhp: null,
-        vacationLeaveDays: null,
-        rawBenefitsSummary: null,
-      },
-    },
-    { cpiAdjusted: false, takeHomeParity }
-  )
+      { cpiAdjusted: false, takeHomeParity }
+    )
+    return {
+      comparableOffer: comparable,
+      percentileRank: computePercentileRank(salaryValues, comparable),
+    }
+  }, [monthlyOffer, workScope, takeHomeParity, salaryValues])
 
   const getOfferTierLabel = () => {
     if (!currentStats.p50) return null
@@ -562,7 +595,7 @@ export function OfferAuditor({
   }
 
   const tierLabel = getOfferTierLabel()
-  const percentileRank = computePercentileRank(salaryValues, comparableOffer)
+  const lastMessage = messages[messages.length - 1]
 
   return (
     <Card variant="flat" className="overflow-hidden">
@@ -635,10 +668,16 @@ export function OfferAuditor({
                     type="password"
                     size="sm"
                     mono
+                    autoComplete="off"
+                    spellCheck={false}
                     placeholder="AIzaSy..."
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
                   />
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Stored locally in your browser. Requests go directly to
+                    Gemini; no server stores your key or files.
+                  </p>
                   <div className="flex items-center justify-between pt-1 text-xs">
                     <a
                       href="https://aistudio.google.com/app/apikey"
@@ -659,7 +698,7 @@ export function OfferAuditor({
       <CardContent spacing="flush">
         {/* Full-Width Live Deterministic Standing Strip */}
         {currentStats.p50 > 0 && (
-          <div className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-2 border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-border">
             <div className="bg-accent/40 px-3.5 py-3 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Cohort Standing
@@ -686,7 +725,7 @@ export function OfferAuditor({
               </span>
             </div>
 
-            <div className="px-3.5 py-3 sm:px-4">
+            <div className="border-t border-border px-3.5 py-3 sm:border-t-0 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Local Net Take-Home
               </span>
@@ -695,7 +734,7 @@ export function OfferAuditor({
               </div>
             </div>
 
-            <div className="border-l border-border px-3.5 py-3 sm:border-l-0 sm:px-4">
+            <div className="border-t border-l border-border px-3.5 py-3 sm:border-t-0 sm:border-l-0 sm:px-4">
               <span className="text-xs font-medium text-muted-foreground">
                 Remote Break-Even
               </span>
@@ -847,14 +886,13 @@ export function OfferAuditor({
                 prompts are rejected.
               </p>
 
-              {error && (
+              {formError && (
                 <div
                   role="alert"
-                  aria-live="polite"
                   className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
                 >
                   <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
-                  <span>{error}</span>
+                  <span>{formError}</span>
                 </div>
               )}
             </div>
@@ -864,6 +902,13 @@ export function OfferAuditor({
           <div className="flex flex-col lg:col-span-8">
             {/* Chat Thread (shadcn AI Elements) */}
             <div className="flex max-h-[640px] min-h-[380px] flex-1 flex-col sm:min-h-[460px]">
+              <output aria-live="polite" className="sr-only">
+                {loading
+                  ? "Offer Auditor is thinking and cross-checking benchmarks."
+                  : lastMessage?.role === "model"
+                    ? "Offer Auditor response received."
+                    : ""}
+              </output>
               {messages.length === 0 && !loading ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-4 p-5 text-center">
                   <div className="space-y-1">
@@ -897,7 +942,10 @@ export function OfferAuditor({
               ) : (
                 <MessageScrollerProvider>
                   <MessageScroller className="flex-1">
-                    <MessageScrollerViewport role="log" aria-live="polite">
+                    <MessageScrollerViewport
+                      role="log"
+                      aria-label="Audit conversation"
+                    >
                       <MessageScrollerContent>
                         <div className="flex flex-col gap-6 p-4 sm:p-5">
                           {messages.map((msg, idx) => (
@@ -1006,7 +1054,7 @@ export function OfferAuditor({
                                           <Button
                                             type="button"
                                             variant="ghost"
-                                            size="icon-xs"
+                                            size="icon"
                                             onClick={() =>
                                               void handleCopyMessage(
                                                 msg.id,
@@ -1085,6 +1133,16 @@ export function OfferAuditor({
                 onSubmit={handleSendReply}
                 className="border-t border-border bg-background/60 p-3"
               >
+                {chatError && (
+                  <div
+                    role="alert"
+                    className="mb-2 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive"
+                  >
+                    <IconAlertTriangle className="mt-0.5 size-4 shrink-0" />
+                    <span>{chatError}</span>
+                  </div>
+                )}
+
                 {pendingAttachment && (
                   <div className="mb-2 flex items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-xs">
                     <div className="flex min-w-0 items-center gap-1.5">
@@ -1103,7 +1161,7 @@ export function OfferAuditor({
                     <button
                       type="button"
                       onClick={() => setPendingAttachment(null)}
-                      className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      className="inline-flex size-8 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       aria-label="Remove attachment"
                     >
                       <IconX className="size-3.5" />
@@ -1116,7 +1174,11 @@ export function OfferAuditor({
                     value={replyInput}
                     onChange={(e) => setReplyInput(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
+                      if (
+                        e.key === "Enter" &&
+                        !e.shiftKey &&
+                        !e.nativeEvent.isComposing
+                      ) {
                         e.preventDefault()
                         void handleSendReply()
                       }
@@ -1141,7 +1203,7 @@ export function OfferAuditor({
                         title="Attach offer letter (PDF, PNG, JPG, WebP)"
                       >
                         <IconPaperclip className="size-3.5" />
-                        <span className="hidden sm:inline">Attach PDF</span>
+                        <span className="hidden sm:inline">Attach file</span>
                       </InputGroupButton>
 
                       <DropdownMenu>
@@ -1291,7 +1353,7 @@ export function OfferAuditor({
                       <InputGroupButton
                         type="submit"
                         variant="default"
-                        size="icon-xs"
+                        size="icon-sm"
                         disabled={
                           loading || (!replyInput.trim() && !pendingAttachment)
                         }

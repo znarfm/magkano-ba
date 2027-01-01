@@ -20,7 +20,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { formatPhp, formatPhpK } from "@/lib/utils"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
 
 const GUARANTEED_MONTHS_OPTIONS = [
   { value: "12", label: "12 Mos (No 13th Month)" },
@@ -48,6 +48,19 @@ const chartConfig = {
     color: "var(--chart-4)",
   },
 } satisfies ChartConfig
+
+const SWATCH_CLASSES: Record<string, string> = {
+  netTakeHome: "bg-(--chart-1)",
+  benefits: "bg-(--chart-3)",
+  statutory: "bg-(--chart-2)",
+  tax: "bg-(--chart-4)",
+}
+
+const LEGEND_ITEMS = Object.entries(chartConfig).map(([key, item]) => ({
+  key,
+  label: item.label,
+  swatchClass: SWATCH_CLASSES[key] ?? "bg-(--chart-1)",
+}))
 
 export function NetArbitrageSimulator() {
   const [localGross, setLocalGross] = useState<number>(60000)
@@ -128,8 +141,20 @@ export function NetArbitrageSimulator() {
                 max={1000000}
                 step={1000}
                 value={localGross}
-                onChange={(e) => setLocalGross(parseFloat(e.target.value) || 0)}
+                onChange={(e) =>
+                  setLocalGross(Math.max(0, parseFloat(e.target.value) || 0))
+                }
               />
+              {localGross < 15000 && (
+                <p className="text-xs text-muted-foreground">
+                  Enter at least ₱15,000/mo to match the slider baseline.
+                </p>
+              )}
+              {localGross > 300000 && (
+                <p className="text-xs text-muted-foreground">
+                  Above slider range (₱300k); calculation uses exact input.
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -246,14 +271,32 @@ export function NetArbitrageSimulator() {
 
             {/* Bottom Stacked Comparison Chart */}
             <div className="p-5">
-              <div className="mb-2 text-xs font-medium text-foreground">
-                Monthly Compensation & Tax Allocation
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-medium text-foreground">
+                  Monthly Compensation & Tax Allocation
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
+                  {LEGEND_ITEMS.map((item) => (
+                    <span key={item.key} className="flex items-center gap-1.5">
+                      <span
+                        className={`size-2 shrink-0 rounded-full ${item.swatchClass}`}
+                      />
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <ChartContainer config={chartConfig} className="h-[165px] w-full">
+              <ChartContainer
+                config={chartConfig}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- composite SVG chart container
+                role="img"
+                aria-label={`Monthly compensation and tax allocation comparing PH local corporate (${formatPhp(result.localMonthlyNetEquivalent)} net equivalent) and foreign remote 8% tax break-even (${formatPhp(result.remoteBreakEvenMonthlyGross)} gross)`}
+                className="h-[165px] w-full"
+              >
                 <BarChart
                   data={stackedData}
                   layout="vertical"
-                  margin={{ top: 4, right: 16, left: 10, bottom: 0 }}
+                  margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
@@ -276,7 +319,7 @@ export function NetArbitrageSimulator() {
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
-                    width={125}
+                    width={104}
                   />
                   <ChartTooltip
                     content={({ active, payload, label }) => {
@@ -287,59 +330,53 @@ export function NetArbitrageSimulator() {
                             {String(label ?? "")}
                           </div>
                           <div className="space-y-1">
-                            {payload.map((entry) => (
-                              <div
-                                key={String(entry.dataKey)}
-                                className="flex items-center justify-between gap-4 font-mono tabular-nums"
-                              >
-                                <span className="flex items-center gap-1.5 text-muted-foreground">
-                                  <span
-                                    className={`size-2 shrink-0 rounded-full ${
-                                      entry.dataKey === "netTakeHome"
-                                        ? "bg-(--chart-1)"
-                                        : entry.dataKey === "benefits"
-                                          ? "bg-(--chart-3)"
-                                          : entry.dataKey === "statutory"
-                                            ? "bg-(--chart-2)"
-                                            : "bg-(--chart-4)"
-                                    }`}
-                                  />
-                                  {entry.name}
-                                </span>
-                                <span className="font-medium text-foreground">
-                                  {typeof entry.value === "number"
-                                    ? formatPhp(entry.value)
-                                    : String(entry.value ?? 0)}
-                                </span>
-                              </div>
-                            ))}
+                            {payload.map((entry) => {
+                              const key = String(entry.dataKey ?? "")
+                              return (
+                                <div
+                                  key={key}
+                                  className="flex items-center justify-between gap-4 font-mono tabular-nums"
+                                >
+                                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                                    <span
+                                      className={`size-2 shrink-0 rounded-full ${SWATCH_CLASSES[key] ?? "bg-(--chart-1)"}`}
+                                    />
+                                    {entry.name}
+                                  </span>
+                                  <span className="font-medium text-foreground">
+                                    {typeof entry.value === "number"
+                                      ? formatPhp(entry.value)
+                                      : String(entry.value ?? 0)}
+                                  </span>
+                                </div>
+                              )
+                            })}
                           </div>
                         </div>
                       )
                     }}
                   />
-                  <Legend iconSize={8} wrapperStyle={{ fontSize: "12px" }} />
                   <Bar
                     dataKey="netTakeHome"
-                    name="Net Take-Home"
+                    name={chartConfig.netTakeHome.label}
                     stackId="a"
                     fill="var(--color-netTakeHome)"
                   />
                   <Bar
                     dataKey="benefits"
-                    name="Amortized Benefits"
+                    name={chartConfig.benefits.label}
                     stackId="a"
                     fill="var(--color-benefits)"
                   />
                   <Bar
                     dataKey="statutory"
-                    name="Statutory Deductions"
+                    name={chartConfig.statutory.label}
                     stackId="a"
                     fill="var(--color-statutory)"
                   />
                   <Bar
                     dataKey="tax"
-                    name="Income Tax"
+                    name={chartConfig.tax.label}
                     stackId="a"
                     fill="var(--color-tax)"
                     radius={[0, 4, 4, 0]}

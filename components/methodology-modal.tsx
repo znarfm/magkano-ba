@@ -54,7 +54,7 @@ export function MethodologyModal({ triggerId }: MethodologyModalProps) {
                 2026 CPI Index
               </TabsTrigger>
               <TabsTrigger value="tax" size="xs">
-                TRAIN vs. 8% Tax
+                Tax Rules
               </TabsTrigger>
             </TabsList>
 

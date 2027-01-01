@@ -95,7 +95,7 @@ export function MentorQuotesFeed({
                         >
                           {q.rawTitle}
                         </span>
-                        <span className="font-mono">
+                        <span className="font-mono tabular-nums">
                           ({q.yoeYears} YOE
                           {q.schoolCanonical
                             ? ` / ${q.schoolCanonical}`
@@ -103,7 +103,7 @@ export function MentorQuotesFeed({
                           {q.cohortYear})
                         </span>
                         {onSelectQuote && (
-                          <IconArrowUpRight className="size-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                          <IconArrowUpRight className="size-3 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:opacity-0" />
                         )}
                       </div>
 
@@ -155,7 +155,12 @@ export function MentorQuotesFeed({
                 >
                   {expanded ? (
                     <>
-                      <span>Show fewer notes</span>
+                      <span>
+                        Show fewer notes
+                        {quotes.length > 16
+                          ? ` (showing top 16 of ${quotes.length})`
+                          : ""}
+                      </span>
                       <IconChevronUp className="size-3.5" />
                     </>
                   ) : (
@@ -163,7 +168,11 @@ export function MentorQuotesFeed({
                       <span>
                         Show more notes (
                         {Math.min(quotes.length, 16) - INITIAL_QUOTE_COUNT}{" "}
-                        more)
+                        more
+                        {quotes.length > 16
+                          ? ` · top 16 of ${quotes.length}`
+                          : ""}
+                        )
                       </span>
                       <IconChevronDown className="size-3.5" />
                     </>

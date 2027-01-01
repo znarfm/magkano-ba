@@ -51,8 +51,9 @@ export function KpiSummary({
     },
     {
       title: "Middle 50% Range",
-      value: `${formatPhp(salaryStats.p25)} - ${formatPhp(salaryStats.p75)}`,
+      value: `${formatPhp(salaryStats.p25)}–${formatPhp(salaryStats.p75)}`,
       tag: "P25-P75",
+      isRange: true,
       detail: `Spread: ${formatPhp(Math.max(0, salaryStats.p75 - salaryStats.p25))}`,
       tooltip:
         "Half of all respondents fall between the P25 floor and P75 upper quartile.",
@@ -100,7 +101,7 @@ export function KpiSummary({
                     <button
                       type="button"
                       aria-label={`${item.title} information`}
-                      className="-m-1 inline-flex min-h-6 min-w-6 cursor-help items-center justify-center rounded-sm p-1 text-muted-foreground/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      className="-m-1 inline-flex min-h-8 min-w-8 cursor-help items-center justify-center rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-6 md:min-w-6"
                     />
                   }
                 >
@@ -116,7 +117,13 @@ export function KpiSummary({
             </span>
           </div>
 
-          <div className="mt-2 font-mono text-xl font-bold tracking-tight text-foreground tabular-nums sm:text-2xl">
+          <div
+            className={`mt-2 font-mono font-bold tracking-tight text-foreground tabular-nums ${
+              item.isRange
+                ? "text-lg xl:text-2xl"
+                : "text-xl sm:text-2xl"
+            }`}
+          >
             {item.value}
           </div>
 
