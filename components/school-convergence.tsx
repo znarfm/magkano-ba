@@ -7,6 +7,7 @@ import {
   GranularSchoolPoint,
 } from "@/lib/chart-adapters"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import {
   ChartContainer,
@@ -89,14 +90,14 @@ export function SchoolConvergence({
     <Card variant="flat">
       <CardHeader bordered>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <CardTitle size="compact">
               Alma Mater Compensation Benchmarks
             </CardTitle>
-            <span className="font-mono text-xs text-muted-foreground">
+            <Badge variant="secondary" mono tone="muted">
               {cpiAdjusted ? "2026 CPI" : "Nominal"} ·{" "}
               {takeHomeParity ? "Net" : "Gross"}
-            </span>
+            </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -116,15 +117,18 @@ export function SchoolConvergence({
               </div>
             )}
 
-            <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+            <fieldset
+              aria-label="Alma mater benchmark view mode"
+              className="m-0 flex min-w-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
+            >
               <button
                 type="button"
                 aria-pressed={viewMode === "granular"}
                 onClick={() => setViewMode("granular")}
-                className={`min-h-8 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+                className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                   viewMode === "granular"
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border border-border bg-background text-foreground"
+                    : "border border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Universities ({granularSchools.length})
@@ -133,15 +137,15 @@ export function SchoolConvergence({
                 type="button"
                 aria-pressed={viewMode === "tiers"}
                 onClick={() => setViewMode("tiers")}
-                className={`min-h-8 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
+                className={`min-h-10 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7 md:py-1 ${
                   viewMode === "tiers"
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border border-border bg-background text-foreground"
+                    : "border border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Tiers
               </button>
-            </div>
+            </fieldset>
           </div>
         </div>
       </CardHeader>
@@ -156,6 +160,9 @@ export function SchoolConvergence({
         ) : (
           <ChartContainer
             config={chartConfig}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- composite SVG chart container
+            role="img"
+            aria-label={`Alma mater compensation benchmark bar chart showing ${activeData.length} ${viewMode === "granular" ? "universities" : "school tiers"} (${cpiAdjusted ? "2026 CPI" : "Nominal"}, ${takeHomeParity ? "Net" : "Gross"})`}
             className="h-[var(--chart-height)] w-full"
             style={
               {
@@ -166,7 +173,7 @@ export function SchoolConvergence({
             <BarChart
               data={activeData}
               layout="vertical"
-              margin={{ top: 4, right: 16, left: 12, bottom: 0 }}
+              margin={{ top: 4, right: 12, left: 4, bottom: 0 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -189,7 +196,10 @@ export function SchoolConvergence({
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
-                width={150}
+                width={116}
+                tickFormatter={(val: string) =>
+                  val.length > 18 ? `${val.slice(0, 17)}…` : val
+                }
               />
               <ChartTooltip
                 content={({ active, payload }) => {
@@ -212,7 +222,7 @@ export function SchoolConvergence({
                         <span>P25: {formatPhp(pt.p25)}</span>
                         <span>P75: {formatPhp(pt.p75)}</span>
                       </div>
-                      <div className="border-t border-border pt-1 font-mono text-xs text-muted-foreground">
+                      <div className="border-t border-border pt-1 font-mono text-xs text-muted-foreground tabular-nums">
                         Sample: n = {pt.count} graduates
                       </div>
                     </div>
