@@ -30,7 +30,7 @@
       }
     },
     {
-      "files": ["app/opengraph-image.tsx"],
+      "files": ["app/opengraph-image.tsx", "app/apple-icon.tsx"],
       "rules": {
         "shadcn/no-inline-styles": "off"
       }
